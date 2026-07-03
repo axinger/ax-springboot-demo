@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @SpringBootTest
-public class A04RedisApplicationTest {
+public class A0402RedisApplicationTest {
 
 
     @Autowired

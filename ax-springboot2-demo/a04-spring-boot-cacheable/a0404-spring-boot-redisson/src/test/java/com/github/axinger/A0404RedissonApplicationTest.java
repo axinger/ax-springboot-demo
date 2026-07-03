@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest
 @RequiredArgsConstructor
-class A0404RedissonDemoApplicationTest {
+class A0404RedissonApplicationTest {
 
     @Autowired
     RedissonClient redissonClient;

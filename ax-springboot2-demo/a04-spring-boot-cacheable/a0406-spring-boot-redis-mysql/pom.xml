@@ -9,7 +9,7 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
-    <artifactId>a04-spring-boot-redis-mysql</artifactId>
+    <artifactId>a0406-spring-boot-redis-mysql</artifactId>
 
     <dependencies>
 
