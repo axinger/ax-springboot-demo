@@ -2,6 +2,7 @@ package com.github.axinger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.axinger.model.Student;
+import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.redisson.api.*;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * </pre>
  */
 @SpringBootTest
+@RequiredArgsConstructor
 class A0404RedissonDemoApplicationTest {
 
     @Autowired
@@ -69,7 +71,7 @@ class A0404RedissonDemoApplicationTest {
         // 使用 JacksonCodec<Student>, 存纯 JSON (无 @class, 无类型数组)
         RJsonBucket<Student> bucket = redissonClient.getJsonBucket(
                 "test:rjson:student",
-                new JacksonCodec<>(pureJsonObjectMapper,Student.class)
+                new JacksonCodec<>(pureJsonObjectMapper, Student.class)
         );
         bucket.set(s, 10, TimeUnit.MINUTES);
 
