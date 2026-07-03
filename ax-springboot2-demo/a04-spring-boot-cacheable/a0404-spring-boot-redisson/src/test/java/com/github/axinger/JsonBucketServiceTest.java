@@ -4,6 +4,7 @@ import com.github.axinger.model.Student;
 import com.github.axinger.service.JsonBucketService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.redisson.client.codec.StringCodec;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -41,60 +42,60 @@ class JsonBucketServiceTest {
     @Test
     @DisplayName("String — 字符串存取")
     void testString() {
-        json.set("test:str", "Hello Redisson");
-        assertEquals("Hello Redisson", json.get("test:str", String.class));
-        System.out.println("✅ String: " + json.get("test:str", String.class));
+        json.set("test-json:str", "Hello Redisson");
+        assertEquals("Hello Redisson", json.get("test-json:str", String.class));
+        System.out.println("✅ String: " + json.get("test-json:str", String.class));
     }
 
     @Test
     @DisplayName("Integer — 整数存取")
     void testInteger() {
-        json.set("test:int", 42);
-        assertEquals(Integer.valueOf(42), json.get("test:int", Integer.class));
-        System.out.println("✅ Integer: " + json.get("test:int", Integer.class));
+        json.set("test-json:int", 42);
+        assertEquals(Integer.valueOf(42), json.get("test-json:int", Integer.class));
+        System.out.println("✅ Integer: " + json.get("test-json:int", Integer.class));
     }
 
     @Test
     @DisplayName("Long — 长整型存取")
     void testLong() {
-        json.set("test:long", Long.MAX_VALUE / 2);
-        assertEquals(Long.valueOf(Long.MAX_VALUE / 2), json.get("test:long", Long.class));
-        System.out.println("✅ Long: " + json.get("test:long", Long.class));
+        json.set("test-json:long", Long.MAX_VALUE / 2);
+        assertEquals(Long.valueOf(Long.MAX_VALUE / 2), json.get("test-json:long", Long.class));
+        System.out.println("✅ Long: " + json.get("test-json:long", Long.class));
     }
 
     @Test
     @DisplayName("Double — 浮点数存取")
     void testDouble() {
-        json.set("test:double", 3.1415926);
-        assertEquals(3.1415926, json.get("test:double", Double.class), 0.0001);
-        System.out.println("✅ Double: " + json.get("test:double", Double.class));
+        json.set("test-json:double", 3.1415926);
+        assertEquals(3.1415926, json.get("test-json:double", Double.class), 0.0001);
+        System.out.println("✅ Double: " + json.get("test-json:double", Double.class));
     }
 
     @Test
     @DisplayName("Boolean — 布尔值存取")
     void testBoolean() {
-        json.set("test:bool", true);
-        assertTrue(json.get("test:bool", Boolean.class));
-        System.out.println("✅ Boolean: " + json.get("test:bool", Boolean.class));
+        json.set("test-json:bool", true);
+        assertTrue(json.get("test-json:bool", Boolean.class));
+        System.out.println("✅ Boolean: " + json.get("test-json:bool", Boolean.class));
     }
 
     @Test
     @DisplayName("BigDecimal — 精确数值存取")
     void testBigDecimal() {
         // Jackson 浮点精度有限, 用合理位数即可
-        json.set("test:bigdec", new BigDecimal("123456.78"));
+        json.set("test-json:bigdec", new BigDecimal("123456.78"));
         assertEquals(new BigDecimal("123456.78"),
-                json.get("test:bigdec", BigDecimal.class));
-        System.out.println("✅ BigDecimal: " + json.get("test:bigdec", BigDecimal.class));
+                json.get("test-json:bigdec", BigDecimal.class));
+        System.out.println("✅ BigDecimal: " + json.get("test-json:bigdec", BigDecimal.class));
     }
 
     @Test
     @DisplayName("LocalDateTime — Java8 日期 ✅ (已注册 JavaTimeModule)")
     void testLocalDateTime() {
         LocalDateTime now = LocalDateTime.now().withNano(0);
-        json.set("test:ldt", now);
-        assertEquals(now, json.get("test:ldt", LocalDateTime.class));
-        System.out.println("✅ LocalDateTime: " + json.get("test:ldt", LocalDateTime.class));
+        json.set("test-json:ldt", now);
+        assertEquals(now, json.get("test-json:ldt", LocalDateTime.class));
+        System.out.println("✅ LocalDateTime: " + json.get("test-json:ldt", LocalDateTime.class));
     }
 
     // ==================== 自定义对象 ====================
@@ -108,8 +109,8 @@ class JsonBucketServiceTest {
         s.setAge(25);
         s.setDateTime(LocalDateTime.now().withNano(0));
 
-        json.set("test:student", s);
-        Student loaded = json.get("test:student", Student.class);
+        json.set("test-json:student", s);
+        Student loaded = json.get("test-json:student", Student.class);
 
         assertEquals(s.getId(), loaded.getId());
         assertEquals(s.getName(), loaded.getName());
@@ -125,9 +126,9 @@ class JsonBucketServiceTest {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void testStringList() {
         List<String> list = Arrays.asList("java", "redis", "redisson", "spring");
-        json.set("test:list:str", list);
+        json.set("test-json:list:str", list);
 
-        List loaded = (List) json.get("test:list:str", List.class);
+        List loaded = (List) json.get("test-json:list:str", List.class);
         assertEquals(4, loaded.size());
         assertTrue(loaded.contains("redis"));
         System.out.println("✅ List<String>: " + loaded);
@@ -140,10 +141,10 @@ class JsonBucketServiceTest {
                 createStudent(1L, "张三", 25),
                 createStudent(2L, "李四", 30)
         );
-        json.set("test:typeref:list", list);
+        json.set("test-json:typeref:list", list);
 
         // TypeReference 方式 — 泛型不丢失, 直接拿到 List<Student>
-        List<Student> loaded = json.get("test:typeref:list",
+        List<Student> loaded = json.get("test-json:typeref:list",
                 new com.fasterxml.jackson.core.type.TypeReference<List<Student>>() {
                 });
         assertEquals(2, loaded.size());
@@ -159,9 +160,9 @@ class JsonBucketServiceTest {
                 "a", createStudent(1L, "张三", 25),
                 "b", createStudent(2L, "李四", 30)
         );
-        json.set("test:typeref:map", map);
+        json.set("test-json:typeref:map", map);
 
-        Map<String, Student> loaded = json.get("test:typeref:map",
+        Map<String, Student> loaded = json.get("test-json:typeref:map",
                 new com.fasterxml.jackson.core.type.TypeReference<Map<String, Student>>() {
                 });
         assertEquals(2, loaded.size());
@@ -173,10 +174,10 @@ class JsonBucketServiceTest {
     @DisplayName("Map — 键值对存取")
     void testMap() {
         Map<String, Object> map = Map.of("name", "张三", "age", 25, "role", "admin");
-        json.set("test:map", map);
+        json.set("test-json:map", map);
 
         @SuppressWarnings("rawtypes")
-        Map loaded = json.get("test:map", Map.class);
+        Map loaded = json.get("test-json:map", Map.class);
         assertEquals("张三", loaded.get("name"));
         assertEquals(25, loaded.get("age"));
         System.out.println("✅ Map: " + loaded);
@@ -187,16 +188,16 @@ class JsonBucketServiceTest {
     @Test
     @DisplayName("TTL — 带过期时间存取")
     void testWithTTL() throws InterruptedException {
-        json.bucket("test:ttl:student", Student.class)
+        json.bucket("test-json:ttl:student", Student.class)
                 .set(createStudent(99L, "临时用户", 20), 2, TimeUnit.SECONDS);
 
         // 2 秒内还在
-        assertNotNull(json.get("test:ttl:student", Student.class));
+        assertNotNull(json.get("test-json:ttl:student", Student.class));
         System.out.println("✅ TTL 设置成功, 2秒后过期");
 
         Thread.sleep(2500);
         // 2 秒后过期
-        assertNull(json.get("test:ttl:student", Student.class));
+        assertNull(json.get("test-json:ttl:student", Student.class));
         System.out.println("✅ TTL 已过期, key 自动删除");
     }
 
@@ -205,17 +206,17 @@ class JsonBucketServiceTest {
     @Test
     @DisplayName("null — 查不存在的 key 返回 null")
     void testNull() {
-        assertNull(json.get("test:nonexist:key", Student.class));
+        assertNull(json.get("test-json:nonexist:key", Student.class));
         System.out.println("✅ 不存在: null");
     }
 
     @Test
     @DisplayName("覆盖 — 同一 key 写两次, 后者覆盖")
     void testOverride() {
-        json.set("test:override", "旧值");
-        json.set("test:override", "新值");
-        assertEquals("新值", json.get("test:override", String.class));
-        System.out.println("✅ 覆盖成功: " + json.get("test:override", String.class));
+        json.set("test-json:override", "旧值");
+        json.set("test-json:override", "新值");
+        assertEquals("新值", json.get("test-json:override", String.class));
+        System.out.println("✅ 覆盖成功: " + json.get("test-json:override", String.class));
     }
 
     // ==================== helper ====================
