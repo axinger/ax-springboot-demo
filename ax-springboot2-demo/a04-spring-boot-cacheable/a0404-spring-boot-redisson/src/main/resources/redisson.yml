@@ -36,8 +36,8 @@ threads: 0
 #  Netty线程池数量
 nettyThreads: 0
 #  编码
-codec:
-  class: "org.redisson.codec.JsonJacksonCodec"
+#codec:
+#  class: "org.redisson.codec.JsonJacksonCodec"
 #  传输模式
 transportMode: "NIO"
 #  配置看门狗的默认超时时间为30s，这里改为10s

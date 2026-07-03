@@ -28,6 +28,12 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Jackson Java8日期支持 — Redisson JsonJacksonCodec 序列化 LocalDateTime 必须 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+
         <!--分布式锁-->
         <dependency>
             <groupId>org.redisson</groupId>
