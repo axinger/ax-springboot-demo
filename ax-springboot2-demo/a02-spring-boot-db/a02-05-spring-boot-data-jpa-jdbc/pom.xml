@@ -9,7 +9,7 @@
         <version>2026.06.01-2.7</version>
     </parent>
 
-    <artifactId>a02-05-spring-boot-data-jpa</artifactId>
+    <artifactId>a02-05-spring-boot-data-jpa-jdbc</artifactId>
 
     <dependencies>
         <dependency>

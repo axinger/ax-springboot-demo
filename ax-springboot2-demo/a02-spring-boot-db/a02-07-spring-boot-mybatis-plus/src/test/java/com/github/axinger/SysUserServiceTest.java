@@ -5,10 +5,12 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.axinger.sys.domain.SysUserEntity;
 import com.github.axinger.sys.service.SysUserService;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -20,6 +22,26 @@ public class SysUserServiceTest {
     @Autowired
     private SysUserService sysUserService;
 
+
+    @Test
+    @DisplayName("批量插入")
+    void test1() {
+        List<SysUserEntity> list = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            SysUserEntity entity = new SysUserEntity();
+            entity.setUsername("username" + i);
+            entity.setPassword("password" + i);
+            entity.setEmail("email" + i);
+            entity.setPhone("phone" + i);
+            entity.setAge(i);
+            list.add(entity);
+            if (i == 10) {
+                entity.setUsername("username" + 9);
+            }
+        }
+        boolean saveBatch = sysUserService.saveBatch(list, 50);
+        System.out.println("saveBatch = " + saveBatch);
+    }
 
     @Test
     void getSysUserById() {

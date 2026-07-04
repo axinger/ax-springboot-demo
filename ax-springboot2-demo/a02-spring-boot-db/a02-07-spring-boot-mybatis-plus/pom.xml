@@ -92,7 +92,7 @@
 
         <dependency>
             <groupId>com.github.axinger</groupId>
-            <artifactId>a02-db-sys-mybatis</artifactId>
+            <artifactId>a02-db-sys-mybatisplus</artifactId>
         </dependency>
 
         <dependency>

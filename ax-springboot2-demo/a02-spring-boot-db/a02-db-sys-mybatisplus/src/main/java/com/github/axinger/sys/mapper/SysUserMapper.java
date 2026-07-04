@@ -1,11 +1,11 @@
 package com.github.axinger.sys.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.axinger.sys.domain.SysUserEntity;
+import com.github.axinger.sys.injector.MyBaseMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.Map;
  * @createDate 2025-03-15 15:50:07
  * @Entity com.github.axinger.domain.SysUserEntity
  */
-public interface SysUserMapper extends BaseMapper<SysUserEntity> {
+public interface SysUserMapper extends MyBaseMapper<SysUserEntity> {
 
     int insertOrUpdateOnDuplicate(SysUserEntity users);
 

@@ -13,6 +13,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.axinger.config.MyTableNameHandler;
 import com.github.axinger.config.MyTenantLineHandler;
 import com.github.axinger.sys.domain.SysPersonEntity;
+import com.github.axinger.sys.domain.SysUserEntity;
 import com.github.axinger.sys.mapper.SysPersonMapper;
 import com.github.axinger.sys.service.SysPersonService;
 import com.github.axinger.sys.vo.SysPersonVO;
@@ -28,6 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -67,9 +69,16 @@ class SysPersonServiceTest {
                     }
                 ]
                 """;
-        List<SysPersonEntity> entityList = JSON.parseArray(jsonList, SysPersonEntity.class);
+//        List<SysPersonEntity> entityList = JSON.parseArray(jsonList, SysPersonEntity.class);
 //        personService.saveBatch(entityList);
 
+        List<SysPersonEntity> entityList = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            SysPersonEntity entity = new SysPersonEntity();
+            entity.setName("name" + i);
+            entity.setAge(i);
+            entityList.add(entity);
+        }
         int i = sysPersonMapper.insertBatchSomeColumn(entityList);
         System.out.println("i = " + i);
     }

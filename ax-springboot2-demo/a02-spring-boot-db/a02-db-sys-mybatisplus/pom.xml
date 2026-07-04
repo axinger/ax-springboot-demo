@@ -9,7 +9,7 @@
         <version>2026.06.01-2.7</version>
     </parent>
 
-    <artifactId>a02-db-sys-mybatis</artifactId>
+    <artifactId>a02-db-sys-mybatisplus</artifactId>
 
     <dependencies>
         <dependency>
