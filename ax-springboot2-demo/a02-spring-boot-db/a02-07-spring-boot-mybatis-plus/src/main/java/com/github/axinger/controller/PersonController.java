@@ -1,7 +1,5 @@
 package com.github.axinger.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.github.axinger.sys.domain.SysPersonEntity;
 import com.github.axinger.sys.mapper.SysPersonMapper;
 import com.github.axinger.sys.service.SysPersonService;
@@ -34,6 +32,7 @@ public class PersonController {
 
     @Autowired
     private SysPersonMapper sysPersonMapper;
+
     @GetMapping("/list2")
     public List<SysPersonEntity> list2() {
 //        List<SysPersonEntity> list = sysPersonService.lambdaQuery()

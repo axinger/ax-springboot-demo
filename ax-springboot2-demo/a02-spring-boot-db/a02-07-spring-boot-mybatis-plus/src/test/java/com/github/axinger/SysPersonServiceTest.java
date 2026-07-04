@@ -1,6 +1,7 @@
 package com.github.axinger;
 
 import cn.hutool.core.date.LocalDateTimeUtil;
+import cn.hutool.core.date.StopWatch;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -13,13 +14,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.axinger.config.MyTableNameHandler;
 import com.github.axinger.config.MyTenantLineHandler;
 import com.github.axinger.sys.domain.SysPersonEntity;
-import com.github.axinger.sys.domain.SysUserEntity;
 import com.github.axinger.sys.mapper.SysPersonMapper;
 import com.github.axinger.sys.service.SysPersonService;
 import com.github.axinger.sys.vo.SysPersonVO;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.cursor.Cursor;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @SpringBootTest
 class SysPersonServiceTest {
 
@@ -51,36 +54,44 @@ class SysPersonServiceTest {
         System.out.println("list = " + list);
     }
 
+    /// 1秒
+    /// 与rewriteBatchedStatements=true&useServerPrepStmts=false 无关
     @Test
+    @DisplayName("批量插入")
     void test_新增list() {
-        String jsonList = """
-                [
-                    {
-                        "name": "jim",
-                        "age": 10
-                    },
-                    {
-                        "name": "tom",
-                        "age": 10
-                    },
-                    {
-                        "name": "lili",
-                        "age": 11
-                    }
-                ]
-                """;
-//        List<SysPersonEntity> entityList = JSON.parseArray(jsonList, SysPersonEntity.class);
-//        personService.saveBatch(entityList);
-
+        StopWatch stopWatch = new StopWatch();
+        stopWatch.start();
         List<SysPersonEntity> entityList = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= 10000; i++) {
             SysPersonEntity entity = new SysPersonEntity();
             entity.setName("name" + i);
             entity.setAge(i);
             entityList.add(entity);
         }
-        int i = sysPersonMapper.insertBatchSomeColumn(entityList);
-        System.out.println("i = " + i);
+        int res = sysPersonMapper.insertBatchSomeColumn(entityList);
+        stopWatch.stop();
+        log.info("stopWatch = {},res={}", stopWatch.prettyPrint(TimeUnit.SECONDS), res);
+    }
+
+    /// rewriteBatchedStatements=true&useServerPrepStmts=false
+    /// 没有:5秒
+    /// 有:3秒
+    /// 好像无关
+    @Test
+    @DisplayName("批量插入")
+    void test_新增list2() {
+        StopWatch stopWatch = new StopWatch();
+        stopWatch.start();
+        List<SysPersonEntity> entityList = new ArrayList<>();
+        for (int i = 1; i <= 10000; i++) {
+            SysPersonEntity entity = new SysPersonEntity();
+            entity.setName("name" + i);
+            entity.setAge(i);
+            entityList.add(entity);
+        }
+        sysPersonService.saveBatch(entityList);
+        stopWatch.stop();
+        log.info("for循环插入stopWatch = {}", stopWatch.prettyPrint(TimeUnit.SECONDS));
     }
 
     @Test
