@@ -10,31 +10,34 @@
     </parent>
 
     <artifactId>a44-IoT</artifactId>
-
-
     <packaging>pom</packaging>
+    <properties>
+        <plc4x.version>0.12.0</plc4x.version>
+    </properties>
+
 
     <modules>
         <module>a4401-opcua</module>
         <module>a4402-mqtt</module>
-        <module>a4403-mqtt2</module>
-        <module>a4404-s7</module>
+        <module>a4403-mqtt-mica</module>
         <module>a4404-modbus</module>
+        <module>a4405-s7-client</module>
+        <module>a4405-s7-server</module>
     </modules>
 
-    <!--    <dependencyManagement>-->
+    <dependencyManagement>
 
-    <!--        <dependencies>-->
-    <!--            &lt;!&ndash; https://mvnrepository.com/artifact/org.apache.plc4x/plc4j-driver-all &ndash;&gt;-->
-    <!--            <dependency>-->
-    <!--                <groupId>org.apache.plc4x</groupId>-->
-    <!--                <artifactId>plc4j-driver-all</artifactId>-->
-    <!--                <version>0.12.0</version>-->
-    <!--                <type>pom</type>-->
-    <!--                <scope>runtime</scope>-->
-    <!--            </dependency>-->
-    <!--        </dependencies>-->
+        <dependencies>
+            <!-- https://mvnrepository.com/artifact/org.apache.plc4x/plc4j-driver-all -->
+            <dependency>
+                <groupId>org.apache.plc4x</groupId>
+                <artifactId>plc4j-driver-all</artifactId>
+                <version>0.12.0</version>
+                <type>pom</type>
+                <scope>runtime</scope>
+            </dependency>
+        </dependencies>
 
-    <!--    </dependencyManagement>-->
+    </dependencyManagement>
 
 </project>
