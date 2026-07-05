@@ -17,7 +17,8 @@
 
 
     <modules>
-        <module>a4401-opcua</module>
+        <module>a4401-opcua-client</module>
+        <module>a4401-opcua-server</module>
         <module>a4402-mqtt</module>
         <module>a4403-mqtt-mica</module>
         <module>a4404-modbus</module>
