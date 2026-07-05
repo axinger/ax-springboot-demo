@@ -103,7 +103,7 @@
         <module>a26-prometheus</module>
         <module>a27-springdoc</module>
         <module>a27-springdoc2</module>
-        <module>a28-wordToPdf</module>
+        <module>a28-word2pdf</module>
         <module>a29-elk</module>
         <module>a30-sa-token</module>
         <module>a31-poi</module>
