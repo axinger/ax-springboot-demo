@@ -1,0 +1,86 @@
+server:
+  port: 8086     # 与 client1 (8085) 错开
+
+spring:
+  application:
+    name: a4405-s7-demo-future-proof
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+# ======================================
+# S7 PLC 配置 — Future-Proof 版
+# ======================================
+# 字段直接写 S7 原生地址（%DB1.DBD4:REAL），无需模板
+plc:
+  defaults:
+    rack: 0
+    slot: 1
+    timeout-ms: 5000
+
+  clusters:
+    - name: line1-main
+      description: 1号线主站
+      ip: 192.168.1.10
+      rack: 0
+      slot: 1
+      enabled: true
+      devices:
+        - db-no: 1
+          alias: 1号机器人
+          fields:
+            - name: voltage
+              address: "%DB1.DBD0:REAL"
+              description: 焊接电压
+              unit: V
+            - name: current
+              address: "%DB1.DBD4:REAL"
+              description: 焊接电流
+              unit: A
+            - name: robotPower
+              address: "%DB1.DBX144.0:BOOL"
+              description: 机器人通电
+            - name: deviceFree
+              address: "%DB1.DBX141.6:BOOL"
+              description: 机器人空闲
+            - name: completeLine
+              address: "%DB1.DBW86:INT"
+              description: 完成焊缝编号
+            # 可自由扩展任意 S7 原生类型
+            # - name: weldTime
+            #   address: "%DB1.DBW100:TIME"
+            # - name: serial
+            #   address: "%DB1.DBB200:STRING[20]"
+
+        - db-no: 3
+          alias: 3号机器人
+          fields:
+            - name: voltage
+              address: "%DB3.DBD0:REAL"
+            - name: current
+              address: "%DB3.DBD4:REAL"
+            - name: robotPower
+              address: "%DB3.DBX144.0:BOOL"
+
+    - name: line2-main
+      description: 2号线主站
+      ip: 192.168.1.20
+      devices:
+        - db-no: 2
+          alias: 2号机器人
+          fields:
+            - name: voltage
+              address: "%DB2.DBD0:REAL"
+            - name: current
+              address: "%DB2.DBD4:REAL"
+        - db-no: 4
+          alias: 4号机器人
+          fields:
+            - name: voltage
+              address: "%DB4.DBD0:REAL"
+
+logging:
+  level:
+    com.github.axinger.s7: DEBUG
+    org.apache.plc4x: INFO

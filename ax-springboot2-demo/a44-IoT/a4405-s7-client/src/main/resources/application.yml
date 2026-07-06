@@ -1,0 +1,135 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: a4405-s7-demo
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+# ======================================
+# S7 PLC 集群 + 字段映射配置
+# ======================================
+# 一个 cluster = 一个物理 PLC = 一条 TCP 连接 (IP)
+# 一个 device  = PLC 内部的一个 DB 块
+# 一个 field    = DB 块内的一个数据点位
+# ======================================
+plc:
+  # 全局默认参数（可在 cluster 级覆盖）
+  defaults:
+    rack: 0
+    slot: 1
+    timeout-ms: 5000
+
+  # S7 数据类型 → 地址格式模板
+  address-templates:
+    INT:  "DBW"       # 2字节整数, 字节寻址
+    REAL: "DBD"       # 4字节浮点, 字节寻址
+    BOOL: "DBX"       # 1位, 字节+位寻址
+
+  # 集群列表
+  clusters:
+    - name: line1-main
+      description: 1号线主站
+      ip: 192.168.1.10
+      rack: 0
+      slot: 1
+      enabled: true
+
+      # 该集群的 DB 设备列表
+      devices:
+        - db-no: 1
+          name: 机器人1
+          alias: 1号机器人
+
+          # 该 DB 的字段映射：写哪个地址、读哪个变量
+          fields:
+            - name: voltage
+              offset: "0"
+              type: REAL
+              description: 焊接电压
+              unit: V
+            - name: current
+              offset: "4"
+              type: REAL
+              description: 焊接电流
+              unit: A
+            - name: robotPower
+              offset: "144.0"
+              type: BOOL
+              description: 机器人通电
+            - name: weldingMachinePower
+              offset: "144.1"
+              type: BOOL
+              description: 焊机通电
+            - name: deviceFree
+              offset: "141.6"
+              type: BOOL
+              description: 机器人空闲
+            - name: taskComplete
+              offset: "141.7"
+              type: BOOL
+              description: 任务完成
+            - name: completeLine
+              offset: "86"
+              type: INT
+              description: 完成焊缝编号
+
+        - db-no: 3
+          name: 机器人3
+          alias: 3号机器人
+          fields:
+            - name: voltage
+              offset: "0"
+              type: REAL
+            - name: current
+              offset: "4"
+              type: REAL
+            - name: robotPower
+              offset: "144.0"
+              type: BOOL
+
+    - name: line2-main
+      description: 2号线主站
+      ip: 192.168.1.20
+      rack: 0
+      slot: 1
+      enabled: true
+      devices:
+        - db-no: 2
+          name: 机器人2
+          alias: 2号机器人
+          fields:
+            - name: voltage
+              offset: "0"
+              type: REAL
+            - name: current
+              offset: "4"
+              type: REAL
+            - name: robotPower
+              offset: "144.0"
+              type: BOOL
+
+        - db-no: 4
+          name: 机器人4
+          alias: 4号机器人
+          fields:
+            - name: voltage
+              offset: "0"
+              type: REAL
+            - name: current
+              offset: "4"
+              type: REAL
+            - name: robotPower
+              offset: "144.0"
+              type: BOOL
+            - name: taskComplete
+              offset: "141.7"
+              type: BOOL
+
+logging:
+  level:
+    com.github.axinger.s7: DEBUG
+    org.apache.plc4x: INFO

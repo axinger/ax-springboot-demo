@@ -1,0 +1,25 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: a4405-s7-server
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+# ======================================
+# S7 模拟服务端配置
+# ======================================
+plc-server:
+  # S7 仿真服务端口（客户端连接这个端口）
+  s7-port: 102
+  # 机架号/槽号（仿真返回给客户端的值）
+  rack: 0
+  slot: 1
+
+logging:
+  level:
+    com.github.axinger.sim: DEBUG
+    org.apache.plc4x: DEBUG

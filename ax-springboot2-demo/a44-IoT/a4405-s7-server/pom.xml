@@ -10,54 +10,16 @@
     </parent>
 
     <artifactId>a4405-s7-server</artifactId>
-
+    <description>S7 PLC 模拟服务端（无需真实 PLC 硬件）</description>
 
     <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-configuration-processor</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-validation</artifactId>
-        </dependency>
-
+        <!-- Web 接口 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.plc4x</groupId>
-            <artifactId>plc4j-driver-s7</artifactId>
-            <version>${plc4x.version}</version>
-            <scope>runtime</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.plc4x</groupId>
-            <artifactId>plc4j-driver-opcua</artifactId>
-            <version>${plc4x.version}</version>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.plc4x</groupId>
-            <artifactId>plc4x-opcua-server</artifactId>
-            <version>${plc4x.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.plc4x</groupId>
-            <artifactId>plc4j-driver-modbus</artifactId>
-            <version>${plc4x.version}</version>
-            <scope>runtime</scope>
-        </dependency>
+        <!-- plc4x 内置 S7 协议仿真器 -->
         <dependency>
             <groupId>org.apache.plc4x</groupId>
             <artifactId>plc4j-plc4x-server</artifactId>
@@ -65,15 +27,16 @@
         </dependency>
         <dependency>
             <groupId>org.apache.plc4x</groupId>
-            <artifactId>plc4x-protocols-mqtt</artifactId>
+            <artifactId>plc4j-api</artifactId>
             <version>${plc4x.version}</version>
         </dependency>
 
+        <!-- 配置元数据 -->
         <dependency>
-            <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-ui</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
         </dependency>
-
     </dependencies>
 
     <build>
@@ -84,6 +47,4 @@
             </plugin>
         </plugins>
     </build>
-
-
 </project>

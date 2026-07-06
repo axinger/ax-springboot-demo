@@ -24,6 +24,7 @@
         <module>a4404-modbus</module>
         <module>a4405-s7-client</module>
         <module>a4405-s7-server</module>
+        <module>a4405-s7-client2</module>
     </modules>
 
     <dependencyManagement>
