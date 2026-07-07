@@ -1,8 +1,9 @@
 package com.github.axinger.controller;
 
-import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.dev33.satoken.annotation.SaCheckRole;
-import cn.dev33.satoken.annotation.SaMode;
+// 权限/角色校验已移到拦截器由 api-path-list 配置驱动，注解不再使用
+// import cn.dev33.satoken.annotation.SaCheckPermission;
+// import cn.dev33.satoken.annotation.SaCheckRole;
+// import cn.dev33.satoken.annotation.SaMode;
 import com.axing.common.response.dto.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,8 +19,7 @@ public class AdminController {
 
     String name = "admin";
 
-    // 角色校验：必须具有指定角色才能进入该方法 
-    @SaCheckRole("admin")
+    // 角色校验：由拦截器 api-path-list 配置驱动（admin 角色）
     @RequestMapping("/get")
     public Result<?> get() {
         Map<String, String> map = new HashMap<>();
@@ -28,8 +28,7 @@ public class AdminController {
         return Result.success(map);
     }
 
-    // 权限校验：必须具有指定权限才能进入该方法 
-    @SaCheckPermission("admin:add")
+    // 校验：由拦截器 api-path-list 配置驱动（admin:add 权限）
     @RequestMapping("/add")
     public Result<?> add() {
         Map<String, String> map = new HashMap<>();
@@ -38,8 +37,7 @@ public class AdminController {
         return Result.success(map);
     }
 
-    // 注解式鉴权：只要具有其中一个权限即可通过校验 
-    @SaCheckPermission(value = {"user-add", "user-all", "user-delete"}, mode = SaMode.OR)
+    // 由拦截器 api-path-list 配置驱动（user-add / user-all / user-delete OR 模式）
     @RequestMapping("/del")
     public Result<?> del() {
         Map<String, String> map = new HashMap<>();

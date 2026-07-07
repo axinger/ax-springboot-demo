@@ -1,4 +1,4 @@
-package com.github.axinger.model;
+package com.github.axinger.model.properties;
 
 import com.github.axinger.model.entity.PathEntity;
 import com.github.axinger.model.entity.UserInfoEntity;
@@ -10,13 +10,13 @@ import java.util.List;
 
 @Data
 @AllArgsConstructor
-@ConfigurationProperties(prefix = "user-config")
-public class UserConfig {
+@ConfigurationProperties(prefix = "auth-config")
+public class AuthConfigProperties {
 
     private List<PathEntity> apiPathList;
-    private List<PathEntity> ignorePathList;
-    private List<PathEntity> matchPathList;
-    private List<PathEntity> notMatchPathList;
+    private List<String> ignorePathList;
+    private List<String> matchPathList;
+    private List<String> notMatchPathList;
     private List<UserInfoEntity> userList;
 
 }

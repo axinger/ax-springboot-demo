@@ -14,7 +14,6 @@
 
     <modules>
         <module>a1501-auth-db</module>
-        <module>a1503-sa-token-demo</module>
     </modules>
 
 

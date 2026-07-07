@@ -3,6 +3,10 @@ package com.github.axinger.config;
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.stp.StpUtil;
+import com.github.axinger.model.entity.PathEntity;
+import com.github.axinger.model.entity.PermissionOrRoleEntity;
+import com.github.axinger.model.properties.AuthConfigProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.PathMatcher;
@@ -10,28 +14,13 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.util.UrlPathHelper;
 
+@RequiredArgsConstructor
 @Configuration
 public class MyWebMvcConfigurer implements WebMvcConfigurer {
 
-    // 放行路径
-    private static final String[] EXCLUDE_PATH_PATTERNS = {
-            // Swagger
-            "**/swagger-ui.html",
-            "/swagger-resources/**",
-            "/webjars/**",
-            "/v2/**",
-            "/swagger-ui.html/**",
-            "/doc.html/**",
-            "/error",
-            "/favicon.ico",
-            "sso/auth",
-            "/csrf",
-            "/swagger-ui/*",
-            "/v3/**",
-            "/swagger-ui.html/**",
-            "/swagger-resources/**",
-            "/user/doLogin"
-    };
+
+    private final AuthConfigProperties authConfigProperties;
+
 
     private final PathMatcher pathMatcher = new AntPathMatcher();
     private final UrlPathHelper urlPathHelper = new UrlPathHelper();
@@ -57,12 +46,12 @@ public class MyWebMvcConfigurer implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         // 注册路由拦截器，自定义认证规则
-        registry.addInterceptor(new SaInterceptor(handler -> {
+        registry.addInterceptor(new SaInterceptor(auth -> {
 
 
                     /// 登录校验 -- 拦截所有路由，并排除 notMatch 用于开放登录
-                    SaRouter.match(getMatch())
-                            .notMatch(getNotMatch())
+                    SaRouter.match(authConfigProperties.getMatchPathList())
+                            .notMatch(authConfigProperties.getNotMatchPathList())
                             .check(r -> {
                                 StpUtil.checkLogin();
                             });
@@ -88,9 +77,33 @@ public class MyWebMvcConfigurer implements WebMvcConfigurer {
 //                    SaRouter.match("/comment/**", r -> StpUtil.checkPermission("comment"));
 
 
+                    // 接口权限/角色校验（由配置的 api-path-list 驱动，替代 Controller 上的注解）
+                    // 规则：admin 角色为超级管理员，直接放行所有接口；其余用户按权限+角色校验
+                    for (PathEntity pathEntity : authConfigProperties.getApiPathList()) {
+
+                        SaRouter.match(pathEntity.getPath(), r -> {
+                            // admin 超级管理员直接放行
+                            if (StpUtil.hasRole("admin")) {
+                                return;
+                            }
+                            // 非 admin：校验权限（OR 模式）
+                            String[] permissions = pathEntity.getPermission().stream()
+                                    .map(PermissionOrRoleEntity::getCode).toArray(String[]::new);
+                            if (permissions.length > 0) {
+                                StpUtil.checkPermissionOr(permissions);
+                            }
+                            // 非 admin：校验角色（OR 模式）
+                            String[] roles = pathEntity.getRole().stream()
+                                    .map(PermissionOrRoleEntity::getCode).toArray(String[]::new);
+                            if (roles.length > 0) {
+                                StpUtil.checkRoleOr(roles);
+                            }
+                        });
+                    }
+
                 }))
                 .addPathPatterns("/**")
-                .excludePathPatterns(EXCLUDE_PATH_PATTERNS);
+                .excludePathPatterns(authConfigProperties.getIgnorePathList());
     }
 
 }

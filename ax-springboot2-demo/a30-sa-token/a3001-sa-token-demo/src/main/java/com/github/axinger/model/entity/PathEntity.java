@@ -10,10 +10,10 @@ import java.util.List;
 public class PathEntity {
 
     private String path;
-    private String name;
+    private String description;
 
     /// 接口需要的权限
-    private List<PermissionEntity> permission;
+    private List<PermissionOrRoleEntity> permission;
     /// 接口需要的角色
-    private List<RoleEntity> role;
+    private List<PermissionOrRoleEntity> role;
 }

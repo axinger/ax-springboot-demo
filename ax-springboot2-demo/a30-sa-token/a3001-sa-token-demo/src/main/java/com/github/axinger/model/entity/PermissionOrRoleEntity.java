@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class PermissionEntity {
-    private String name;
+public class PermissionOrRoleEntity {
     private String code;
+    private String description;
 }

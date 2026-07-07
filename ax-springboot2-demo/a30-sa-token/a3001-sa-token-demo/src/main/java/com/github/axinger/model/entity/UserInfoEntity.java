@@ -13,6 +13,6 @@ public class UserInfoEntity {
     private String password;
     private OrganizationEntity org;
 
-    private List<PermissionEntity> permission;
-    private List<RoleEntity> role;
+    private List<String> permission;
+    private List<String> role;
 }

@@ -1,7 +1,8 @@
 package com.github.axinger.controller;
 
-import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.dev33.satoken.annotation.SaCheckRole;
+// 权限/角色校验已移到拦截器由 api-path-list 配置驱动，注解不再使用
+// import cn.dev33.satoken.annotation.SaCheckPermission;
+// import cn.dev33.satoken.annotation.SaCheckRole;
 import com.axing.common.response.dto.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +19,7 @@ public class OrdersController {
 
     String name = "orders";
 
-    @SaCheckPermission("orders:get")
+    // 由拦截器 api-path-list 配置驱动（orders:get 权限）
     @RequestMapping("/get")
     public Result<?> get() {
         Map<String, String> map = new HashMap<>();
@@ -27,7 +28,7 @@ public class OrdersController {
         return Result.success(map);
     }
 
-    @SaCheckPermission("orders:add")
+    // 由拦截器 api-path-list 配置驱动（orders:add 权限）
     @RequestMapping("/add")
     public Result<?> add() {
         Map<String, String> map = new HashMap<>();
@@ -44,7 +45,7 @@ public class OrdersController {
         return Result.success(map);
     }
 
-    @SaCheckRole("LEADER")
+    // 由拦截器 api-path-list 配置驱动（ORDERS-LEADER 角色）
     @RequestMapping("/update")
     public Result<?> update() {
         Map<String, String> map = new HashMap<>();
