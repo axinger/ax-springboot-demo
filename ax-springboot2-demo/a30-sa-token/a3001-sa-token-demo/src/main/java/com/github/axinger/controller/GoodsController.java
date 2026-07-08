@@ -46,4 +46,18 @@ public class GoodsController {
         map.put("path", "update");
         return Result.success(map);
     }
+
+    /**
+     * 商品报表 — 跨模块共享接口
+     * 业务场景：订单组长需要看商品流转数据，但不能操作商品
+     * 鉴权：拦截器 api-path-list 通过 permission orders:report 授权（万能钥匙）
+     */
+    @RequestMapping("/report")
+    public Result<?> report() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("name", name);
+        map.put("path", "report");
+        map.put("data", "商品销售报表：今日出库 120 件，入库 80 件，库存 350 件");
+        return Result.success(map);
+    }
 }

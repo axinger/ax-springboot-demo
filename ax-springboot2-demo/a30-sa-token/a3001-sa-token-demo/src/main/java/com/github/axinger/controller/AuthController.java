@@ -3,69 +3,105 @@ package com.github.axinger.controller;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
-import cn.hutool.core.lang.func.LambdaUtil;
 import com.axing.common.response.dto.Result;
 import com.github.axinger.model.dto.AuthModel;
-import com.github.axinger.model.entity.UserInfoEntity;
-import com.github.axinger.model.entity.OrganizationEntity;
-import com.github.axinger.service.UserInfoService;
+import com.github.axinger.model.entity.SysUser;
+import com.github.axinger.service.impl.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 认证接口（兼容 RuoYi-Vue-Plus / plus-ui 报文格式）
+ *
+ * <p>plus-ui 期望的接口规范：
+ * <ul>
+ *   <li>登录：POST /auth/login {username, password, clientId, grantType} → {code:200, data:{accessToken, refreshToken}}</li>
+ *   <li>用户信息：GET /system/user/getInfo → {code:200, data:{roles:[], permissions:[]}}</li>
+ *   <li>注销：POST /auth/logout → {code:200}</li>
+ *   <li>Token 格式：Authorization: Bearer &lt;accessToken&gt;</li>
+ * </ul>
+ */
 @RestController
-@RequestMapping("/auth")
 @RequiredArgsConstructor
-
 public class AuthController {
 
-    private final UserInfoService userInfoService;
+    private final UserDetailsServiceImpl userDetailsService;
 
-    // 登录接口
-    @PostMapping("/login")
-    public Result<?> doLogin(@RequestBody AuthModel.LoginDTO dto) {
-        UserInfoEntity userInfo = userInfoService.getUserInfo(dto.getUsername(), dto.getPassword());
-        // 第1步，先登录上
-        // StpUtil.login(10001);
-        // 设置登录账号id为10001，第二个参数指定是否为[记住我]，当此值为false后，关闭浏览器后再次打开需要重新登录
+    // ======================== /auth/* ========================
 
+    /**
+     * 登录（兼容 plus-ui OAuth2 password 模式）
+     */
+    @PostMapping("/auth/login")
+    public Result<Map<String, String>> doLogin(@RequestBody AuthModel.LoginDTO dto) {
+        // 1. 校验用户名密码
+        SysUser user = userDetailsService.loadUserByUsername(dto.getUsername(), dto.getPassword());
+
+        // 2. Sa-Token 登录（登录后自动通过 StpInterfaceImpl 从 DB 加载角色和权限码）
         SaLoginParameter loginModel = new SaLoginParameter();
-        /// jwt 的 extraData参数
         Map<String, Object> extraData = new HashMap<>();
-        extraData.put(LambdaUtil.getFieldName(OrganizationEntity::getId), userInfo.getOrg().getId());
-        extraData.put(LambdaUtil.getFieldName(OrganizationEntity::getName), userInfo.getOrg().getName());
-        extraData.put(LambdaUtil.getFieldName(OrganizationEntity::getRegion), userInfo.getOrg().getRegion());
+        extraData.put("userName", user.getUserName());
+        extraData.put("nickName", user.getNickName());
+        extraData.put("deptId", user.getDeptId());
+        extraData.put("deptName", user.getDeptName());
         loginModel.setExtraData(extraData);
-        StpUtil.login(userInfo.getUserId(), loginModel);
+        StpUtil.login(user.getUserId(), loginModel);
 
-
-        // 第2步，获取 Token  相关参数
+        // 3. 返回 plus-ui 期望的 OAuth2 格式
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
-
-
-        // 第3步，返回给前端
-        return Result.success(tokenInfo);
+        Map<String, String> data = new HashMap<>();
+        data.put("accessToken", tokenInfo.getTokenValue());
+        data.put("refreshToken", tokenInfo.getTokenValue());  // JWT 无状态，暂用同一个
+        return Result.success(data);
     }
 
-    // 测试注销  ---- http://localhost:8081/acc/logout
-    @GetMapping("logout")
+    /**
+     * 注销（plus-ui 用 POST）
+     */
+    @PostMapping("/auth/logout")
     public Result<?> logout() {
         StpUtil.logout();
         return Result.success();
     }
 
-    // 查询登录状态  ---- http://localhost:8081/acc/isLogin
-    @GetMapping("isLogin")
-    public Result<?> isLogin(String token) {
-        return Result.success("是否登录：" + StpUtil.isLogin(token));
+    // ======================== /system/user/* ========================
+
+    /**
+     * 获取当前用户信息（plus-ui 标准接口 /system/user/getInfo）
+     * 返回 roles 和 permissions 用于前端按钮级权限控制
+     */
+    @GetMapping("/system/user/getInfo")
+    public Result<Map<String, Object>> getInfo() {
+        Map<String, Object> data = new HashMap<>();
+        data.put("roles", StpUtil.getRoleList());
+        data.put("permissions", StpUtil.getPermissionList());
+        // plus-ui 还会解析 user 基本信息
+        Map<String, Object> user = new HashMap<>();
+        user.put("userId", StpUtil.getLoginIdAsLong());
+        data.put("user", user);
+        return Result.success(data);
     }
 
-    // 查询 Token 信息  ---- http://localhost:8081/acc/tokenInfo
-    @GetMapping("tokenInfo")
-    public Result<?> tokenInfo() {
+    // ======================== 辅助测试接口 ========================
+
+    @GetMapping("/auth/isLogin")
+    public Result<?> isLogin() {
+        return Result.success(StpUtil.isLogin());
+    }
+
+    @GetMapping("/auth/tokenInfo")
+    public Result<SaTokenInfo> tokenInfo() {
         return Result.success(StpUtil.getTokenInfo());
     }
 
+    @GetMapping("/auth/rolesAndPermissions")
+    public Result<Map<String, Object>> rolesAndPermissions() {
+        Map<String, Object> data = new HashMap<>();
+        data.put("roles", StpUtil.getRoleList());
+        data.put("permissions", StpUtil.getPermissionList());
+        return Result.success(data);
+    }
 }

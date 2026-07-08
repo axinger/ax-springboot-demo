@@ -12,5 +12,9 @@ public class AuthModel {
     public static class LoginDTO {
         private String username;
         private String password;
+        /** plus-ui OAuth2 clientId（向后兼容，非必传） */
+        private String clientId;
+        /** plus-ui OAuth2 grantType（默认 password） */
+        private String grantType;
     }
 }

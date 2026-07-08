@@ -53,4 +53,18 @@ public class OrdersController {
         map.put("path", "update");
         return Result.success(map);
     }
+
+    /**
+     * 订单报表 — 跨模块共享接口
+     * 业务场景：商品管理员需要看订单趋势，但不能操作订单
+     * 鉴权：拦截器 api-path-list 通过 permission goods:report 授权（万能钥匙）
+     */
+    @RequestMapping("/report")
+    public Result<?> report() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("name", name);
+        map.put("path", "report");
+        map.put("data", "订单报表：今日新增 45 笔，成交 38 笔，退单 2 笔，GMV ¥12,680");
+        return Result.success(map);
+    }
 }

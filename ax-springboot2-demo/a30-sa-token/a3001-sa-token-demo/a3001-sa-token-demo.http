@@ -1,25 +1,36 @@
 ### ============================================================
-### a3001-sa-token-demo 权限验证测试
+### a3001-sa-token-demo RBAC 权限验证测试
 ###
 ### 使用方法：
 ###   1. 先启动应用 (端口 13001)
-###   2. 在下方「变量区」取消注释你要测试的用户
-###   3. 运行一次登录请求 → 自动提取 token 存入 {{token}}
-###   4. 依次点击各业务接口旁的 ▶ 全部运行，核对预期结果
+###   2. 在下方「变量区」取消注释要测试的用户
+###   3. 运行登录请求 → 自动提取 {{token}}
+###   4. 依次点击各业务接口旁的 ▶ 运行，核对预期
 ###
-### 响应状态含义：200 = 通过，302/401 = 未登录，403 = 无权限
+### 角色与权限对应：
+###   SUPER_ADMIN    → 超管全部放行
+###   GOODS_ADMIN    → 商品增删改查  |  GOODS_VIEWER   → 商品只读
+###   ORDER_ADMIN    → 订单增删改查  |  ORDER_VIEWER   → 订单只读
+###   ACCOUNT_ADMIN  → 管理模块      |  ACCOUNT        → 仅登录无权限
+###
+### 响应：200 = 通过，302/401 = 未登录，403 = 无权限
 ### ============================================================
 
-### ===================== 变量区：取消注释你要测的用户 =====================
-@username = jim
+### ============== 变量区：取消注释要测试的用户 ==============
 @password = 123456
-### @username = tom
-### @password = 123456
-### @username = lucy
-### @password = 123456
-### @username = jack
-### @password = 123456
-### =====================================================================
+
+### @username = jim              ### SUPER_ADMIN 超管：全部 ✅
+### @username = lucy             ### 商品管理员 + 可看订单报表(跨模块权限码)
+### @username = tom              ### 订单管理员 + 可看商品报表(跨模块权限码)
+### @username = jack             ### 商品查看者：仅 goods/get ✅
+### @username = alice            ### 订单查看者：仅 orders/get ✅
+### @username = bob              ### 双查看者：goods/get + orders/get ✅
+### @username = charlie          ### 混合：goods 只读 + 订单全操作 ✅
+### @username = dave             ### 账号管理员：仅 admin/* ✅
+### @username = eric             ### 无角色：所有业务接口 ❌
+### @username = admin            ### ROOT 超管：验证多个超管角色配置
+
+### ================================================================
 
 
 
@@ -32,134 +43,154 @@ Content-Type: application/json
 > {%
     client.global.set("token", response.body.json.data.tokenValue);
     client.global.set("current_user", "{{username}}");
-    client.log("=== 当前测试用户: {{username}}, token 已自动保存 ===");
+    client.log("=== 当前测试用户: {{username}}, token 已保存 ===");
 %}
 
 
 
 ### ============================================================
-### 认证模块（/login 开放，其余仅需登录）
+### 1. 认证模块（登录开放，其余仅需登录 → 所有用户 ✅）
 ### ============================================================
 
-### 2.1 登录接口（开放，预期 200）
+### 1.1 登录接口（开放）
 GET http://localhost:13001/auth/login
 
-### 2.2 查询登录状态（预期 200）
+### 1.2 查询登录状态
 GET http://localhost:13001/auth/isLogin
 Authorization: {{token}}
 
-### 2.3 查询 Token 信息（预期 200）
+### 1.3 查询 Token 信息
 GET http://localhost:13001/auth/tokenInfo
 Authorization: {{token}}
 
-### 2.4 未登录访问 —— 预期 302/401
+### 1.4 未登录访问 —— 预期 302/401
 GET http://localhost:13001/auth/logout
 
 
 
 ### ============================================================
-### 商品模块（goods/*）
+### 2. 商品模块（goods/*）
+###   查看 = VIEWER + ADMIN  |  增删改 = 仅 ADMIN
 ### ============================================================
 
-### 3.1 goods/get —— 需 goods:get 权限 + GOODS-NORMAL 角色（admin 超管直接放行）
-### jim ✅(超管) | tom ❌ | lucy ✅ | jack ✅
+### 2.1 goods/get —— 需 GOODS_VIEWER 或 GOODS_ADMIN
+### jim ✅  lucy ✅  tom ❌  jack ✅  alice ❌  bob ✅  charlie ✅  dave ❌  eric ❌
 GET http://localhost:13001/goods/get
 Authorization: {{token}}
 
-### 3.2 goods/add —— 需 goods:add 权限 + GOODS-LEADER 角色
-### jim ✅(超管) | tom ❌ | lucy ✅ | jack ❌（有 goods:add 权限但无 GOODS-LEADER 角色）
+### 2.2 goods/add —— 需 GOODS_ADMIN
+### jim ✅  lucy ✅  tom ❌  jack ❌  alice ❌  bob ❌  charlie ❌  dave ❌  eric ❌
 GET http://localhost:13001/goods/add
 Authorization: {{token}}
 
-### 3.3 goods/del —— 需 goods:del 权限 + GOODS-LEADER 角色
-### jim ✅(超管) | tom ❌ | lucy ✅ | jack ❌（无 goods:del 权限）
+### 2.3 goods/del —— 需 GOODS_ADMIN
+### jim ✅  lucy ✅  其他全部 ❌
 GET http://localhost:13001/goods/del
 Authorization: {{token}}
 
-### 3.4 goods/update —— 需 goods:update 权限 + GOODS-LEADER 角色
-### jim ✅(超管) | tom ❌ | lucy ✅ | jack ❌（有 goods:update 权限但无 GOODS-LEADER 角色）
+### 2.4 goods/update —— 需 GOODS_ADMIN
+### jim ✅  lucy ✅  其他全部 ❌
 GET http://localhost:13001/goods/update
 Authorization: {{token}}
 
 
 
 ### ============================================================
-### 订单模块（orders/*）
+### 3. 订单模块（orders/*）
+###   查看 = VIEWER + ADMIN  |  增删改 = 仅 ADMIN
 ### ============================================================
 
-### 4.1 orders/get —— 需 orders:get 权限（admin 超管直接放行）
-### jim ✅(超管) | tom ✅ | lucy ❌ | jack ❌
+### 3.1 orders/get —— 需 ORDER_VIEWER 或 ORDER_ADMIN
+### jim ✅  lucy ❌  tom ✅  jack ❌  alice ✅  bob ✅  charlie ✅  dave ❌  eric ❌
 GET http://localhost:13001/orders/get
 Authorization: {{token}}
 
-### 4.2 orders/add —— 需 orders:add 权限
-### jim ✅(超管) | tom ✅ | lucy ❌ | jack ❌
+### 3.2 orders/add —— 需 ORDER_ADMIN
+### jim ✅  tom ✅  其他全部 ❌
 GET http://localhost:13001/orders/add
 Authorization: {{token}}
 
-### 4.3 orders/del —— 需 orders:del 权限 + ORDERS-LEADER 角色
-### jim ✅(超管) | tom ❌（有 ORDERS-LEADER 角色但无 orders:del 权限）| lucy ❌ | jack ❌
+### 3.3 orders/del —— 需 ORDER_ADMIN
+### jim ✅  tom ✅  其他全部 ❌
 GET http://localhost:13001/orders/del
 Authorization: {{token}}
 
-### 4.4 orders/update —— 需 orders:update 权限 + ORDERS-LEADER 角色
-### jim ✅(超管) | tom ✅ | lucy ❌ | jack ❌
+### 3.4 orders/update —— 需 ORDER_ADMIN
+### jim ✅  tom ✅  其他全部 ❌
 GET http://localhost:13001/orders/update
 Authorization: {{token}}
 
-
-
 ### ============================================================
-### 管理模块（admin/*）
+### 报表模块（跨模块 OR 校验，体现 role OR permission 设计）
 ### ============================================================
 
-### 5.1 admin/get —— 需 admin 角色（admin 超管直接放行）
-### jim ✅(超管) | tom ❌ | lucy ❌ | jack ❌
+### R1. /goods/report — 商品报表（需 GOODS_ADMIN 角色 OR orders:report 权限码）
+### ✅ 的用户：
+###   jim(超管) lucy(GOODS_ADMIN角色) tom(有orders:report万能钥匙) admin(ROOT超管)
+### ❌ 的用户：
+###   jack(商品VIEWER但无权限码) alice bob charlie dave eric
+GET http://localhost:13001/goods/report
+Authorization: {{token}}
+
+### R2. /orders/report — 订单报表（需 ORDER_ADMIN 角色 OR goods:report 权限码）
+### ✅ 的用户：
+###   jim(超管) tom(ORDER_ADMIN角色) lucy(有goods:report万能钥匙) admin(ROOT超管)
+### ❌ 的用户：
+###   jack alice(订单VIEWER但无权限码) bob charlie dave eric
+GET http://localhost:13001/orders/report
+Authorization: {{token}}
+
+### ============================================================
+### 4. 管理模块（admin/*）—— 仅 ACCOUNT_ADMIN
+### ============================================================
+
+### 4.1 admin/get —— 需 ACCOUNT_ADMIN
+### jim ✅  dave ✅  其他全部 ❌
 GET http://localhost:13001/admin/get
 Authorization: {{token}}
 
-### 5.2 admin/add —— 需 admin:add 权限
-### jim ✅(超管) | tom ❌ | lucy ❌ | jack ❌
+### 4.2 admin/add —— 需 ACCOUNT_ADMIN
+### jim ✅  dave ✅  其他全部 ❌
 GET http://localhost:13001/admin/add
 Authorization: {{token}}
 
-### 5.3 admin/del —— 需 user-add / user-all / user-delete 任一（OR）
-### jim ✅(超管) | tom ❌ | lucy ❌ | jack ❌
+### 4.3 admin/del —— 需 ACCOUNT_ADMIN
+### jim ✅  dave ✅  其他全部 ❌
 GET http://localhost:13001/admin/del
 Authorization: {{token}}
 
-### 5.4 admin/update —— 仅需登录
-### 所有用户 ✅
+### 4.4 admin/update —— 需 ACCOUNT_ADMIN
+### jim ✅  dave ✅  其他全部 ❌
 GET http://localhost:13001/admin/update
 Authorization: {{token}}
 
 
 
 ### ============================================================
-### 测试模块（test/*，仅需登录）
+### 5. 测试模块（仅需登录 → 所有已登录用户 ✅）
 ### ============================================================
 
-### 6.1 已登录访问（预期 200）
+### 5.1 已登录访问（预期 200）
 GET http://localhost:13001/test/test1
 Authorization: {{token}}
 
-### 6.2 已登录访问（预期 200）
-GET http://localhost:13001/test/test2
+### 5.2 已登录访问（预期 200）
+GET http://localhost:13001/test/test3
 Authorization: {{token}}
 
-### 6.3 未登录访问 —— 预期 302/401
+### 5.3 未登录访问 —— 预期 302/401
 GET http://localhost:13001/test/test1
 
 
 
 ### ============================================================
-### 注销
+### 6. 注销
 ### ============================================================
 
-### 7.1 注销（预期 200）
+### 6.1 注销（预期 200）
 GET http://localhost:13001/auth/logout
 Authorization: {{token}}
 
-### 7.2 注销后用旧 token 访问 —— 预期 302/401
+### 6.2 注销后用旧 token 访问 —— 预期 302/401
 GET http://localhost:13001/goods/get
 Authorization: {{token}}

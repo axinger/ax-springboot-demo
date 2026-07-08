@@ -2,6 +2,13 @@ server:
   # 端口
   port: 13001
 spring:
+  # 数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/a30_sa_token_demo?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: Abcd#1234
+
   # redis配置
   redis:
     # Redis数据库索引（默认为0）
@@ -37,245 +44,42 @@ sa-token:
   is-concurrent: false
   # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
   is-share: false
-  # token前缀
-  #  token-prefix: Bearer
+  # token前缀（plus-ui 默认 Authorization: Bearer <token>）
+  token-prefix: Bearer
   # jwt秘钥
   jwt-secret-key: Abcd#1234
 #  is-read-cookie: false
 #  is-lasting-cookie: false
 
+############## Mybatis-Plus 配置 ##############
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: delFlag
+      logic-delete-value: "2"
+      logic-not-delete-value: "0"
+
 auth-config:
+  # 超管角色列表（role_key 列表，与 sys_role.role_key 对应）
+  # 命中其一即视为超管，全部放行，无需走菜单 perms 校验
+  super-admin-roles:
+    - SUPER_ADMIN
+    - ROOT
   ignore-path-list:
+    - /doc.html
     - /swagger-ui.html
+    - /swagger-ui/*
     - /swagger-resources/**
     - /webjars/**
     - /v2/**
-    - /swagger-ui.html
-    - /doc.html
+    - /v3/**
     - error
     - favicon.ico
-    - sso/auth
-    - csrf
-    - swagger-ui/*
-    - /v3/**
-    - swagger-ui.html
-    - /swagger-resources/**
   match-path-list:
     - /**
   not-match-path-list:
     - /auth/login
-
-
-  api-path-list:
-
-    # ---------------- 认证模块 ----------------
-    # /auth/login 已在 not-match-path-list 中开放，其余仅需登录
-    - path: /auth/login
-      description: "用户登录（开放接口，无需登录）"
-      permission: [ ]
-      role: [ ]
-
-    - path: /auth/logout
-      description: "用户注销（仅需登录）"
-      permission: [ ]
-      role: [ ]
-
-    - path: /auth/isLogin
-      description: "查询登录状态（仅需登录）"
-      permission: [ ]
-      role: [ ]
-
-    - path: /auth/tokenInfo
-      description: "查询 Token 信息（仅需登录）"
-      permission: [ ]
-      role: [ ]
-
-    # ---------------- 商品模块（仅需登录） ----------------
-    - path: /goods/get
-      description: "查看商品"
-      permission:
-        - code: "goods:get"
-          description: "查看商品权限"
-      role:
-        - code: "GOODS-NORMAL"
-          description: "商品组普通用户（SaCheckRole）"
-
-    - path: /goods/add
-      description: "添加商品"
-      permission:
-        - code: "goods:add"
-          description: "添加商品权限"
-      role:
-        - code: "GOODS-LEADER"
-          description: "商品组领导角色（SaCheckRole）"
-
-    - path: /goods/del
-      description: "删除商品"
-      permission:
-        - code: "goods:del"
-          description: "删除商品权限"
-      role:
-        - code: "GOODS-LEADER"
-          description: "商品组领导角色（SaCheckRole）"
-
-    - path: /goods/update
-      description: "修改商品"
-      permission:
-        - code: "goods:update"
-          description: "修改商品权限"
-      role:
-        - code: "GOODS-LEADER"
-          description: "商品组领导角色（SaCheckRole）"
-
-    # ---------------- 订单模块 ----------------
-    - path: /orders/get
-      description: "查看订单"
-      permission:
-        - code: "orders:get"
-          description: "查看订单权限"
-      role: [ ]
-
-    - path: /orders/add
-      description: "添加订单"
-      permission:
-        - code: "orders:add"
-          description: "添加订单权限"
-      role: [ ]
-
-    - path: /orders/del
-      description: "删除订单（仅需登录）"
-      permission:
-        - code: "orders:del"
-          description: "删除订单权限"
-      role:
-        - code: "ORDERS-LEADER"
-          description: "订单组领导角色（SaCheckRole）"
-
-    - path: /orders/update
-      description: "修改订单"
-      permission:
-        - code: "orders:update"
-          description: "修改订单权限"
-      role:
-        - code: "ORDERS-LEADER"
-          description: "订单组领导角色（SaCheckRole）"
-
-    # ---------------- 管理模块 ----------------
-    - path: /admin/get
-      description: "查看管理员信息"
-      permission: [ ]
-      role:
-        - code: "admin"
-          description: "管理员角色（SaCheckRole）"
-
-    - path: /admin/add
-      description: "添加管理员"
-      permission:
-        - code: "admin:add"
-          description: "管理员添加权限（SaCheckPermission）"
-      role: [ ]
-
-    - path: /admin/del
-      description: "删除管理员（user-add / user-all / user-delete 满足其一即可，SaMode.OR）"
-      permission:
-        - code: "user-add"
-          description: "添加用户权限"
-        - code: "user-all"
-          description: "用户所有权限"
-        - code: "user-delete"
-          description: "删除用户权限"
-      role: [ ]
-
-    - path: /admin/update
-      description: "修改管理员信息（仅需登录）"
-      permission: [ ]
-      role: [ ]
-
-    # ---------------- 测试模块（仅需登录） ----------------
-    - path: /test/test1
-      description: "测试接口1（仅需登录）"
-      permission: [ ]
-      role: [ ]
-
-    - path: /test/test2
-      description: "测试接口2（仅需登录）"
-      permission: [ ]
-      role: [ ]
-
-    - path: /test/test3
-      description: "测试接口3（仅需登录）"
-      permission: [ ]
-      role: [ ]
-
-    - path: /test/test4
-      description: "测试接口4（仅需登录）"
-      permission: [ ]
-      role: [ ]
-
-  user-list:
-    # jim：拥有 admin 角色 + 完整的管理员/用户权限，可访问全部受保护接口
-    - userId: "1"
-      username: "jim"
-      password: "123456"
-      org:
-        id: "1"
-        name: "行政部"
-        region: "1楼"
-      permission:
-        - "admin:add"
-        - "user-add"
-        - "user-all"
-        - "user-delete"
-        - "orders:get"
-        - "orders:add"
-      role:
-        - "admin"
-        - "LEADER"
-
-    # tom：仅拥有订单相关权限，可访问 goods/* 和 orders/*，无法访问 admin/*
-    - userId: "2"
-      username: "tom"
-      password: "123456"
-      org:
-        id: "2"
-        name: "销售部"
-        region: "2楼"
-      permission:
-        - "orders:get"
-        - "orders:add"
-      role:
-        - "ORDERS-LEADER"
-
-
-    # lucy：商品组领导，可访问 goods/*（含增删改），无法访问 admin/*
-    - userId: "3"
-      username: "lucy"
-      password: "123456"
-      org:
-        id: "2"
-        name: "仓库"
-        region: "3楼"
-      permission:
-        - "goods:get"
-        - "goods:add"
-        - "goods:del"
-        - "goods:update"
-      role:
-        - "GOODS-LEADER"
-
-    # jack：商品组普通用户，仅查看/添加/修改，不能删除，无法访问 admin/*
-    - userId: "4"
-      username: "jack"
-      password: "123456"
-      org:
-        id: "2"
-        name: "仓库"
-        region: "3楼"
-      permission:
-        - "goods:get"
-        - "goods:add"
-        - "goods:update"
-      role:
-        - "GOODS-NORMAL"
-
-
