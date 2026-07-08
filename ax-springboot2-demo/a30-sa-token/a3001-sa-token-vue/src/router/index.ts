@@ -18,7 +18,10 @@ const routes: RouteRecordRaw[] = [
     path: '/admin',
     name: 'Admin',
     component: () => import('@/views/Admin.vue'),
-    meta: { title: '系统管理', requiresAdmin: true }
+    meta: {
+      title: '系统管理',
+      requiresAdmin: true  // 仅管理员（超管 + ACCOUNT_ADMIN）可访问
+    }
   },
   {
     path: '/:pathMatch(.*)*',
@@ -31,16 +34,28 @@ const router = createRouter({
   routes
 })
 
-// 路由守卫：未登录跳转登录页
-router.beforeEach((to, _from, next) => {
+router.beforeEach(async (to, _from, next) => {
   const userStore = useUserStore()
 
   if (to.meta.public) {
-    // 公开路由直接放行
     next()
   } else if (!userStore.isLogin) {
-    // 未登录 → 登录页
     next('/login')
+  } else if (to.meta.requiresAdmin) {
+    // 有 token 但 roles 为空（页面刷新后）→ 先拉一次用户信息
+    if (userStore.roles.length === 0) {
+      try {
+        await userStore.getInfo()
+      } catch {
+        next('/login'); return
+      }
+    }
+    const isAdmin = userStore.isSuperAdmin || userStore.hasRole('ACCOUNT_ADMIN')
+    if (isAdmin) {
+      next()
+    } else {
+      next('/')  // 非管理员跳回首页
+    }
   } else {
     next()
   }
