@@ -1,4 +1,4 @@
-package com.github.axinger;
+package com.github.axinger.lambda;
 
 import java.io.Serializable;
 import java.lang.invoke.SerializedLambda;

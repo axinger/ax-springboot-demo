@@ -1,4 +1,4 @@
-package com.github.axinger.cllback;
+package com.github.axinger.callback;
 
 public class B implements MyCallInterface {
     public void method() {

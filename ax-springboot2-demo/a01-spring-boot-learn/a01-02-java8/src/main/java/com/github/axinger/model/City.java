@@ -1,4 +1,4 @@
-package com.github.axinger;
+package com.github.axinger.model;
 
 public class City {
 

@@ -1,4 +1,7 @@
-package com.github.axinger;
+package com.github.axinger.optional;
+
+import com.github.axinger.model.City;
+import com.github.axinger.model.User;
 
 import java.util.HashMap;
 import java.util.Map;

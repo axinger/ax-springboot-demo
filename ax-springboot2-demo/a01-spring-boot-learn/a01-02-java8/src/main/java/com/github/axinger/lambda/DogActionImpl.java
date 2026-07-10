@@ -1,8 +1,8 @@
-package com.github.axinger.impl;
+package com.github.axinger.lambda;
 
 
-import com.github.axinger.AnimalAction;
-import com.github.axinger.Dog;
+import com.github.axinger.lambda.AnimalAction;
+import com.github.axinger.oop.Dog;
 
 /**
  * @author xing

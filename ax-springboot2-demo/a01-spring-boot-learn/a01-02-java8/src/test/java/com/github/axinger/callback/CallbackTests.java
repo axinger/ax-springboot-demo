@@ -1,8 +1,5 @@
 package com.github.axinger.callback;
 
-import com.github.axinger.cllback.B;
-import com.github.axinger.cllback.Caller;
-import com.github.axinger.cllback.MyCallInterface;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;

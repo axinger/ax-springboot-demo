@@ -1,4 +1,4 @@
-package com.github.axinger;
+package com.github.axinger.lambda;
 
 // 泛型接口。
 public interface AnimalAction<T> {

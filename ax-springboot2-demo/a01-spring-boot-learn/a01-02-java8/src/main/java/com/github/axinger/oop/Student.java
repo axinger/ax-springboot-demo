@@ -1,5 +1,7 @@
-package com.github.axinger;
+package com.github.axinger.oop;
 
+
+import com.github.axinger.model.Person;
 
 public class Student extends Person {
     public Student() {

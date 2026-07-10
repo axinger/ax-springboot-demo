@@ -1,4 +1,6 @@
-package com.github.axinger;
+package com.github.axinger.lambda;
+
+import com.github.axinger.oop.Student;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package com.github.axinger;
+package com.github.axinger.io;
 
 import java.io.Closeable;
 import java.io.IOException;

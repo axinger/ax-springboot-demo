@@ -1,4 +1,4 @@
-package com.github.axinger;
+package com.github.axinger.oop;
 
 
 public interface AppBase2 {

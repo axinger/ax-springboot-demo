@@ -1,6 +1,6 @@
-package com.github.axinger.impl;
+package com.github.axinger.lambda;
 
-import com.github.axinger.AnimalAction;
+import com.github.axinger.lambda.AnimalAction;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
