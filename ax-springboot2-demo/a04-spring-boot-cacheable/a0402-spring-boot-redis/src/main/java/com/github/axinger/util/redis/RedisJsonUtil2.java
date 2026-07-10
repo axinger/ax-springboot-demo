@@ -47,7 +47,7 @@ public class RedisJsonUtil2 {
      * 序列化 — 对象→JSON, 字符串原样
      */
     private String toJson(Object value) {
-        return value instanceof String ? (String) value : JsonUtil.toJson(value);
+        return value instanceof String ? (String) value : JsonUtil.DEFAULT.toJson(value);
     }
 
     /**
@@ -58,17 +58,17 @@ public class RedisJsonUtil2 {
         if (json == null) return null;
         if (type == String.class) return type.cast(json);
         if (type.isEnum()) {
-            // setString 存 "ACTIVE", JsonUtil.toJson 存 "\"PENDING\"", 两者都需兼容
+            // setString 存 "ACTIVE", JsonUtil.DEFAULT.toJson 存 "\"PENDING\"", 两者都需兼容
             String name = json.startsWith("\"") && json.endsWith("\"")
                     ? json.substring(1, json.length() - 1) : json;
             return (T) Enum.valueOf((Class<Enum>) type, name);
         }
-        return JsonUtil.toBean(json, type);
+        return JsonUtil.DEFAULT.toBean(json, type);
     }
 
     private <T> T fromJson(String json, TypeReference<T> typeRef) {
         if (json == null) return null;
-        return JsonUtil.toBean(json, typeRef);
+        return JsonUtil.DEFAULT.toBean(json, typeRef);
     }
 
     // ==================== Key 操作 ====================
@@ -196,7 +196,7 @@ public class RedisJsonUtil2 {
         entries.forEach((k, v) -> {
             try {
                 result.put(k.toString(), elementType == String.class
-                        ? elementType.cast(v.toString()) : JsonUtil.toBean(v.toString(), elementType));
+                        ? elementType.cast(v.toString()) : JsonUtil.DEFAULT.toBean(v.toString(), elementType));
             } catch (Exception e) {
                 log.error("hGetAll parse error: {}", k, e);
             }
@@ -206,17 +206,17 @@ public class RedisJsonUtil2 {
 
     public List<String> hGetList(String key, String field) {
         Object v = redis.opsForHash().get(key, field);
-        return v == null ? null : JsonUtil.toBeanList(v.toString(), String.class);
+        return v == null ? null : JsonUtil.DEFAULT.toBeanList(v.toString(), String.class);
     }
 
     public <T> List<T> hGetList(String key, String field, Class<T> elementType) {
         Object v = redis.opsForHash().get(key, field);
-        return v == null ? null : JsonUtil.toBeanList(v.toString(), elementType);
+        return v == null ? null : JsonUtil.DEFAULT.toBeanList(v.toString(), elementType);
     }
 
     public <T> T hGetObject(String key, String field, TypeReference<T> typeRef) {
         Object v = redis.opsForHash().get(key, field);
-        return v == null ? null : JsonUtil.toBean(v.toString(), typeRef);
+        return v == null ? null : JsonUtil.DEFAULT.toBean(v.toString(), typeRef);
     }
 
     public boolean hSet(String key, String field, Object value) {

@@ -73,7 +73,7 @@ public class RedisJsonUtil {
         }
 
         // 使用 JSON 反序列化（处理复杂对象）
-        return JsonUtil.toBean(value, type);
+        return JsonUtil.DEFAULT.toBean(value, type);
     }
 
     /**
@@ -227,7 +227,7 @@ public class RedisJsonUtil {
         }
         try {
 
-            return JsonUtil.toBeanList(json, elementType);
+            return JsonUtil.DEFAULT.toBeanList(json, elementType);
         } catch (Exception e) {
             log.error("RedisJsonUtil getList error, key={}, elementType={}", key, elementType.getName(), e);
             return null;
@@ -253,7 +253,7 @@ public class RedisJsonUtil {
             return null;
         }
         try {
-            return JsonUtil.toBean(json, typeReference);
+            return JsonUtil.DEFAULT.toBean(json, typeReference);
         } catch (Exception e) {
             log.error("RedisJsonUtil getObject error, key={}", key, e);
             return null;
@@ -289,7 +289,7 @@ public class RedisJsonUtil {
             if (value instanceof String) {
                 stringRedisTemplate.opsForValue().set(key, (String) value);
             } else {
-                String json = JsonUtil.toJson(value);
+                String json = JsonUtil.DEFAULT.toJson(value);
                 stringRedisTemplate.opsForValue().set(key, json);
             }
             return true;
@@ -313,7 +313,7 @@ public class RedisJsonUtil {
             if (value instanceof String) {
                 stringRedisTemplate.opsForValue().set(key, (String) value, timeout, unit);
             } else {
-                String json = JsonUtil.toJson(value);
+                String json = JsonUtil.DEFAULT.toJson(value);
                 stringRedisTemplate.opsForValue().set(key, json, timeout, unit);
             }
             return true;
@@ -444,7 +444,7 @@ public class RedisJsonUtil {
         }
         String json = value.toString();
         try {
-            return JsonUtil.toBeanList(json, elementType);
+            return JsonUtil.DEFAULT.toBeanList(json, elementType);
         } catch (Exception e) {
             log.error("RedisJsonUtil hGetList error, key={}, field={}, elementType={}", key, field, elementType.getName(), e);
             return null;
@@ -466,7 +466,7 @@ public class RedisJsonUtil {
         }
         String json = value.toString();
         try {
-            return JsonUtil.toBean(json, typeReference);
+            return JsonUtil.DEFAULT.toBean(json, typeReference);
         } catch (Exception e) {
             log.error("RedisJsonUtil hGetObject error, key={}, field={}", key, field, e);
             return null;
@@ -496,7 +496,7 @@ public class RedisJsonUtil {
         for (Map.Entry<Object, Object> entry : entries.entrySet()) {
             String json = entry.getValue().toString();
             try {
-                T value = elementType == String.class ? elementType.cast(json) : JsonUtil.toBean(json, elementType);
+                T value = elementType == String.class ? elementType.cast(json) : JsonUtil.DEFAULT.toBean(json, elementType);
                 result.put(entry.getKey().toString(), value);
             } catch (Exception e) {
                 log.error("RedisJsonUtil hGetAll parse error, key={}, field={}, elementType={}",
@@ -519,7 +519,7 @@ public class RedisJsonUtil {
             if (value instanceof String) {
                 stringRedisTemplate.opsForHash().put(key, field, value);
             } else {
-                String json = JsonUtil.toJson(value);
+                String json = JsonUtil.DEFAULT.toJson(value);
                 stringRedisTemplate.opsForHash().put(key, field, json);
             }
             return true;
@@ -544,7 +544,7 @@ public class RedisJsonUtil {
                 if (value instanceof String) {
                     jsonMap.put(entry.getKey(), (String) value);
                 } else {
-                    jsonMap.put(entry.getKey(), JsonUtil.toJson(value));
+                    jsonMap.put(entry.getKey(), JsonUtil.DEFAULT.toJson(value));
                 }
             }
             stringRedisTemplate.opsForHash().putAll(key, jsonMap);
@@ -783,7 +783,7 @@ public class RedisJsonUtil {
             if (value instanceof String) {
                 stringRedisTemplate.opsForList().rightPush(key, (String) value);
             } else {
-                stringRedisTemplate.opsForList().rightPush(key, JsonUtil.toJson(value));
+                stringRedisTemplate.opsForList().rightPush(key, JsonUtil.DEFAULT.toJson(value));
             }
             return true;
         } catch (Exception e) {
@@ -823,7 +823,7 @@ public class RedisJsonUtil {
     public boolean rPushAll(String key, List<?> list) {
         try {
             String[] jsonArray = list.stream()
-                    .map(item -> item instanceof String ? (String) item : JsonUtil.toJson(item))
+                    .map(item -> item instanceof String ? (String) item : JsonUtil.DEFAULT.toJson(item))
                     .toArray(String[]::new);
             stringRedisTemplate.opsForList().rightPushAll(key, jsonArray);
             return true;
@@ -867,7 +867,7 @@ public class RedisJsonUtil {
             if (value instanceof String) {
                 stringRedisTemplate.opsForList().set(key, index, (String) value);
             } else {
-                stringRedisTemplate.opsForList().set(key, index, JsonUtil.toJson(value));
+                stringRedisTemplate.opsForList().set(key, index, JsonUtil.DEFAULT.toJson(value));
             }
             return true;
         } catch (Exception e) {

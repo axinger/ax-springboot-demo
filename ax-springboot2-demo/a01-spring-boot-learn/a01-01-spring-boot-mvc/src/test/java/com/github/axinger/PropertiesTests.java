@@ -24,7 +24,7 @@ public class PropertiesTests {
 
     @Test
     void test1() {
-        System.out.println("demoProperties = " + JsonUtil.toPrettyPrinterJson(demoProperties));
+        System.out.println("demoProperties = " + JsonUtil.DEFAULT.toPrettyPrinterJson(demoProperties));
     }
 
     @Test

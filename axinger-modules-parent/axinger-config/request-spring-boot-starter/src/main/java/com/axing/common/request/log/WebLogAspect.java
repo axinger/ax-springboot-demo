@@ -88,7 +88,7 @@ public class WebLogAspect {
             }
 //                webLogPojo.setBody(ServletUtil.getBody(request));
             webLogPojo.setResult(result);
-            log.info("请求日志={}", JsonUtil.toPrettyPrinterJson(webLogPojo));
+            log.info("请求日志={}", JsonUtil.DEFAULT.toPrettyPrinterJson(webLogPojo));
         } catch (Exception e) {
             log.error("请求日志异常: {}", e.getMessage());
         }

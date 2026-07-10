@@ -74,10 +74,10 @@ public class ConfigController {
             这样方式,不行
          */
         try {
-            map.put("sysUser1", JsonUtil.toJsonStr(sysUser)); ///不行
+            map.put("sysUser1", JsonUtil.DEFAULT.toJsonStr(sysUser)); ///不行
         } catch (Exception e) {
             log.error("sysUser error: 这样方式,不行");
-            map.put("sysUser1", "sysUser error: JsonUtil.toJsonStr(sysUser) 不行"); //不可以
+            map.put("sysUser1", "sysUser error: JsonUtil.DEFAULT.toJsonStr(sysUser) 不行"); //不可以
 
         }
 
@@ -89,10 +89,10 @@ public class ConfigController {
         }
 
         try {
-            map.put("sysUser2", JsonUtil.toJsonStr(sysUser2)); //不可以
+            map.put("sysUser2", JsonUtil.DEFAULT.toJsonStr(sysUser2)); //不可以
         } catch (Exception e) {
-            log.error("sysUser2 error: JsonUtil.toJsonStr(sysUser2) 不行");
-            map.put("sysUser2", "sysUser2 error: JsonUtil.toJsonStr(sysUser2) 不行"); //不可以
+            log.error("sysUser2 error: JsonUtil.DEFAULT.toJsonStr(sysUser2) 不行");
+            map.put("sysUser2", "sysUser2 error: JsonUtil.DEFAULT.toJsonStr(sysUser2) 不行"); //不可以
         }
 
         try {

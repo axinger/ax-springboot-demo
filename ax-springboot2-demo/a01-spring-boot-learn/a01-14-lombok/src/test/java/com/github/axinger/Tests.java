@@ -16,7 +16,7 @@ public class Tests {
         person.aFirst("aFirst");
 
 
-        String string = JsonUtil.toJsonStr(person);
+        String string = JsonUtil.DEFAULT.toJsonStr(person);
         System.out.println("string = " + string);
     }
 

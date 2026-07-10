@@ -1,6 +1,5 @@
 package com.github.axinger.jackson;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.github.axinger.jackson.config.BigDecimal2PlacesSerializer;
@@ -8,7 +7,6 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.text.DecimalFormat;
 
 @Data
 public class SysPerson2 {
@@ -19,7 +17,7 @@ public class SysPerson2 {
 
     @JsonGetter("name")
     public String getFullName() {
-        return name+"全名称";
+        return name + "全名称";
     }
 
 //    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "#.##") ///不能格式化数字

@@ -37,7 +37,7 @@ public class SysUser2 {
     public void init() {
         try {
             log.info("\n\n👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇");
-//            log.info("User2初始化={}", JsonUtil.toJsonStr(this));
+//            log.info("User2初始化={}", JsonUtil.DEFAULT.toJsonStr(this));
             log.info("User2初始化age={},name={}", this.age, this.name);
             log.info("\n👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆\n");
         } catch (Exception e) {

@@ -32,7 +32,7 @@ public class ObjectMapperTests {
         sysPerson2.setAdd2(new BigDecimal(3E+1));    // → "30.0"
         sysPerson2.setAdd3(new BigDecimal("40.000"));  // → "40.000"
 
-        String json = JsonUtil.toJsonStr(sysPerson2);
+        String json = JsonUtil.DEFAULT.toJsonStr(sysPerson2);
 
         System.out.println("json = " + json);
 
@@ -70,7 +70,7 @@ public class ObjectMapperTests {
             String json = """
                     {"user":{"name":"Alice"}}
                     """;
-            ObjectMapper mapper = JsonUtil.mapper;
+            ObjectMapper mapper = JsonUtil.DEFAULT.getMapper();
             mapper.enable(DeserializationFeature.UNWRAP_ROOT_VALUE);
             SysUser sysUser = mapper.readValue(json, SysUser.class);
             System.out.println("root name = " + sysUser);
@@ -101,8 +101,8 @@ public class ObjectMapperTests {
                     """;
 
             // 使用 Jackson 解析泛型
-//            JsonUtil.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-            SysUser sysUser = JsonUtil.toBean(json, typeReference);
+//            JsonUtil.DEFAULT.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            SysUser sysUser = JsonUtil.DEFAULT.toBean(json, typeReference);
             System.out.println("sysUser = " + sysUser);
         }
 
@@ -117,15 +117,15 @@ public class ObjectMapperTests {
                     "gender":"5"
                     }
                     """;
-            SysUser sysUser = JsonUtil.toBean(json, SysUser.class);
+            SysUser sysUser = JsonUtil.DEFAULT.toBean(json, SysUser.class);
 
             if (sysUser != null) {
                 System.out.println("username 别名 = " + sysUser);
                 sysUser.setCreateTime(LocalDateTime.now());
 //                sysUser.setUpdateTime(LocalDateTime.now());
-                String json2 = JsonUtil.toJsonStr(sysUser);
+                String json2 = JsonUtil.DEFAULT.toJsonStr(sysUser);
                 System.out.println("json2 = " + json2);
-                String json3 = JsonUtil.mapper.writeValueAsString(sysUser);
+                String json3 = JsonUtil.DEFAULT.toJson(sysUser);
                 System.out.println("json3 = " + json3);
             }
 
@@ -163,7 +163,7 @@ public class ObjectMapperTests {
                     "gender":"5"
                     }
                     """;
-            SysUser sysUser = JsonUtil.toBean(json, SysUser.class);
+            SysUser sysUser = JsonUtil.DEFAULT.toBean(json, SysUser.class);
             System.out.println("username 别名 = " + sysUser);
 
             sysUser.setCreateTime(LocalDateTime.now());
@@ -171,7 +171,7 @@ public class ObjectMapperTests {
 
             // 方式1：直接使用 JsonNodeFactory
 //            ObjectNode jsonNodes = JsonNodeFactory.instance.objectNode();
-            ObjectNode jsonNodes = JsonUtil.mapper.createObjectNode();
+            ObjectNode jsonNodes = JsonUtil.DEFAULT.getMapper().createObjectNode();
             jsonNodes.put("id", 123);
             jsonNodes.put("valid", true);
 
@@ -187,7 +187,7 @@ public class ObjectMapperTests {
             sysUser.setOtherProperty("city", "Beijing");
             sysUser.setOtherProperty("addr", "XXX St");
 
-            String json2 = JsonUtil.toJsonStr(sysUser);
+            String json2 = JsonUtil.DEFAULT.toJsonStr(sysUser);
             System.out.println("json2 = " + json2);
         }
     }
@@ -201,7 +201,7 @@ public class ObjectMapperTests {
         SysUser original = new SysUser();
         original.settings.put("theme", "dark");
 
-        ObjectMapper mapper = JsonUtil.mapper;
+        ObjectMapper mapper = JsonUtil.DEFAULT.getMapper();
         mapper.setDefaultMergeable(true); // 或在字段上用 @JsonMerge
 
         String patchJson = "{\"settings\":{\"lang\":\"en\"}}";
@@ -226,7 +226,7 @@ public class ObjectMapperTests {
                     }
                 ]
                 """;
-        List<SysUser> list = JsonUtil.toBeanList(json, SysUser.class);
+        List<SysUser> list = JsonUtil.DEFAULT.toBeanList(json, SysUser.class);
         System.out.println("list = " + list);
     }
 
@@ -253,7 +253,7 @@ public class ObjectMapperTests {
             String json = """
                     { "type": "dog", "breed": "Golden" }
                     """;
-            Animal animal = JsonUtil.toBean(json, Animal.class);
+            Animal animal = JsonUtil.DEFAULT.toBean(json, Animal.class);
             System.out.println("animal = " + animal);
             System.out.println("animalgetClass = " + animal.getClass());
         }
@@ -262,7 +262,7 @@ public class ObjectMapperTests {
             String json = """
                     { "type": "cat", "lazy": 1 }
                     """;
-            Animal animal = JsonUtil.toBean(json, Animal.class);
+            Animal animal = JsonUtil.DEFAULT.toBean(json, Animal.class);
             System.out.println("animal = " + animal);
             System.out.println("animalge tClass = " + animal.getClass());
         }

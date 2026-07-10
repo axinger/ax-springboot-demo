@@ -188,12 +188,12 @@ public void testURLConverter() {
     }
 
     // 2. 注册转换器
-    redisJsonUtil.registerConverter(new URLConverter());
+    redisJsonUtil.DEFAULT.registerConverter(new URLConverter());
 
     // 3. 测试
     String key = "test:url";
-    redisJsonUtil.setString(key, "https://example.com");
-    URL url = redisJsonUtil.get(key, URL.class);
+    redisJsonUtil.DEFAULT.setString(key, "https://example.com");
+    URL url = redisJsonUtil.DEFAULT.get(key, URL.class);
 
     assertEquals("https://example.com", url.toString());
     log.info("URL converter test passed: {}", url);

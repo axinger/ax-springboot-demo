@@ -46,17 +46,17 @@ public class JacksonTests {
                     "age": 30
                 }
                 """;
-        MorePerson morePerson = com.axing.common.json.util.JsonUtil.toBean(json, MorePerson.class);
+        MorePerson morePerson = com.axing.common.json.util.JsonUtil.DEFAULT.toBean(json, MorePerson.class);
 
 
         System.out.println(morePerson); // 输出: MorePerson(id=1, name=Alice, otherProperties={age=30, city=New York})
 
         // 序列化：Java对象 -> JSON
 
-        String jsonString = com.axing.common.json.util.JsonUtil.toJsonStr(morePerson);
+        String jsonString = com.axing.common.json.util.JsonUtil.DEFAULT.toJsonStr(morePerson);
         System.out.println(jsonString); // 输出: {"id":"1","name":"Alice","age":30,"city":"New York","gender":"female"}
 
-        String prettyPrinterJson = JsonUtil.toPrettyPrinterJson(morePerson);
+        String prettyPrinterJson = JsonUtil.DEFAULT.toPrettyPrinterJson(morePerson);
         System.out.println(prettyPrinterJson);
     }
 

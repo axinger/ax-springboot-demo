@@ -3,12 +3,12 @@ package com.github.axinger;
 import cn.hutool.core.lang.Console;
 import cn.hutool.core.lang.ConsoleTable;
 import cn.hutool.core.lang.func.LambdaUtil;
-import cn.hutool.json.JSONUtil;
 import cn.hutool.log.Log;
 import cn.hutool.log.dialect.console.ConsoleLog;
 import cn.hutool.log.dialect.log4j2.Log4j2Log;
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
+import com.axing.common.json.util.JsonUtil;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -86,7 +86,7 @@ public class LogTests {
                 .name("王五")
                 .build());
 
-        String jsonStr = JSONUtil.toJsonStr(list);
+        String jsonStr = JsonUtil.DEFAULT.toJsonStr(list);
 
 
         List<Map<String, Object>> objects = JSONObject.parseObject(jsonStr, new TypeReference<>() {

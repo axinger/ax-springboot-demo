@@ -65,14 +65,14 @@ public class ExampleService {
 
     public void example() {
         // 自动使用内置转换器
-        redisJsonUtil.set("count", 100);
-        Integer count = redisJsonUtil.get("count", Integer.class);
+        redisJsonUtil.DEFAULT.set("count", 100);
+        Integer count = redisJsonUtil.DEFAULT.get("count", Integer.class);
 
-        redisJsonUtil.set("price", new BigDecimal("99.99"));
-        BigDecimal price = redisJsonUtil.get("price", BigDecimal.class);
+        redisJsonUtil.DEFAULT.set("price", new BigDecimal("99.99"));
+        BigDecimal price = redisJsonUtil.DEFAULT.get("price", BigDecimal.class);
 
-        redisJsonUtil.set("timestamp", new Date());
-        Date date = redisJsonUtil.get("timestamp", Date.class);
+        redisJsonUtil.DEFAULT.set("timestamp", new Date());
+        Date date = redisJsonUtil.DEFAULT.get("timestamp", Date.class);
     }
 }
 ```
@@ -110,7 +110,7 @@ public class RedisConfig {
     @Bean
     public CommandLineRunner registerConverters(RedisJsonUtil redisJsonUtil) {
         return args -> {
-            redisJsonUtil.registerConverter(new StatusEnumConverter());
+            redisJsonUtil.DEFAULT.registerConverter(new StatusEnumConverter());
         };
     }
 }
@@ -120,8 +120,8 @@ public enum Status {
     ACTIVE, INACTIVE, PENDING
 }
 
-redisJsonUtil.set("status", "ACTIVE");
-Status status = redisJsonUtil.get("status", Status.class);  // ✅ 自动转换
+redisJsonUtil.DEFAULT.set("status", "ACTIVE");
+Status status = redisJsonUtil.DEFAULT.get("status", Status.class);  // ✅ 自动转换
 ```
 
 #### 示例2：URL 类型转换器
@@ -148,11 +148,11 @@ public class URLConverter implements TypeConverter<URL> {
 }
 
 // 注册
-redisJsonUtil.registerConverter(new URLConverter());
+redisJsonUtil.DEFAULT.registerConverter(new URLConverter());
 
 // 使用
-redisJsonUtil.set("homepage", "https://example.com");
-URL url = redisJsonUtil.get("homepage", URL.class);
+redisJsonUtil.DEFAULT.set("homepage", "https://example.com");
+URL url = redisJsonUtil.DEFAULT.get("homepage", URL.class);
 ```
 
 #### 示例3：自定义日期格式转换器
@@ -187,11 +187,11 @@ public class CustomDateTimeConverter implements TypeConverter<LocalDateTime> {
 }
 
 // 注册（会覆盖内置的 LocalDateTime 转换器）
-redisJsonUtil.registerConverter(new CustomDateTimeConverter());
+redisJsonUtil.DEFAULT.registerConverter(new CustomDateTimeConverter());
 
 // 使用
-redisJsonUtil.setString("time", "2024-01-01 10:30:00");
-LocalDateTime time = redisJsonUtil.get("time", LocalDateTime.class);  // ✅ 使用自定义格式
+redisJsonUtil.DEFAULT.setString("time", "2024-01-01 10:30:00");
+LocalDateTime time = redisJsonUtil.DEFAULT.get("time", LocalDateTime.class);  // ✅ 使用自定义格式
 ```
 
 #### 示例4：通用枚举转换器
@@ -231,9 +231,9 @@ public class RedisConfig {
     @Bean
     public CommandLineRunner registerEnumConverters(RedisJsonUtil redisJsonUtil) {
         return args -> {
-            redisJsonUtil.registerConverter(new GenericEnumConverter<>(Status.class));
-            redisJsonUtil.registerConverter(new GenericEnumConverter<>(UserRole.class));
-            redisJsonUtil.registerConverter(new GenericEnumConverter<>(OrderType.class));
+            redisJsonUtil.DEFAULT.registerConverter(new GenericEnumConverter<>(Status.class));
+            redisJsonUtil.DEFAULT.registerConverter(new GenericEnumConverter<>(UserRole.class));
+            redisJsonUtil.DEFAULT.registerConverter(new GenericEnumConverter<>(OrderType.class));
         };
     }
 }
@@ -304,7 +304,7 @@ public class DynamicConverterService {
     private RedisJsonUtil redisJsonUtil;
 
     public void addCustomConverter(TypeConverter<?> converter) {
-        redisJsonUtil.registerConverter(converter);
+        redisJsonUtil.DEFAULT.registerConverter(converter);
     }
 }
 ```
@@ -351,30 +351,30 @@ public enum DutyStatus {
 }
 
 // 注册枚举转换器
-redisJsonUtil.registerConverter(new GenericEnumConverter<>(DutyStatus.class));
+redisJsonUtil.DEFAULT.registerConverter(new GenericEnumConverter<>(DutyStatus.class));
 
 // 使用
-redisJsonUtil.hSet("duty:status", storeCode, DutyStatus.OPEN);
-DutyStatus status = redisJsonUtil.hGet("duty:status", storeCode, DutyStatus.class);
+redisJsonUtil.DEFAULT.hSet("duty:status", storeCode, DutyStatus.OPEN);
+DutyStatus status = redisJsonUtil.DEFAULT.hGet("duty:status", storeCode, DutyStatus.class);
 ```
 
 ### 场景2：货币金额处理
 
 ```java
 // BigDecimal 自动支持，无需注册
-redisJsonUtil.hSet("store:revenue", storeCode, new BigDecimal("12345.67"));
-BigDecimal revenue = redisJsonUtil.hGet("store:revenue", storeCode, BigDecimal.class);
+redisJsonUtil.DEFAULT.hSet("store:revenue", storeCode, new BigDecimal("12345.67"));
+BigDecimal revenue = redisJsonUtil.DEFAULT.hGet("store:revenue", storeCode, BigDecimal.class);
 ```
 
 ### 场景3：时间戳处理
 
 ```java
 // Date 自动支持时间戳和 ISO-8601 格式
-redisJsonUtil.set("lastSync", System.currentTimeMillis());  // 存储时间戳
-Date lastSync = redisJsonUtil.get("lastSync", Date.class);  // 自动解析
+redisJsonUtil.DEFAULT.set("lastSync", System.currentTimeMillis());  // 存储时间戳
+Date lastSync = redisJsonUtil.DEFAULT.get("lastSync", Date.class);  // 自动解析
 
-redisJsonUtil.setString("lastSync", "2024-01-01T10:30:00");  // 存储 ISO-8601
-Date lastSync2 = redisJsonUtil.get("lastSync", Date.class);  // 自动解析
+redisJsonUtil.DEFAULT.setString("lastSync", "2024-01-01T10:30:00");  // 存储 ISO-8601
+Date lastSync2 = redisJsonUtil.DEFAULT.get("lastSync", Date.class);  // 自动解析
 ```
 
 ## 性能优化

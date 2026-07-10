@@ -33,7 +33,7 @@ public class SysUser {
     public void init() {
         try {
             log.info("\n\n👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇");
-            log.info("User1初始化={}", JsonUtil.toJsonStr(this));
+            log.info("User1初始化={}", JsonUtil.DEFAULT.toJsonStr(this));
             log.info("\n👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆\n");
         } catch (Exception e) {
             log.error("User1初始化 error: {}", e.getMessage());

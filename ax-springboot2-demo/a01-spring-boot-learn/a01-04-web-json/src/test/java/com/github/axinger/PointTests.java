@@ -1,7 +1,7 @@
 package com.github.axinger;
 
-import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson2.JSON;
+import com.axing.common.json.util.JsonUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.axinger.entity.Point;
@@ -38,7 +38,7 @@ public class PointTests {
         Point point2 = com.alibaba.fastjson.JSON.parseObject(json, Point.class);
         System.out.println("point2 = " + point2);
 
-        Point point3 = JSONUtil.toBean(json, Point.class);
+        Point point3 = JsonUtil.DEFAULT.toBean(json, Point.class);
         System.out.println("point3 = " + point3);
 
     }
