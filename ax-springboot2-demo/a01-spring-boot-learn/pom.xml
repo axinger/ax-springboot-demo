@@ -28,7 +28,7 @@
         <module>a01-11-rxjava</module>
         <module>a01-12-spring-web-flux</module>
         <module>a01-12-sse</module>
-        <module>a01-13graphics</module>
+        <module>a01-13-graphics</module>
         <module>a01-14-lombok</module>
         <module>a01-15-async</module>
         <module>a01-16-demo-juc</module>
