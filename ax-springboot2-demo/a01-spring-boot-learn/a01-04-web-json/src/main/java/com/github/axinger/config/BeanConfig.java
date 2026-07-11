@@ -1,6 +1,6 @@
 package com.github.axinger.config;
 
-import com.github.axinger.entity.Pig;
+import com.github.axinger.jackson.model.Pig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

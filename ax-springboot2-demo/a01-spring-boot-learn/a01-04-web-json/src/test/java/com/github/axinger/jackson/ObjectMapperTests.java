@@ -10,7 +10,11 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.ser.FilterProvider;
 import com.fasterxml.jackson.databind.ser.impl.SimpleBeanPropertyFilter;
 import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
-import com.github.axinger.entity.Person2;
+import com.github.axinger.jackson.model.Animal;
+import com.github.axinger.jackson.model.Person2;
+import com.github.axinger.jackson.model.Status;
+import com.github.axinger.jackson.model.SysPerson2;
+import com.github.axinger.jackson.model.SysUser;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

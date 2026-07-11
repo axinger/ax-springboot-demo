@@ -1,6 +1,7 @@
 package com.github.axinger.jackson;
 
 import com.axing.common.json.util.JsonUtil;
+import com.github.axinger.jackson.model.SysPerson3;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
