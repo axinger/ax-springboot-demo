@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.github.axinger</groupId>
-        <artifactId>a35-springboot2-flowable</artifactId>
+        <artifactId>a35-flowable</artifactId>
         <version>2026.06.01-2.7</version>
     </parent>
 

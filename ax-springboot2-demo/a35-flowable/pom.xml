@@ -9,7 +9,7 @@
         <version>2026.06.01-2.7</version>
     </parent>
 
-    <artifactId>a35-springboot2-flowable</artifactId>
+    <artifactId>a35-flowable</artifactId>
     <packaging>pom</packaging>
 
     <properties>
