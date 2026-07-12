@@ -20,8 +20,8 @@ public class BytesTests {
 
     final String key = "test:user:bytes:1";
 
-    @Resource(name = "bytesRedisTemplate")
-    private RedisTemplate<String, byte[]> bytesRedisTemplate;
+    @Resource(name = "myBytesRedisTemplate")
+    private RedisTemplate<String, byte[]> myBytesRedisTemplate;
 
     private User getUser(Integer id) {
         final User.Book book = User.Book.builder()
@@ -56,13 +56,13 @@ public class BytesTests {
                 .date(new Date())
                 .books(List.of(book))
                 .build();
-        bytesRedisTemplate.opsForValue().set(key, JSON.toJSONString(user).getBytes());
+        myBytesRedisTemplate.opsForValue().set(key, JSON.toJSONString(user).getBytes());
     }
 
     @Test
     public void test32() {
 
-        byte[] bytes = bytesRedisTemplate.opsForValue().get(key);
+        byte[] bytes = myBytesRedisTemplate.opsForValue().get(key);
         if (bytes != null) {
             String s = new String(bytes, StandardCharsets.UTF_8);
             System.out.println("s = " + s);
@@ -73,8 +73,8 @@ public class BytesTests {
     @Test
     public void test33() {
         final String key = "test31:hash:bytes:1";
-        bytesRedisTemplate.opsForHash().put(key, "user", JSON.toJSONString(getUser(1)).getBytes());
-        byte[] user = (byte[]) bytesRedisTemplate.opsForHash().get(key, "user");
+        myBytesRedisTemplate.opsForHash().put(key, "user", JSON.toJSONString(getUser(1)).getBytes());
+        byte[] user = (byte[]) myBytesRedisTemplate.opsForHash().get(key, "user");
         Assert.notNull(user, "1111111");
         System.out.println("name = " + new String(user));
     }

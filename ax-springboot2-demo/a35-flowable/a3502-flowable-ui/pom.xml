@@ -10,7 +10,7 @@
     </parent>
 
 
-    <artifactId>a3502-springboot2-flowable-ui</artifactId>
+    <artifactId>a3502-flowable-ui</artifactId>
 
     <properties>
         <maven.test.skip>true</maven.test.skip>

@@ -157,8 +157,8 @@ public class RedisConfig {
     }
 
 
-    @Bean(name = "bytesRedisTemplate")
-    public RedisTemplate<String, byte[]> bytesRedisTemplate(RedisConnectionFactory connectionFactory) {
+    @Bean(name = "myBytesRedisTemplate")
+    public RedisTemplate<String, byte[]> myBytesRedisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, byte[]> redisTemplate = new RedisTemplate<>();
         redisTemplate.setConnectionFactory(connectionFactory);
         // 设置key和value的序列化规则

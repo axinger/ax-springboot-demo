@@ -9,7 +9,7 @@
         <version>2026.06.01-2.7</version>
     </parent>
 
-    <artifactId>a4401-opcua-client</artifactId>
+    <artifactId>a4401-opcua-server</artifactId>
 
 
 

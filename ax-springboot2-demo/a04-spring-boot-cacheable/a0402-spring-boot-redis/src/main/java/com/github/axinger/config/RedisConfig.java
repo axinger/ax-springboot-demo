@@ -1,8 +1,5 @@
 package com.github.axinger.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.interceptor.KeyGenerator;
@@ -15,7 +12,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
-import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
@@ -23,186 +19,192 @@ import org.springframework.data.redis.stream.StreamMessageListenerContainer;
 
 import java.time.Duration;
 
-
+/**
+ * Redis 多序列化策略配置
+ * <p>
+ * 提供 4 种 {@link RedisTemplate}，覆盖常见使用场景：
+ * <ul>
+ *   <li>{@code redisTemplate} (Primary) — Jackson 序列化，value 不含 {@code @class}，
+ *       需调用方显式指定目标类型</li>
+ *   <li>{@code myJsonRedisTemplate} — Spring 内置 JSON 序列化，value 含 {@code @class}，
+ *       反序列化可自动还原原始类型</li>
+ *   <li>{@code myStringRedisTemplate} — key / value 全部 String 序列化</li>
+ *   <li>{@code myBytesRedisTemplate} — value 使用原生 {@code byte[]}，
+ *       序列化完全由调用方控制（如 JSON / Protobuf）</li>
+ * </ul>
+ *
+ * @see org.springframework.data.redis.serializer.RedisSerializer
+ * @see MyRedisSerializer
+ */
 @Configuration
 @EnableCaching
 public class RedisConfig {
 
+    // -------------------------------------------------------------------------
+    // 1. Spring Cache — 自定义 key 生成器
+    // -------------------------------------------------------------------------
 
     /**
-     * 自定义key规则
-     *
-     * @return KeyGenerator
+     * 缓存 key 生成规则：全限定类名 + 方法名 + 参数拼接
      */
     @Bean
     public KeyGenerator keyGenerator() {
         return (target, method, params) -> {
-            StringBuilder sb = new StringBuilder();
-            sb.append(target.getClass().getName());
-            sb.append(method.getName());
-            for (Object obj : params) {
-                sb.append(obj.toString());
+            StringBuilder sb = new StringBuilder(64);
+            sb.append(target.getClass().getName())
+                    .append('#').append(method.getName());
+            for (Object param : params) {
+                sb.append(':').append(param);
             }
             return sb.toString();
         };
     }
 
+    // -------------------------------------------------------------------------
+    // 2. RedisTemplate — 序列化规则,所有 4 种模板共享 key 序列化器（String）
+    // -------------------------------------------------------------------------
 
     /**
-     * 设置RedisTemplate规则
+     * 构建指定 value 序列化器的 {@link RedisTemplate}（value 类型 Object）。
+     * <p>
+     * factory 由 Spring Boot 自动装配传入。key / hashKey 固定使用 {@link StringRedisSerializer}；
+     * value / hashValue 由调用方传入，从而支持不同策略（JSON / String / byte[]）。
      *
-     * @return RedisTemplate
+     * @param factory         Redis 连接工厂
+     * @param valueSerializer value 序列化器
+     * @return 配置完成的 RedisTemplate
      */
-    @Bean
-    @Primary
-    public RedisTemplate<?, ?> redisTemplate(RedisConnectionFactory factory) {
-        RedisTemplate<?, ?> redisTemplate = new RedisTemplate<>();
-        redisTemplate.setConnectionFactory(factory);
+    private static RedisTemplate<String, Object> buildObjectValueTemplate(
+            RedisConnectionFactory factory,
+            RedisSerializer<?> valueSerializer) {
 
-        // 序列号key value
-        RedisSerializer<String> key = RedisSerializer.string();
-        RedisSerializer<Object> value = MyRedisSerializer.jackson2JsonRedisSerializer();
-//        RedisSerializer<Object> value = jackson2JsonRedisSerializer();
+        StringRedisSerializer keySerializer = new StringRedisSerializer();
 
-        redisTemplate.setKeySerializer(key);
-        redisTemplate.setValueSerializer(value);
-        // hash
-        redisTemplate.setHashKeySerializer(key);
-        redisTemplate.setHashValueSerializer(value);
-
-        redisTemplate.afterPropertiesSet();
-        return redisTemplate;
-    }
-
-    @Bean({"myJsonRedisTemplate"})
-    public RedisTemplate<?, ?> myJsonRedisTemplate(RedisConnectionFactory factory) {
-        RedisTemplate<?, ?> redisTemplate = new RedisTemplate<>();
-        redisTemplate.setConnectionFactory(factory);
-        // 序列号key value
-        RedisSerializer<String> key = RedisSerializer.string();
-        /// 含有 "@class
-        RedisSerializer<Object> value = RedisSerializer.json();
-
-        redisTemplate.setKeySerializer(key);
-        redisTemplate.setValueSerializer(value);
-        // hash
-        redisTemplate.setHashKeySerializer(key);
-        redisTemplate.setHashValueSerializer(value);
-
-        redisTemplate.afterPropertiesSet();
-        return redisTemplate;
-    }
-
-    @Bean({"myStringRedisTemplate"})
-    public RedisTemplate<String, String> stringRedisTemplate(RedisConnectionFactory factory) {
-        RedisTemplate<String, String> template = new RedisTemplate<>();
+        RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(factory);
-        // 全部使用 String 序列化器
-        // 序列号key value
-        RedisSerializer<String> key = RedisSerializer.string();
-
-        template.setKeySerializer(key);
-        template.setValueSerializer(key);
-        // hash
-        template.setHashKeySerializer(key);
-        template.setHashValueSerializer(key);
+        template.setKeySerializer(keySerializer);
+        template.setHashKeySerializer(keySerializer);
+        template.setValueSerializer(valueSerializer);
+        template.setHashValueSerializer(valueSerializer);
         template.afterPropertiesSet();
         return template;
     }
 
-    @Bean(name = "bytesRedisTemplate")
-    public RedisTemplate<String, byte[]> bytesRedisTemplate(RedisConnectionFactory connectionFactory) {
-        RedisTemplate<String, byte[]> redisTemplate = new RedisTemplate<>();
-        redisTemplate.setConnectionFactory(connectionFactory);
-        // 设置key和value的序列化规则
-        RedisSerializer<String> key = RedisSerializer.string();
-        RedisSerializer<byte[]> value = RedisSerializer.byteArray();
-
-        redisTemplate.setKeySerializer(key);
-        redisTemplate.setValueSerializer(value);
-        // hash
-        redisTemplate.setHashKeySerializer(key);
-        redisTemplate.setHashValueSerializer(value);
-        redisTemplate.afterPropertiesSet();
-        return redisTemplate;
-    }
+    // ---- 模板 ①：默认值（Jackson，不含 @class） ----
 
     /**
-     * 设置CacheManager缓存规则
-     *
-     * @return CacheManager
+     * 默认模板，{@code @Primary}。
+     * <p>
+     * value 使用不含类型信息的 {@link org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer}。
+     * 注入时若未指定 {@code @Qualifier}，默认绑定到此 bean。
+     */
+    @Bean
+    @Primary
+    public RedisTemplate<?, ?> redisTemplate(RedisConnectionFactory factory) {
+        return buildObjectValueTemplate(factory, MyRedisSerializer.jackson2Json());
+    }
+
+    // ---- 模板 ②：JSON（含 @class） ----
+
+    /**
+     * JSON 模板，value 含 {@code @class} 类型元信息。
+     * <p>
+     * 注入方式：{@code @Qualifier("myJsonRedisTemplate")}
+     */
+    @Bean("myJsonRedisTemplate")
+    public RedisTemplate<?, ?> myJsonRedisTemplate(RedisConnectionFactory factory) {
+        return buildObjectValueTemplate(factory, RedisSerializer.json());
+    }
+
+    // ---- 模板 ③：全 String ----
+
+    /**
+     * 全 String 模板。
+     * <p>
+     * 注入方式：{@code @Qualifier("myStringRedisTemplate")}
+     */
+    @Bean("myStringRedisTemplate")
+    public RedisTemplate<String, String> myStringRedisTemplate(RedisConnectionFactory factory) {
+        StringRedisSerializer keySerializer = new StringRedisSerializer();
+
+        RedisTemplate<String, String> template = new RedisTemplate<>();
+        template.setConnectionFactory(factory);
+        template.setKeySerializer(keySerializer);
+        template.setValueSerializer(keySerializer);
+        template.setHashKeySerializer(keySerializer);
+        template.setHashValueSerializer(keySerializer);
+        template.afterPropertiesSet();
+        return template;
+    }
+
+    // ---- 模板 ④：byte[] ----
+
+    /**
+     * 字节数组模板，value 用原生 {@code byte[]}，序列化完全由调用方控制。
+     * <p>
+     * 注入方式：{@code @Resource(name = "myBytesRedisTemplate")}
+     */
+    @Bean("myBytesRedisTemplate")
+    public RedisTemplate<String, byte[]> myBytesRedisTemplate(RedisConnectionFactory factory) {
+        StringRedisSerializer keySerializer = new StringRedisSerializer();
+        RedisSerializer<byte[]> valueSerializer = RedisSerializer.byteArray();
+
+        RedisTemplate<String, byte[]> template = new RedisTemplate<>();
+        template.setConnectionFactory(factory);
+        template.setKeySerializer(keySerializer);
+        template.setHashKeySerializer(keySerializer);
+        template.setValueSerializer(valueSerializer);
+        template.setHashValueSerializer(valueSerializer);
+        template.afterPropertiesSet();
+        return template;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. CacheManager
+    // -------------------------------------------------------------------------
+
+    /**
+     * Spring {@link CacheManager}，供 {@code @Cacheable} 使用。
+     * <ul>
+     *   <li>key 序列化器：String</li>
+     *   <li>value 序列化器：Spring 内置 JSON（含 @class）</li>
+     *   <li>key 前缀：{@code cacheName + ":"}</li>
+     *   <li>禁止缓存 null 值</li>
+     * </ul>
      */
     @Bean
     public CacheManager cacheManager(RedisConnectionFactory factory) {
-        // 配置序列化（解决乱码的问题）,
         RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
-                .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(RedisSerializer.string()))
+                .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(RedisSerializer.json()))
                 .disableCachingNullValues()
-                // 创建默认缓存配置对象、 将@Cacheable缓存key值时默认会给value或cacheNames后加上双冒号 改为 单冒号
                 .computePrefixWith(name -> name + ":");
         return RedisCacheManager.builder(factory).cacheDefaults(config).build();
     }
 
-
-    @Bean
-    public RedisSerializer<String> keySerializer() {
-        return new StringRedisSerializer();
-    }
-
-    @Bean
-    public RedisSerializer<Object> jackson2JsonRedisSerializer() {
-
-//        ObjectMapper objectMapper = new CommonObjectMapper(jsonProperties);
-//
-//        ObjectMapper objectMapper = ObjectMapperFactory.factory(jsonProperties);
-//
-//
-////        // 将当前对象的数据类型也存入序列化的结果字符串中，以便反序列化
-//        objectMapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL);
-//
-//        return new GenericJackson2JsonRedisSerializer(objectMapper);
-
-//        return new FastJsonRedisSerializer<>(Object.class);
-
-//        return new GenericToStringSerializer<>(Object.class);
-
-        // 使用 Jackson2JsonRedisSerializer 序列化值
-        Jackson2JsonRedisSerializer<Object> serializer = new Jackson2JsonRedisSerializer<>(Object.class);
-        // 解决 LocalDateTime 序列化问题
-        ObjectMapper om = new ObjectMapper();
-        om.registerModule(new JavaTimeModule()); // 注册 Java 8 时间模块
-        om.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS); // 禁用时间戳格式
-        serializer.setObjectMapper(om);
-        return serializer;
-
-    }
-
+    // -------------------------------------------------------------------------
+    // 4. 消息监听容器
+    // -------------------------------------------------------------------------
 
     @Bean
     public RedisMessageListenerContainer redisMessageListenerContainer(RedisConnectionFactory factory) {
-        final RedisMessageListenerContainer container = new RedisMessageListenerContainer();
+        RedisMessageListenerContainer container = new RedisMessageListenerContainer();
         container.setConnectionFactory(factory);
         return container;
     }
 
     @Bean
-    public StreamMessageListenerContainer<String, ObjectRecord<String, String>> streamMessageListenerContainer(RedisConnectionFactory connectionFactory) {
+    public StreamMessageListenerContainer<String, ObjectRecord<String, String>> streamMessageListenerContainer(RedisConnectionFactory factory) {
 
-        // 用于配置消息监听容器的选项。在这个方法中，通过设置不同的选项，如轮询超时时间和消息的目标类型，可以对消息监听容器进行个性化的配置。
         StreamMessageListenerContainer.StreamMessageListenerContainerOptions<String, ObjectRecord<String, String>> options =
                 StreamMessageListenerContainer.StreamMessageListenerContainerOptions
                         .builder()
-                        // 设置了轮询超时的时间为100毫秒。这意味着当没有新的消息时，容器将每隔100毫秒进行一次轮询。
+                        // 无消息时每 100ms 轮询一次
                         .pollTimeout(Duration.ofMillis(100))
-                        // 指定了消息的目标类型为 String。这意味着容器会将接收到的消息转换为 String 类型，以便在后续的处理中使用。
                         .targetType(String.class)
                         .build();
 
-        // 创建一个可用于监听Redis流的消息监听容器。
-
-        return StreamMessageListenerContainer.create(connectionFactory, options);
+        return StreamMessageListenerContainer.create(factory, options);
     }
-
 
 }

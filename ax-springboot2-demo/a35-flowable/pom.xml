@@ -18,8 +18,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <modules>
-        <module>a3501-springboot2-flowable-basic</module>
-        <module>a3502-springboot2-flowable-ui</module>
+        <module>a3501-flowable-basic</module>
+        <module>a3502-flowable-ui</module>
     </modules>
 
 </project>

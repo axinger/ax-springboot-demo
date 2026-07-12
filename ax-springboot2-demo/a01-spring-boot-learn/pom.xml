@@ -21,7 +21,6 @@
         <module>a01-05-jdk11-b</module>
         <module>a01-05-jdk11</module>
         <module>a01-06-future-async</module>
-        <module>a01-07-sql-transactional</module>
         <module>a01-08-strategy</module>
         <module>a01-09-response</module>
         <module>a01-10-jdk17</module>

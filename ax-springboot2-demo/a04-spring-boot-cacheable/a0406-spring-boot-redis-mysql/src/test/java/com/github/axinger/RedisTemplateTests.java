@@ -45,8 +45,8 @@ public class RedisTemplateTests {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Qualifier("bytesRedisTemplate")
-    private RedisTemplate<String, byte[]> bytesRedisTemplate;
+    @Qualifier("myBytesRedisTemplate")
+    private RedisTemplate<String, byte[]> myBytesRedisTemplate;
 
     private User getUser(Integer id) {
         final User.Book book = User.Book.builder()
