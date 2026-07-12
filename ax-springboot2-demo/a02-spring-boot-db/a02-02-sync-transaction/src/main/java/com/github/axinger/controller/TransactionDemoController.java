@@ -2,6 +2,7 @@ package com.github.axinger.controller;
 
 import com.github.axinger.domain.Person;
 import com.github.axinger.service.PersonService;
+import com.github.axinger.service.manual.MultiThreadSqlDemoService;
 import com.github.axinger.service.manual.MultiThreadTransactionService;
 import com.github.axinger.service.manual.ProgrammaticTransactionService;
 import com.github.axinger.service.transaction.AnnotationTransactionService;
@@ -25,6 +26,7 @@ import java.util.Map;
  *       和底层 {@link org.springframework.transaction.PlatformTransactionManager} 的硬编码事务管理</li>
  *   <li><b>多线程事务</b>：使用 {@link com.github.axinger.transaction.MultiplyThreadTransactionManager}
  *       实现的多线程环境事务一致性</li>
+ *   <li><b>多线程 SQL 演示</b>：MySQL InnoDB 行锁竞争、死锁检测、悲观锁、读写并发等</li>
  * </ul>
  *
  * <h3>端点快速参考</h3>
@@ -53,6 +55,15 @@ import java.util.Map;
  *   GET /tx/multi/sql-session                 SqlSession 共享连接（线程不安全）
  *   GET /tx/multi/manager                     MultiplyThreadTransactionManager（正确）
  *   GET /tx/multi/manager-fail                MultiplyThreadTransactionManager + 异常回滚
+ *   --- 多线程 SQL 演示 ---
+ *   GET /tx/sql/concurrent-update?id=1         并发更新同一行（行锁竞争/串行等待）
+ *   GET /tx/sql/deadlock                       死锁演示（MySQL 自动检测回滚一个事务）
+ *   GET /tx/sql/pessimistic-lock?id=1          悲观锁 SELECT FOR UPDATE
+ *   GET /tx/sql/pessimistic-multi?id=1         多线程同锁一行（串行等待）
+ *   GET /tx/sql/read-write-concurrent          读写并发（MVCC 快照读不加锁）
+ *   GET /tx/sql/mixed-read-write               3写3读+4混合线程
+ *   GET /tx/sql/countdown-latch                CountDownLatch 同步并发启动
+ *   GET /tx/sql/lock-wait-timeout              锁等待超时（innodb_lock_wait_timeout）
  * </pre>
  */
 @Slf4j
@@ -75,6 +86,10 @@ public class TransactionDemoController {
     /** 多线程事务服务（各种多线程事务场景） */
     @Autowired
     private MultiThreadTransactionService multiThreadTransactionService;
+
+    /** 多线程 SQL 演示服务（InnoDB 行锁/死锁/悲观锁等） */
+    @Autowired
+    private MultiThreadSqlDemoService multiThreadSqlDemoService;
 
     // ====================================================================
     // 基础接口：查询 / 保存（无显式事务，MyBatis-Plus 默认自动提交）
@@ -385,6 +400,114 @@ public class TransactionDemoController {
     }
 
     // ====================================================================
+    // 三、多线程 SQL 演示端点（InnoDB 行锁 / 死锁 / 悲观锁等）
+    // ====================================================================
+
+    /**
+     * 并发更新同一行（行锁竞争）。
+     *
+     * 多个子线程同时 UPDATE 同一行 age 字段，InnoDB 行锁导致串行等待。
+     * 总耗时约 5 秒（5 线程各休眠 1 秒），最终的 age 由最后获得锁的线程决定。
+     *
+     * @param id 要更新的 Person 行 ID（需在 t_person 表中存在）
+     */
+    @GetMapping("/sql/concurrent-update")
+    public Map<String, Object> sqlConcurrentUpdate(@RequestParam(defaultValue = "1") Long id) {
+        multiThreadSqlDemoService.concurrentUpdateSameRow(id);
+        return ok("并发更新同一行 id=" + id + "：已完成，请查看日志中的行锁等待过程");
+    }
+
+    /**
+     * 死锁演示。
+     *
+     * 线程 A 和线程 B 以相反的顺序更新两行数据，导致循环等待 → 死锁。
+     * InnoDB 通过等待图自动检测死锁，选择代价较小的事务回滚。
+     * 预期结果：一个线程成功提交，一个线程抛出死锁异常被回滚。
+     */
+    @GetMapping("/sql/deadlock")
+    public Map<String, Object> sqlDeadlock() {
+        multiThreadSqlDemoService.deadlockDemo();
+        return ok("死锁演示：已完成，请查看日志中 MySQL 死锁检测日志");
+    }
+
+    /**
+     * 悲观锁 SELECT FOR UPDATE 演示。
+     *
+     * 在事务内执行 SELECT ... FOR UPDATE 对行加排他锁，
+     * 其他事务对该行的 UPDATE/DELETE 会被阻塞 3 秒（模拟业务处理时间）。
+     *
+     * @param id 要锁定的 sys_animal 行 ID（需在 sys_animal 表中存在）
+     */
+    @GetMapping("/sql/pessimistic-lock")
+    public Map<String, Object> sqlPessimisticLock(@RequestParam(defaultValue = "1") Long id) {
+        multiThreadSqlDemoService.pessimisticLockDemo(id);
+        return ok("悲观锁 id=" + id + "：锁释放、事务提交完成");
+    }
+
+    /**
+     * 多线程同时请求悲观锁（同一行）。
+     *
+     * 4 个线程同时尝试 SELECT FOR UPDATE 锁定同一行。
+     * 第一个获取锁的线程先执行（休眠 2 秒），其余线程逐个等待。
+     */
+    @GetMapping("/sql/pessimistic-multi")
+    public Map<String, Object> sqlPessimisticMulti(@RequestParam(defaultValue = "1") Long id) {
+        multiThreadSqlDemoService.pessimisticLockMultiThreadDemo(id);
+        return ok("悲观锁多线程 id=" + id + "：4 个线程串行执行完毕，请查看日志");
+    }
+
+    /**
+     * 读写并发演示（InnoDB MVCC 快照读不加锁）。
+     *
+     * 写线程 UPDATE + 休眠模拟处理，读线程立即执行 SELECT（快照读）。
+     * 预期：读线程不会被写线程阻塞（InnoDB MVCC 机制）。
+     */
+    @GetMapping("/sql/read-write-concurrent")
+    public Map<String, Object> sqlReadWriteConcurrent() {
+        multiThreadSqlDemoService.readWriteConcurrent();
+        return ok("读写并发演示：读线程（快照读）不应被写线程阻塞");
+    }
+
+    /**
+     * 批量读写混合演示。
+     *
+     * 3 个写线程 + 3 个读线程 + 4 个混合线程（先读后写），共 10 个线程并发执行。
+     * 用于模拟真实业务中多线程混合读写数据库的场景。
+     */
+    @GetMapping("/sql/mixed-read-write")
+    public Map<String, Object> sqlMixedReadWrite() {
+        multiThreadSqlDemoService.mixedReadWrite();
+        return ok("批量读写混合：3写+3读+4混合共 10 个线程并发执行完毕");
+    }
+
+    /**
+     * CountDownLatch 同步并发启动。
+     *
+     * 10 个线程通过 CountDownLatch 同步，同时开始争抢同一行锁。
+     * 通过日志时间戳可以观察到锁等待的串行排队过程。
+     */
+    @GetMapping("/sql/countdown-latch")
+    public Map<String, Object> sqlCountdownLatch() {
+        multiThreadSqlDemoService.countDownLatchDemo();
+        return ok("CountDownLatch 并发启动：10 个线程同时争抢行锁");
+    }
+
+    /**
+     * 锁等待超时演示。
+     *
+     * 线程 A 锁定一行并长时间不提交（休眠 30 秒），线程 B 尝试更新同一行。
+     * 当等待时间超过 innodb_lock_wait_timeout（默认 50 秒）时，
+     * 线程 B 抛出锁等待超时异常。
+     *
+     * 注意：需要先执行 SET GLOBAL innodb_lock_wait_timeout = 5; 才能看到快速超时效果。
+     */
+    @GetMapping("/sql/lock-wait-timeout")
+    public Map<String, Object> sqlLockWaitTimeout() {
+        multiThreadSqlDemoService.lockWaitTimeoutDemo();
+        return ok("锁等待超时演示：已完成（需要先设置 innodb_lock_wait_timeout）");
+    }
+
+    // ====================================================================
     // 帮助 / 私有方法
     // ====================================================================
 
@@ -420,7 +543,16 @@ public class TransactionDemoController {
             "GET /tx/multi/annotation-fail   @Transactional 跨线程失效（陷阱演示）",
             "GET /tx/multi/sql-session       SqlSession 共享连接（线程不安全）",
             "GET /tx/multi/manager           MultiplyThreadTransactionManager（正确）",
-            "GET /tx/multi/manager-fail      MultiplyThreadTransactionManager + 异常回滚"
+            "GET /tx/multi/manager-fail      MultiplyThreadTransactionManager + 异常回滚",
+            "--- 多线程 SQL 演示 ---",
+            "GET /tx/sql/concurrent-update?id=1  并发更新同一行（行锁竞争）",
+            "GET /tx/sql/deadlock                死锁演示（MySQL 自动检测）",
+            "GET /tx/sql/pessimistic-lock?id=1   悲观锁 SELECT FOR UPDATE",
+            "GET /tx/sql/pessimistic-multi?id=1  多线程同锁一行（串行等待）",
+            "GET /tx/sql/read-write-concurrent   读写并发（MVCC 快照读）",
+            "GET /tx/sql/mixed-read-write        3写3读+4混合线程",
+            "GET /tx/sql/countdown-latch         CountDownLatch 同步并发启动",
+            "GET /tx/sql/lock-wait-timeout       锁等待超时演示"
         });
         return result;
     }
