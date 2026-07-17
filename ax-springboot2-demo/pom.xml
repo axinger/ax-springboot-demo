@@ -128,6 +128,8 @@
         <module>a35-flowable</module>
         <module>a45-hertzbeat</module>
         <module>a24-arthas</module>
+        <module>a46-openobserve</module>
+        <module>a47-plg</module>
     </modules>
 
     <dependencyManagement>
