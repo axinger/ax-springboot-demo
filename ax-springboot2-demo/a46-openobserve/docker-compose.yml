@@ -22,7 +22,8 @@ services:
 
   fluent-bit:
     # 使用 -debug 标签 (基于 debian, 内置 curl), 否则健康检查无法执行
-    image: docker.m.daocloud.io/fluent/fluent-bit:5.0.9
+    image: docker.m.daocloud.io/fluent/fluent-bit:5.0.8
+#    image: docker.1ms.run/fluent/fluent-bit:5.0.8-debug
     #    image: docker.1ms.run/fluent/fluent-bit:windows-2025-4.0.13
     container_name: fluent-bit
     restart: unless-stopped
@@ -48,8 +49,6 @@ services:
       - ${VOLUMES_HOME}/fluent-bi/parsers.conf:/fluent-bit/etc/parsers.conf:ro
     networks:
       - my-network
-
-
 
 networks:
   my-network:
