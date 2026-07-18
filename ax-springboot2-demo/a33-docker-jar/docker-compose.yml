@@ -1,13 +1,19 @@
 version: '3.8'
 
 services:
-  app-1:
+  a33-docker-jar:
+    # 当服务同时定义了 build 和 image 时，Docker Compose 的默认行为就是直接构建，不会去远程拉取
     container_name: a33-docker-jar-demo
+    #    image: axinger/a33-docker-jar:${TAG:-latest}
+    image: axinger/a33-docker-jar:latest
+    pull_policy: build
     build:
       #      context: ./dir  # 指定包含 Dockerfile 的目录
       dockerfile: Dockerfile  # 如果 Dockerfile 名字不是默认的 "Dockerfile"，则需要指定文件名
       tags: # 可以指定多个标签
-        - axinger/a33-docker-jar:1.0
+#        - axinger/a33-docker-jar:latest
+        - axinger/a33-docker-jar:1.0.1
+
     ports:
       - "13301:13301"
       - "13302:13302"
@@ -16,6 +22,12 @@ services:
       DEMO_VERSION: 2.1.1
       DEMO_DESCRIPTION: docker参数生产环境
       DEMO_DEBUG: 1
+    volumes:
+      # :z 是 SELinux 共享标签，让容器能写入宿主机目录
+      - /opt/logs/a33-docker-jar:/opt/logs/a33-docker-jar:z
+      # 配置文件只读挂载 + SELinux 标签
+      - /opt/mydata/a33-docker-jar/config:/app/config:ro,z
+
     networks:
       my-network:
 

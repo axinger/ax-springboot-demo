@@ -23,7 +23,6 @@ spring:
   application:
     version: ${APP_VERSION:2.0.0}
     description: ${APP_DESCRIPTION:生产环境}
-    debug: false
   # 关闭banner
   main:
     banner-mode: off
@@ -33,17 +32,6 @@ spring:
     type: caffeine
     caffeine:
       spec: maximumSize=1000,expireAfterWrite=30m
-# 生产环境安全日志级别
-logging:
-  level:
-    root: ${LOG_LEVEL_ROOT:WARN}
-    com.github.axinger: ${LOG_LEVEL_APP:INFO}
-    org.springframework: WARN
-    org.springframework.web: INFO
-    org.springframework.security: WARN
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
-    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 
 # 生产环境安全端点配置
 management:

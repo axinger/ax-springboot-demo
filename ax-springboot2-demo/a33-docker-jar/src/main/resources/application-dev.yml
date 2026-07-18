@@ -11,7 +11,6 @@ spring:
   application:
     version: 1.0.1
     description: 开发环境
-    debug: true
   # 开发工具配置
   devtools:
     restart:
@@ -22,15 +21,6 @@ spring:
 # 开发环境缓存配置
   cache:
     type: simple
-# 开发环境详细日志
-logging:
-  level:
-    root: DEBUG
-    com.github.axinger: TRACE
-    org.springframework: INFO
-    org.springframework.web: DEBUG
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
 
 # 开发环境端点完全暴露
 management:

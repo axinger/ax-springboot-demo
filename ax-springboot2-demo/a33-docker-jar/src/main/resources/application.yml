@@ -17,19 +17,31 @@ spring:
   # 配置导入策略：优先使用外部配置文件
   config:
     import:
-      - optional:file:./config/application.yml
-      - optional:file:./config/application-${spring.profiles.active}.yml
+      # 默认配置
+      - optional:file:./config/
+#      - optional:file:./config/application-${spring.profiles.active}.yml
 
 # 日志基础配置（会被外部配置覆盖）
 logging:
-  file:
-    name: ${LOG_FILE:/var/log/a33-docker-jar/application.log}
   level:
-    root: ${LOG_LEVEL_ROOT:INFO}
-    com.github.axinger: ${LOG_LEVEL_APP:DEBUG}
-
+    root: ${LOG_LEVEL_ROOT:WARN}
+    com.github.axinger: ${LOG_LEVEL_APP:INFO}
+    org.springframework: WARN
+    org.springframework.web: INFO
+    org.springframework.security: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    path: /opt/logs/${spring.application.name}
 # 应用基础信息
 app:
   name: ${APP_NAME:a33-docker-jar}
   version: ${APP_VERSION:2.0.0}
   description: ${APP_DESCRIPTION:Spring Boot Docker Demo}
+
+axinger:
+  doc:
+    title: 阿星项目-内部
+    description: 阿星springboot开发项目
+    version: v0.0.1
