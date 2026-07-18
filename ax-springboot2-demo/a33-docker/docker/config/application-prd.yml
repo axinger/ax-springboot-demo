@@ -1,0 +1,29 @@
+# ===========================================================================
+# 生产环境外部配置文件
+# 通过 docker-compose volumes 挂载到容器内 /app/config/ 目录
+# Dockerfile 中 spring.config.import=optional:file:./config/ 自动加载
+# ===========================================================================
+spring:
+  application:
+    version: ${APP_VERSION:1.0.0}
+    description: ${APP_DESCRIPTION:Docker Demo 生产环境}
+  main:
+    banner-mode: off
+
+# 生产环境日志级别
+logging:
+  level:
+    root: WARN
+    com.github.axinger: INFO
+    org.springframework: WARN
+    org.springframework.web: INFO
+
+# Actuator 端点（生产环境严格控制暴露范围）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,_metrics
+  endpoint:
+    health:
+      show-details: when_authorized

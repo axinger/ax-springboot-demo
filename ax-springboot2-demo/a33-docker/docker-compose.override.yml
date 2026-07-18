@@ -1,0 +1,22 @@
+# ===========================================================================
+# 开发环境覆盖配置（自动加载）
+# 使用：docker-compose up -d（自动合并）
+# 生产环境：docker-compose -f docker-compose.yml up -d（不加载此文件）
+# ===========================================================================
+version: '3.8'
+
+services:
+  app:
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - JAVA_OPTS=-XX:+UseContainerSupport -XX:MaxRAMPercentage=50.0 -XX:+UseG1GC
+      - SPRING_CONFIG_IMPORT=optional:file:./config/
+    volumes:
+      # 开发环境挂载源码配置（可写）
+      - ./docker/config:/app/config
+    # 开发环境不限制资源
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G

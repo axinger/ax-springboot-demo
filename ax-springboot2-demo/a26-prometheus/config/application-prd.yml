@@ -1,0 +1,12 @@
+# ===========================================================================
+# 生产环境外部配置（通过 volumes 挂载）
+# DockerFile 中 spring.config.import=optional:file:./config/ 自动加载
+# ===========================================================================
+spring:
+  application:
+    name: a26-prometheus
+
+management:
+  endpoint:
+    health:
+      show-details: when_authorized

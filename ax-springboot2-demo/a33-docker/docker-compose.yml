@@ -1,0 +1,57 @@
+# ===========================================================================
+# Spring Boot Docker Compose 生产编排
+# 使用：docker-compose up -d
+# ===========================================================================
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: axinger/a33-docker:${TAG:-latest}
+    container_name: a33-docker
+
+    # 运行时变量（镜像内不含这些值，完全由编排层注入）
+    environment:
+      - SPRING_PROFILES_ACTIVE=prd
+      - SERVER_CONTEXT_PATH=/
+      - JAVA_OPTS=-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/var/log/app
+      - SPRING_CONFIG_IMPORT=optional:file:./config/
+
+    ports:
+      - "13301:13301"
+
+    volumes:
+      # 外部配置文件（只读挂载，配置外部化）
+      - ./docker/config:/app/config:ro
+      # 日志持久化
+      - /opt/logs:/var/log/app
+
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:13301/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+    # 安全配置：禁止提权
+    security_opt:
+      - no-new-privileges:true
+
+    # 重启策略
+    restart: unless-stopped
+
+volumes:
+  app-logs:

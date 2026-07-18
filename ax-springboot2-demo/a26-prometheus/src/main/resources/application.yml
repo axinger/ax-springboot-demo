@@ -1,18 +1,41 @@
+# ===========================================================================
+# Spring Boot + Prometheus 监控配置
+# ===========================================================================
 server:
-  port: 12601
+  port: ${SERVER_PORT:12601}
 
 spring:
   application:
-    name: order-service
+    name: ${APP_NAME:a26-prometheus}
 
+# Actuator + Prometheus 端点
 management:
   endpoints:
     web:
       exposure:
+        # 只暴露健康检查和 Prometheus 端点，避免攻击面
         include: health,info,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+    prometheus:
+      enabled: true
   metrics:
+    # 所有指标自动打上 application 标签，PromQL 可按 app 过滤
     tags:
       application: ${spring.application.name}
     distribution:
+      # HTTP 延迟分位线
       percentiles:
-        http.server.requests: 0.5,0.9,0.95,0.99
+        http.server.requests: 0.5, 0.9, 0.95, 0.99
+      # SLA 直方图 bucket（用于计算 Apdex 等）
+      sla:
+        http.server.requests: 50ms, 100ms, 200ms, 500ms, 1s, 5s
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+        step: 1m

@@ -1,0 +1,30 @@
+# ===========================================================================
+# systemd 服务文件
+# 安装: cp app.service /etc/systemd/system/a33-docker.service
+# 启用: systemctl enable a33-docker && systemctl start a33-docker
+# ===========================================================================
+[Unit]
+Description=Spring Boot Docker Demo Application
+After=network.target
+
+[Service]
+Type=forking
+User=appuser
+Group=appuser
+
+WorkingDirectory=/opt/app
+PIDFile=/opt/app/a33-docker.pid
+
+ExecStart=/opt/app/bin/start.sh
+ExecStop=/opt/app/bin/stop.sh
+
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+TimeoutStartSec=120
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
