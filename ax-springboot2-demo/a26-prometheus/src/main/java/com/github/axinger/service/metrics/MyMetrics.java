@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @author axinger
  */
 @Component
-public class MyChineseMetrics {
+public class MyMetrics {
 
     // ==================== 计数器 (只增不减) ====================
     private final Counter orderCounter;       // 订单总数
@@ -36,7 +36,7 @@ public class MyChineseMetrics {
 
     private final MeterRegistry registry;
 
-    public MyChineseMetrics(MeterRegistry registry) {
+    public MyMetrics(MeterRegistry registry) {
         this.registry = registry;
 
         /**
