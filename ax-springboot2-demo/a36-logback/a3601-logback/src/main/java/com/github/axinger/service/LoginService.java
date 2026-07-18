@@ -1,4 +1,4 @@
-package com.github.axinger;
+package com.github.axinger.service;
 
 import lombok.CustomLog;
 import org.springframework.stereotype.Service;
@@ -15,4 +15,6 @@ public class LoginService {
         log.logA.info("登录日志=======================A类");
         log.logB.info("注册日志=======================B类");
     }
+
+
 }

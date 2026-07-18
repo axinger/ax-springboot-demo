@@ -1,0 +1,80 @@
+# ============================================================
+# a3601-logback 生产部署 docker-compose
+#
+# 部署前准备（在宿主机上由运维执行一次）：
+#
+#   # 1. 创建目录
+#   sudo mkdir -p /opt/apps/a3601-logback/{config,logs}
+#
+#   # 2. 授权给容器运行 UID（必须和 Dockerfile 里的 APP_UID 一致）
+#   sudo chown -R 10001:10001 /opt/apps/a3601-logback
+#
+#   # 3. (可选) 让宿主机上的运维用户也能读日志
+#   sudo setfacl -R -m u:admin:rwx /opt/apps/a3601-logback/logs 2>/dev/null || true
+#
+#   # 4. 放入生产配置（只读挂载到容器内）
+#   sudo cp application-prd.yml /opt/apps/a3601-logback/config/
+#   sudo chown 10001:10001 /opt/apps/a3601-logback/config/application-prd.yml
+#   sudo chmod 640 /opt/apps/a3601-logback/config/application-prd.yml
+#
+# 启动： docker compose up -d
+# 日志： docker compose logs -f   或   tail -f /opt/apps/a3601-logback/logs/*.log
+# ============================================================
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_UID: 10001
+        APP_GID: 10001
+    image: axinger/a3601-logback:${TAG:-latest}
+    container_name: a3601-logback
+
+    # 关键：以固定 UID 非 root 运行（与宿主机目录属主一致）
+    user: "10001:10001"
+
+    environment:
+      - SERVER_PORT=13601
+      - LOG_DIR=/opt/logs/a3601-logback
+      # JAVA_OPTS 注意：HeapDumpPath 要和 LOG_DIR 一致，确保在可写目录
+      - JAVA_OPTS=-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/opt/logs/a3601-logback
+      # Spring 启动参数（shell 变量形式，由 Dockerfile ENTRYPOINT 里的 $SPRING_ARGS 引用）
+      - SPRING_ARGS=--spring.profiles.active=prd --spring.config.import=optional:file:/app/config/ --server.context-path=/
+
+    ports:
+      - "13601:13601"
+
+    volumes:
+      # 数据目录：宿主机由运维提前创建并 chown 10001:10001
+      - /opt/logs/a3601-logback:/opt/logs/a3601-logback
+      # 配置文件：只读挂载，防止容器内误改
+      - /opt/mydata/a3601-logback/config:/app/config:ro
+
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+    # 安全：禁止容器内提权
+    security_opt:
+      - no-new-privileges:true
+
+    # 日志驱动：限制日志大小，防止把磁盘撑爆
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+    # 不写 healthcheck：镜像里没装 curl/wget，为了健康检查装包得不偿失。
+    # 靠 restart: unless-stopped + 外部监控系统（如 Prometheus / Spring Boot Admin）兜底。
+
+    restart: unless-stopped

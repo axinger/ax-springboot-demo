@@ -1,6 +1,6 @@
 spring:
   application:
-    name: a36-logback
+    name: a3601-logback
 
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss

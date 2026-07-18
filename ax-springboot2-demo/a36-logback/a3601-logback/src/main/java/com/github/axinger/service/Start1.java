@@ -1,4 +1,4 @@
-package com.github.axinger;
+package com.github.axinger.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -16,7 +16,5 @@ public class Start1 implements ApplicationRunner {
         log.info("info = {}", "info 日志");
         log.debug("debug = {}", "debug 日志");
         log.warn("info = {}", "warn 日志");
-
-        System.out.println("http://localhost:8080/actuator/health");
     }
 }
