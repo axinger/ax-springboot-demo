@@ -57,7 +57,11 @@ public class AuthController {
 
     @GetMapping("/refreshToken")
     public Result<Map<String, String>> refreshToken(HttpServletRequest request) {
-        String token = request.getHeader("Authorization").substring(7);
+        String bearerToken = request.getHeader("Authorization");
+        if (bearerToken == null || !bearerToken.startsWith("Bearer ")) {
+            return Result.fail("缺少有效的Authorization头");
+        }
+        String token = bearerToken.substring(7);
         String username = jwtTokenUtil.getUsernameFromToken(token);
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);

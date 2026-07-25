@@ -5,6 +5,7 @@ import org.junit.jupiter.api.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * filter / map / peek 变换。
@@ -97,5 +98,69 @@ public class StreamFilterMapTests {
             return val;
         }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         System.out.println("map改变value值 = " + collect2);
+    }
+
+    @Test
+    @Order(8)
+    @DisplayName("女性不变，男性只保留年龄最大的一个，年龄相同取id最大")
+    void keepAllFemaleAndOldestMaleOnly() {
+        // 找出男性中年龄最大、年龄相同则取id最大的那一位
+        Optional<Person> oldestMale = Person.personList.stream()
+                .filter(p -> "男".equals(p.getSex()))
+                .max(Comparator.comparingInt(Person::getAge).thenComparingInt(Person::getId));
+
+        List<Person> result = Person.personList.stream()
+                .filter(p -> "女".equals(p.getSex()) || oldestMale.filter(p::equals).isPresent())
+                .toList();
+
+        System.out.println("女性不变，男性只保留年龄最大：" + result);
+
+
+        Map<Boolean, List<Person>> collect = Person.personList.stream()
+                .collect(Collectors.partitioningBy(p -> "女".equals(p.getSex())));
+
+        System.out.println("collect = " + collect);
+
+        List<Person> result2 = Person.personList.stream()
+                .collect(Collectors.partitioningBy(p -> "女".equals(p.getSex())))
+                .entrySet().stream()
+                .flatMap(entry -> {
+                    if (entry.getKey()) {
+                        // 女性全部保留
+                        return entry.getValue().stream();
+                    } else {
+                        // 男性只保留年龄最大的一个
+                        return entry.getValue().stream()
+                                .max(Comparator.comparingInt(Person::getAge))
+                                .map(Collections::singletonList)
+                                .orElse(Collections.emptyList())
+                                .stream();
+                    }
+                })
+                .collect(Collectors.toList());
+
+        System.out.println("result2 = " + result2);
+
+
+        // 女性全部保留
+        List<Person> females = Person.personList.stream()
+                .filter(p -> "女".equals(p.getSex()))
+                .collect(Collectors.toList());
+
+// 男性中年龄最大的一个
+        List<Person> oldestMale3 = Person.personList.stream()
+                .filter(p -> "男".equals(p.getSex()))
+                .max(Comparator.comparingInt(Person::getAge))
+                .map(Collections::singletonList)
+                .orElse(Collections.emptyList());
+
+// 合并结果
+        List<Person> result3 = Stream.concat(females.stream(), oldestMale3.stream())
+                .collect(Collectors.toList());
+        System.out.println("result3 = " + result3);
+
+        ArrayList<Person> result4 = new ArrayList<>(females);
+        result4.addAll(oldestMale3);
+        System.out.println("result4 = " + result4);
     }
 }

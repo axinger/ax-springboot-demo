@@ -2,96 +2,68 @@ package com.github.axinger;
 
 import com.github.axinger.api.Topic;
 import com.github.axinger.api.model.MessageUserDTO;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.clients.producer.ProducerRecord;
-import org.apache.kafka.clients.producer.RecordMetadata;
+import org.apache.kafka.clients.consumer.Consumer;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
-import org.springframework.util.concurrent.ListenableFuture;
+import org.springframework.kafka.support.serializer.JsonDeserializer;
+import org.springframework.kafka.test.EmbeddedKafkaBroker;
+import org.springframework.kafka.test.context.EmbeddedKafka;
+import org.springframework.kafka.test.utils.KafkaTestUtils;
 
-import java.util.concurrent.CountDownLatch;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Kafka生产者测试类
- * 测试Kafka消息发送功能
+ * Kafka 生产者进程内测试（@EmbeddedKafka）
+ * 验证：MessageUserDTO 序列化 + 路由到正确 topic + eventId/schemaVersion 正确传递
  */
 @Slf4j
 @SpringBootTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@EmbeddedKafka(topics = {"user.dto.v1"}, partitions = 1, bootstrapServersProperty = "spring.kafka.bootstrap-servers")
 class A1001KafkaProducerApplicationTests {
 
     @Autowired
     private KafkaTemplate<String, MessageUserDTO> kafkaTemplate;
 
     @Autowired
-    private KafkaTemplate<String, String> stringKafkaTemplate;
+    private EmbeddedKafkaBroker broker;
 
-    /**
-     * 测试发送UserDTO对象消息
-     * 验证Kafka消息发送成功和失败的回调处理
-     */
-    @SneakyThrows
     @Test
-    void test1() {
-        CountDownLatch countDownLatch = new CountDownLatch(1);
-        MessageUserDTO user = new MessageUserDTO();
+    void publish_sendsDtoEventToTopic() {
+        // 使用工厂方法创建带 eventId/schemaVersion 的事件
+        MessageUserDTO user = MessageUserDTO.of("guild-1", "jim", 25);
 
-//        ListenableFuture<SendResult<String, UserDTO>> send = kafkaTemplate.send(Topic.USER_DTO, user);
+        // 以 guild 作为 key 发送，保证同用户有序
+        kafkaTemplate.send(Topic.USER_DTO, user.getGuild(), user);
 
-        // 创建ProducerRecord并添加头信息
-        ProducerRecord<String, MessageUserDTO> record = new ProducerRecord<>(Topic.USER_DTO, user);
-        record.headers().add("target-consumer", "group1".getBytes()); // 指定发送给group1
+        // 手动构建消费者：embedded broker 地址 + JSON 反序列化
+        Map<String, Object> consumerProps = KafkaTestUtils.consumerProps("test-group", "true", broker);
+        consumerProps.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        consumerProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
+        consumerProps.put(JsonDeserializer.TRUSTED_PACKAGES, "com.github.axinger.api.model");
 
-        ListenableFuture<SendResult<String, MessageUserDTO>> send = kafkaTemplate.send(record);
+        try (Consumer<String, MessageUserDTO> consumer =
+                     new DefaultKafkaConsumerFactory<String, MessageUserDTO>(consumerProps).createConsumer()) {
+            broker.consumeFromAnEmbeddedTopic(consumer, Topic.USER_DTO);
 
-        send.addCallback(
-                sendResult -> {
-                    log.info("发送消息成功===================");
-                    RecordMetadata recordMetadata = sendResult.getRecordMetadata();
-                    log.info("recordMetadata = {}", recordMetadata);
-                    MessageUserDTO value = sendResult.getProducerRecord().value();
-                    log.info("value = {}", value);
-                    countDownLatch.countDown();
-                },
-                e -> {
-                    log.error("发送消息失败: {}", e.getMessage(), e);
-                    countDownLatch.countDown();
-                }
-        );
+            ConsumerRecords<String, MessageUserDTO> records = KafkaTestUtils.getRecords(consumer, 5000L);
+            assertThat(records.count()).isEqualTo(1);
 
-        countDownLatch.await();
-    }
-
-    /**
-     * 测试发送字符串消息
-     * 验证Kafka字符串消息发送及元数据获取
-     */
-    @SneakyThrows
-    @Test
-    void sendStringMessage() {
-        CountDownLatch countDownLatch = new CountDownLatch(1);
-
-        String message = "测试消息内容: " + System.currentTimeMillis();
-
-        ListenableFuture<SendResult<String, String>> send = stringKafkaTemplate.send(Topic.TEST_01, message);
-
-        send.addCallback(
-                sendResult -> {
-                    log.info("发送字符串消息成功===================");
-                    RecordMetadata recordMetadata = sendResult.getRecordMetadata();
-                    log.info("消息发送到主题: {}, 分区: {}, 偏移量: {}",
-                            recordMetadata.topic(), recordMetadata.partition(), recordMetadata.offset());
-                    countDownLatch.countDown();
-                },
-                e -> {
-                    log.error("发送字符串消息失败: {}", e.getMessage(), e);
-                    countDownLatch.countDown();
-                }
-        );
-
-        countDownLatch.await();
+            MessageUserDTO received = records.iterator().next().value();
+            assertThat(received.getGuild()).isEqualTo("guild-1");
+            assertThat(received.getName()).isEqualTo("jim");
+            assertThat(received.getEventId()).isNotNull();
+            assertThat(received.getSchemaVersion()).isEqualTo("v1");
+        }
     }
 }

@@ -33,6 +33,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- 显式引入 scala 2.13，覆盖上级 BOM 错误管理的 2.11.12（@EmbeddedKafka 需要） -->
+        <dependency>
+            <groupId>org.scala-lang</groupId>
+            <artifactId>scala-library</artifactId>
+            <version>2.13.6</version>
+            <scope>test</scope>
+        </dependency>
+
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>a10-01-kafka-api</artifactId>

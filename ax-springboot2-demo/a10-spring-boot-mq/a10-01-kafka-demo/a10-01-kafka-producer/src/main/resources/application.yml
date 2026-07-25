@@ -24,7 +24,7 @@ spring: # 等待连接获取的最大超时时间
         spring:
           json:
             trusted:
-              packages: '*'
+              packages: 'com.github.axinger.api.model'
 
 # 配置多个 KafkaTemplate 类型
 # 默认的 KafkaTemplate<String, UserDTO> 用于发送 UserDTO 对象

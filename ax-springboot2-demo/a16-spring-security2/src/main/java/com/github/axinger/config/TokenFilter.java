@@ -47,7 +47,7 @@ public class TokenFilter extends OncePerRequestFilter {
                 }
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
-                throw new AccessDeniedException("token解析异常" + e.getMessage());
+                throw new AccessDeniedException("token解析异常");
             }
         } else {
             log.info("没有token,放行走url拦截");

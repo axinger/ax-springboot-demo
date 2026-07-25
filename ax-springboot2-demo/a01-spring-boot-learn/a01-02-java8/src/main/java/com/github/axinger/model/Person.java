@@ -25,7 +25,7 @@ public class Person {
     public static List<Person> personList = new ArrayList<>() {{
         add(Person.builder().id(1).name("张三").sex("男").age(20).address("安徽").build());
         add(Person.builder().id(2).name("李四").sex("男").age(21).address("安徽").build());
-        add(Person.builder().id(3).name("王五").sex("男").age(20).address("江苏").build());
+        add(Person.builder().id(3).name("王五").sex("男").age(21).address("江苏").build());
         add(Person.builder().id(4).name("赵六").sex("女").age(24).address("上海").build());
     }};
     private Integer id;

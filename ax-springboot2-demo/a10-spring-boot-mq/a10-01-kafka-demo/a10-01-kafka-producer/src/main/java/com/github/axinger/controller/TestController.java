@@ -3,9 +3,7 @@ package com.github.axinger.controller;
 import cn.hutool.core.util.IdUtil;
 import com.github.axinger.api.Topic;
 import com.github.axinger.api.model.MessageUserDTO;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -15,8 +13,6 @@ import org.springframework.util.concurrent.ListenableFutureCallback;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Date;
-
 @Slf4j
 @RestController
 public class TestController {
@@ -24,78 +20,51 @@ public class TestController {
     @Autowired
     private KafkaTemplate<String, MessageUserDTO> kafkaTemplate;
 
-    @SneakyThrows
+    /**
+     * 发送用户DTO事件
+     * 使用 guild 作为消息 key，保证同一用户的消息落入同一分区，保持有序
+     */
     @GetMapping("/test1")
-    void test1(String groupId) {
+    public ListenableFuture<SendResult<String, MessageUserDTO>> test1() {
 
-        MessageUserDTO user = new MessageUserDTO();
-        user.setGuild(IdUtil.fastSimpleUUID());
-        user.setName("jim");
-        user.setCurrentTime(new Date());
+        MessageUserDTO user = MessageUserDTO.of(IdUtil.fastSimpleUUID(), "jim", 0);
 
-//        ListenableFuture<SendResult<String, UserDTO>> send = kafkaTemplate.send(Topic.USER_DTO, user);
+        // 以 guild 作为 key，保证同用户事件有序
+        ListenableFuture<SendResult<String, MessageUserDTO>> send = kafkaTemplate.send(Topic.USER_DTO, user.getGuild(), user);
 
-        // 创建ProducerRecord并添加头信息
-        ProducerRecord<String, MessageUserDTO> record = new ProducerRecord<>(Topic.USER_DTO, user);
-        record.headers().add("target-consumer", groupId.getBytes()); // 指定发送给group1
-
-        ListenableFuture<SendResult<String, MessageUserDTO>> send = kafkaTemplate.send(record);
-
-//        send.addCallback(
-//                sendResult -> {
-//                    log.info("发送消息成功===================");
-//                    RecordMetadata recordMetadata = sendResult.getRecordMetadata();
-//                    log.info("recordMetadata = {}", recordMetadata);
-//                    UserDTO value = sendResult.getProducerRecord().value();
-//                    log.info("value = {}", value);
-//                },
-//                e -> {
-//                    log.error("发送消息失败: {}", e.getMessage(), e);
-//                }
-//        );
-        // 添加回调以处理发送结果
         send.addCallback(new ListenableFutureCallback<>() {
             @Override
             public void onSuccess(SendResult<String, MessageUserDTO> result) {
-                System.out.println("发送成功result = " + result);
-                MessageUserDTO value = result.getProducerRecord().value();
                 RecordMetadata recordMetadata = result.getRecordMetadata();
-                System.out.println("recordMetadata = " + recordMetadata);
-                System.out.println("value = " + value);
+                log.info("发送成功 topic={} partition={} offset={}", recordMetadata.topic(), recordMetadata.partition(), recordMetadata.offset());
             }
 
             @Override
             public void onFailure(Throwable ex) {
-                System.err.println("发送失败: " + ex);
+                log.error("发送失败: {}", ex.getMessage(), ex);
             }
         });
-
+        return send;
     }
 
-    @SneakyThrows
     @GetMapping("/test2")
-    void test2() {
-        MessageUserDTO user = new MessageUserDTO();
-        user.setName("jim");
-        user.setAge(11);
-        user.setCurrentTime(new Date());
-        ListenableFuture<SendResult<String, MessageUserDTO>> sent = kafkaTemplate.send(Topic.USER_JSON, user);
+    public ListenableFuture<SendResult<String, MessageUserDTO>> test2() {
+        MessageUserDTO user = MessageUserDTO.of(IdUtil.fastSimpleUUID(), "jim", 11);
 
-        // 添加回调以处理发送结果
+        ListenableFuture<SendResult<String, MessageUserDTO>> sent = kafkaTemplate.send(Topic.USER_JSON, user.getGuild(), user);
+
         sent.addCallback(new ListenableFutureCallback<>() {
             @Override
             public void onSuccess(SendResult<String, MessageUserDTO> result) {
-
-                System.out.println("发送成功result = " + result);
+                log.info("发送成功 topic={} offset={}", result.getRecordMetadata().topic(), result.getRecordMetadata().offset());
             }
 
             @Override
             public void onFailure(Throwable ex) {
-                System.err.println("发送失败: " + ex.getMessage());
+                log.error("发送失败: {}", ex.getMessage(), ex);
             }
         });
-
-
+        return sent;
     }
 
 

@@ -1,5 +1,6 @@
 package com.github.axinger.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.servlet.error.ErrorController;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import javax.servlet.RequestDispatcher;
 import javax.servlet.http.HttpServletRequest;
 
+@Slf4j
 @Controller
 public class ErrorControllerImpl implements ErrorController {
 
@@ -22,20 +24,18 @@ public class ErrorControllerImpl implements ErrorController {
         if (request.getAttribute("javax.servlet.error.exception") != null) {
             throw (Throwable) request.getAttribute("javax.servlet.error.exception");
         }
-        System.out.println("request = " + request);
 
         // 获取错误状态码
         Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         Object error = request.getAttribute(RequestDispatcher.ERROR_EXCEPTION);
 
-        System.out.println("error = " + error);
-        System.out.println("status = " + status);
+        log.debug("error request = {}, status = {}, error = {}", request, status, error);
 
         if (status != null) {
             int statusCode = Integer.parseInt(status.toString());
             switch (statusCode) {
                 case 400:
-                    System.out.println("400");
+                    log.debug("bad request: {}", request.getRequestURI());
                     break;
                 case 401:
                     throw new AccessDeniedException("401, 请先进行登录!");

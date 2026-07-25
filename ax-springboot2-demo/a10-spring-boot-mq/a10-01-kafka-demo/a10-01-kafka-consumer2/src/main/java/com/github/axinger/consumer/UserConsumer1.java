@@ -18,60 +18,37 @@ public class UserConsumer1 {
     // 注意：kafkaListenerContainerFactory 是一个支持手动确认和异步提交偏移量的自定义工厂。
     // 如果您使用的是默认工厂，则将自动确认和同步提交偏移量。
     @KafkaListener(
-//            id = "ax_kafka_demo1",
+            id = "user-dto-consumer2-v1",
+            groupId = "user-consumer-group-v2",
             topics = Topic.USER_DTO)
-    public void listen(
-//            GenericMessage<String> genericMessage,
-//            @Payload String data,
-            ConsumerRecord<?, MessageUserDTO> consumerRecord,
-            Consumer<?, ?> consumer,
-            Acknowledgment ack) {
-        try {
+    public void listen(ConsumerRecord<?, MessageUserDTO> consumerRecord, Acknowledgment ack) {
+        // 获取主题名称
+        String topic = consumerRecord.topic();
+        Headers headers = consumerRecord.headers();
+        // 获取主题分区 ID
+        int partition = consumerRecord.partition();
+        // 获取偏移量
+        long offset = consumerRecord.offset();
+        Object key = consumerRecord.key();
+        MessageUserDTO value = consumerRecord.value();
+        log.info("topic={},headers={},partition={},offset={},key={},value={}", topic, headers, partition, offset, key, value);
 
-//            {
-//                System.out.println("@Payload 读取数据=============");
-//                log.info("@Payload={}", data);
-//            }
-
-            {
-                System.out.println("ConsumerRecord 读取数据=============");
-                // 获取主题名称
-                String topic = consumerRecord.topic();
-                Headers headers = consumerRecord.headers();
-                // 获取主题分区 ID
-                int partition = consumerRecord.partition();
-                // 获取偏移量
-                long offset = consumerRecord.offset();
-                Object key = consumerRecord.key();
-                MessageUserDTO value = consumerRecord.value();
-                log.info("topic={},headers={},partition={},offset={},key={},value={}", topic, headers, partition, offset, key, value);
-            }
-
-//            {
-//                System.out.println("GenericMessage 读取数据=============");
-//                MessageHeaders headers = genericMessage.getHeaders();
-//                String payload = genericMessage.getPayload();
-//                log.info("headers={}，data={}", headers, payload);
-//            }
-
-
-            {
-                System.out.println("Consumer 只有提交功能=============");
-                consumer.commitAsync((offsets, exception) -> {
-                    if (exception != null) {
-                        log.error("提交偏移量失败 {}", exception.getMessage(), exception);
-                    } else {
-                        log.info("提交偏移量成功，offsets={}", offsets);
-                    }
-                });
-            }
-
+        // 幂等去重：基于 eventId 跳过已处理事件（Kafka 至少投递一次语义）
+        String eventId = value != null ? value.getEventId() : null;
+        if (eventId != null && !processedEventIds.add(eventId)) {
+            log.info("重复事件，跳过 eventId={}", eventId);
             ack.acknowledge();
-
-        } catch (Exception e) {
-            log.error("Failed to process message: {} ", e.getMessage());
-            // 处理失败的情况，可以根据具体需求重试或将其发送到 DLQ 等操作
+            return;
         }
+
+        // 执行业务处理（监听器保持轻薄，业务逻辑委托给 service）
+        // handleBusiness(value);
+
+        // 手动确认偏移量（ack-mode: manual_immediate）
+        ack.acknowledge();
     }
+
+    /** 幂等去重集合：生产环境应替换为数据库/Redis */
+    private final java.util.Set<String> processedEventIds = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 }

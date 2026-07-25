@@ -10,7 +10,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -55,13 +55,13 @@ public class WebSecurityConfig {
 
 
     /**
-     * 明文密码加密
+     * 密码加密：使用 DelegatingPasswordEncoder，支持 {id} 前缀，便于未来升级哈希算法
      *
      * @return
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
     /**
@@ -130,7 +130,6 @@ public class WebSecurityConfig {
                                     "/auth/**",
                                     "/static/**",
                                     "/public/**",
-                                    "/h2-console/**",
                                     "/swagger-ui.html",
                                     "/swagger-ui/**",
                                     "/v3/api-docs/**",
@@ -149,8 +148,8 @@ public class WebSecurityConfig {
 //                .and()
                 // 前后端分离，关闭csrf
                 .csrf(AbstractHttpConfigurer::disable)
-                //默认的HTTP Basic Auth认证
-                .httpBasic(Customizer.withDefaults())
+                // 前后端分离 token 认证，关闭 HTTP Basic Auth，减少攻击面
+                .httpBasic(AbstractHttpConfigurer::disable)
                 //默认的表单登录
 //                .formLogin(Customizer.withDefaults())
 //                .formLogin(form -> form
@@ -172,9 +171,10 @@ public class WebSecurityConfig {
                     httpSecurityExceptionHandlingConfigurer.authenticationEntryPoint(authenticationEntryPoint);
                 })
                 .headers(httpSecurityHeadersConfigurer -> {
-                    // 禁用缓存
-                    httpSecurityHeadersConfigurer.cacheControl(HeadersConfigurer.CacheControlConfig::disable);
-                    httpSecurityHeadersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable);
+                    // 启用安全响应头：X-Content-Type-Options、认证资源缓存控制等
+                    httpSecurityHeadersConfigurer.cacheControl(Customizer.withDefaults());
+                    // 禁止页面被嵌入 iframe，防止点击劫持
+                    httpSecurityHeadersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::deny);
                 });
         // 添加入口filter， 前后端分离的时候，可以进行token解析操作
         http.addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);

@@ -22,7 +22,7 @@ public class JwtTokenUtil implements Serializable {
     private static final long serialVersionUID = -2550185165626007488L;
     private static final long JWT_TOKEN_VALIDITY = 5 * 60 * 60; // 5小时
 
-    @Value("${jwt.secret:123456}")
+    @Value("${jwt.secret}")
     private String secret;
 
     // 从token中获取用户名

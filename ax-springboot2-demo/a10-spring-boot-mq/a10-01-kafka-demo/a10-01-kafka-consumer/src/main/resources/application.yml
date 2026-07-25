@@ -21,7 +21,7 @@ spring: # 等待连接获取的最大超时时间
         spring:
           json:
             trusted:
-              packages: '*'
+              packages: 'com.github.axinger.api.model'
 
     listener:
       # 并发消费者数量
