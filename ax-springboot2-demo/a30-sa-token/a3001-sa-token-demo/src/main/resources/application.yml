@@ -46,9 +46,12 @@ sa-token:
   is-share: false
   # token前缀（plus-ui 默认 Authorization: Bearer <token>）
   token-prefix: Bearer
+  cookie-auto-fill-prefix: true
+#  token-prefix:
   # jwt秘钥
   jwt-secret-key: Abcd#1234
-#  is-read-cookie: false
+  is-read-cookie: true
+  is-write-header: true
 #  is-lasting-cookie: false
 
 ############## Mybatis-Plus 配置 ##############

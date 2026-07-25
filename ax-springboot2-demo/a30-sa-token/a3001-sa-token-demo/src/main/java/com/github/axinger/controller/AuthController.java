@@ -1,8 +1,12 @@
 package com.github.axinger.controller;
 
+import cn.dev33.satoken.SaManager;
+import cn.dev33.satoken.context.SaTokenContext;
+import cn.dev33.satoken.jwt.SaJwtUtil;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import cn.dev33.satoken.util.SaResult;
 import com.axing.common.response.dto.Result;
 import com.github.axinger.model.dto.AuthModel;
 import com.github.axinger.model.entity.SysUser;
@@ -36,7 +40,7 @@ public class AuthController {
      * 登录（兼容 plus-ui OAuth2 password 模式）
      */
     @PostMapping("/auth/login")
-    public Result<Map<String, String>> doLogin(@RequestBody AuthModel.LoginDTO dto) {
+    public Result<?> doLogin(@RequestBody AuthModel.LoginDTO dto) {
         // 1. 校验用户名密码
         SysUser user = userDetailsService.loadUserByUsername(dto.getUsername(), dto.getPassword());
 
@@ -48,16 +52,32 @@ public class AuthController {
         extraData.put("deptId", user.getDeptId());
         extraData.put("deptName", user.getDeptName());
         loginModel.setExtraData(extraData);
+        loginModel.setTimeout(10);
         StpUtil.login(user.getUserId(), loginModel);
+
+
+        String tokenPrefix = SaManager.getConfig().getTokenPrefix();
 
         // 3. 返回 plus-ui 期望的 OAuth2 格式
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
         Map<String, String> data = new HashMap<>();
-        data.put("accessToken", tokenInfo.getTokenValue());
-        data.put("refreshToken", tokenInfo.getTokenValue());  // JWT 无状态，暂用同一个
+//        data.put("accessToken", tokenPrefix + " " + tokenInfo.ge);
+        data.put("refreshToken", tokenPrefix + " " + tokenInfo.getTokenValue());  // JWT 无状态，暂用同一个
         return Result.success(data);
     }
 
+    @PostMapping("/refresh-token")
+    public Result<?> refreshToken() {
+        // 获取当前用户的ID，用于刷新token时标识用户
+        Object userId = StpUtil.getLoginId();
+        if (userId == null) {
+            return Result.fail("未登录");
+        }
+        // 刷新token并重新登录（可选）
+        StpUtil.checkLogin(); // 检查是否已登录，如果未登录则会抛出异常
+        StpUtil.login(userId); // 重置登录状态，重新生成token（可选）
+        return Result.success("刷新token成功");
+    }
     /**
      * 注销（plus-ui 用 POST）
      */
