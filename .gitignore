@@ -66,3 +66,4 @@ Temporary Items
 *.db
 *.h2.db
 *.lck
+.claude/
