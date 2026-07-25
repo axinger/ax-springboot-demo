@@ -111,7 +111,7 @@
         <div class="client-info">
             <strong>客户端:</strong> <span th:text="${clientId} ?: '未知客户端'"></span>
         </div>
-        <form th:action="@{/oauth2/consent}" method="post">
+        <form th:action="@{/oauth2/authorize}" method="post">
             <input type="hidden" name="client_id" th:value="${clientId}">
             <input type="hidden" name="state" th:value="${state}">
             <div class="scope-list">

@@ -9,7 +9,10 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 消息实体类
+ * 消息实体类 — 资源服务器托管的受保护资源
+ *
+ * <p>消息是本项目中的核心业务资源，受 OAuth2 保护。
+ * 访问消息 API（{@code /api/messages}）需要携带包含 {@code message.read} 或 {@code message.write} scope 的 JWT 令牌。
  */
 @Data
 @TableName("sys_message")

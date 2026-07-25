@@ -11,7 +11,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/ax_oauth2?serverTimezone=UTC&useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false
     username: root
-    password: 12345678
+    password: 'Abcd#1234'
     type: com.zaxxer.hikari.HikariDataSource
     hikari:
       minimum-idle: 5

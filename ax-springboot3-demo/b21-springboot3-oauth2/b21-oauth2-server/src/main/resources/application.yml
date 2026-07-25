@@ -9,7 +9,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/ax_oauth2?serverTimezone=UTC&useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false
     username: root
-    password: 12345678
+    password: Abcd#1234
     type: com.zaxxer.hikari.HikariDataSource
     hikari:
       minimum-idle: 5
@@ -34,6 +34,17 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
     show-sql: true
+
+  # Spring Security 6 反序列化白名单：允许 Session 中的 UserDetails 类被反序列化
+  security:
+    deserialization:
+      classes:
+        - com.github.axinger.entity.SysUser
+        - org.springframework.security.core.userdetails.User
+        - org.springframework.security.core.authority.SimpleGrantedAuthority
+        - java.util.Collections$UnmodifiableList
+        - java.util.Collections$UnmodifiableRandomAccessList
+        - java.util.ArrayList
 
   thymeleaf:
     cache: false
