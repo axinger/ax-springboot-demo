@@ -1,30 +1,32 @@
+# 开发环境配置
 spring:
   application:
     name: a3601-logback
 
-  jackson:
-    date-format: yyyy-MM-dd HH:mm:ss
-    time-zone: GMT+8
-
 logging:
-  #  config: classpath:logback-spring-test00.xml # 默认加载
-  #  config: classpath:logback-spring-test01.xml # 通用归档
-  #  config: classpath:logback-spring-test011.xml # 通用归档
-  #  config: classpath:logback-spring-test03.xml # 自定义业务场景
-  #  config: classpath:logback-spring-test06.xml
   file:
-    name: /opt/logs/${spring.application.name}
-    path: /opt/logs/${spring.application.name}
+    # 开发环境使用项目目录下 logs，方便查看
+    path: ./logs/${spring.application.name}
+    max-history: 7
+    max-size: 50MB
+    total-size-cap: 1GB
   level:
-    org.springframework: info
-    org.apache: error
-    com.github.axinger: debug
-    # 不配置 logging.pattern.console 即禁用控制台输出
-  pattern:
-    console: ''
+    root: INFO
+    com.github.axinger: DEBUG
+    org.springframework: INFO
+    org.apache: WARN
+  logback:
+    rollingpolicy:
+      max-history: 7
+      max-file-size: 50MB
+      total-size-cap: 1GB
+
+# 开发环境暴露更多 actuator 端点
 management:
   endpoints:
     web:
       exposure:
-        include: "*"  # 暴露所有端点（生产环境慎用！）
-        # 或按需选择：health, info, metrics, prometheus...
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

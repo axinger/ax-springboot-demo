@@ -1,25 +1,37 @@
+# 生产环境配置
 spring:
   application:
     name: a3601-logback
 
-  jackson:
-    date-format: yyyy-MM-dd HH:mm:ss
-    time-zone: GMT+8
-
-
 logging:
-  #  config: classpath:logback-spring-test00.xml # 默认加载
-#  config: classpath:logback-spring-test01.xml # 通用归档
-  #  config: classpath:logback-spring-test03.xml # 自定义业务场景
-  #  config: classpath:logback-spring-test06.xml
   file:
+    # 生产环境使用独立日志目录（通常挂载数据卷）
     path: /opt/logs/${spring.application.name}
+    max-size: 200MB
+    total-size-cap: 20GB
   level:
-    org.springframework: info
-    org.apache: error
-    com.github.axinger: debug
-axinger:
-  doc:
-    title: 阿星项目-内部标题
-    description: 阿星springboot开发项目
-    version: v0.0.1
+    root: INFO
+    com.github.axinger: INFO
+    org.springframework: WARN
+    org.apache: ERROR
+    com.zaxxer.hikari: WARN
+  logback:
+    rollingpolicy:
+      max-history: 60
+
+# 生产环境 actuator 安全配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+  health:
+    defaults:
+      enabled: true
+    diskspace:
+      enabled: true
+      threshold: 500MB

@@ -1,17 +1,38 @@
 server:
   port: 13601
+  # 优雅关闭：等待正在处理的请求完成
+  shutdown: graceful
+
 spring:
   application:
-    name: a36-logback
-
-
+    name: a3601-logback
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
 
-  profiles:
-    active: dev
-#    active: prd
+# 默认激活 dev 环境
+spring.profiles.active: dev
 
-#logging:
-#  config: classpath:logback-spring-test01.xml
+# 日志配置：使用 logback-spring.xml，此处仅设置基础属性
+logging:
+  file:
+    path: ./logs/${spring.application.name}
+    max-history: 30
+    max-size: 100MB
+    total-size-cap: 10GB
+
+# Actuator 安全配置
+management:
+  endpoints:
+    web:
+      exposure:
+        # 生产环境只暴露必要的端点
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    defaults:
+      enabled: true

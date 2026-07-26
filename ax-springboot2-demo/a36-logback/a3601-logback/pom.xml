@@ -10,37 +10,50 @@
     </parent>
 
     <artifactId>a3601-logback</artifactId>
+    <description>Logback 生产级日志演示 - 通用日志 + 业务日志 + MDC 链路追踪</description>
 
     <dependencies>
+        <!-- Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+
+        <!-- 测试 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
 
-
+        <!-- Actuator: 健康检查 + Metrics -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-actuator</artifactId>
         </dependency>
 
+        <!-- Spring Boot Admin Client -->
         <dependency>
             <groupId>de.codecentric</groupId>
             <artifactId>spring-boot-admin-starter-client</artifactId>
         </dependency>
 
-        <!-- 添加Micrometer指标 -->
-        <!--        <dependency>-->
-        <!--            <groupId>io.micrometer</groupId>-->
-        <!--            <artifactId>micrometer-core</artifactId>-->
-        <!--        </dependency>-->
+        <!-- Hutool: UUID 生成 -->
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-core</artifactId>
+        </dependency>
 
+        <!-- 自定义配置 Starter -->
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>doc-config-spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- 异步执行器配置（含 MDC 传递支持） -->
+        <dependency>
+            <groupId>com.github.axinger</groupId>
+            <artifactId>executor-config-spring-boot-starter</artifactId>
         </dependency>
     </dependencies>
 
@@ -62,13 +75,6 @@
                             <artifactId>spring-boot-configuration-processor</artifactId>
                         </exclude>
                     </excludes>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <configuration>
-                    <skip>true</skip>
                 </configuration>
             </plugin>
         </plugins>

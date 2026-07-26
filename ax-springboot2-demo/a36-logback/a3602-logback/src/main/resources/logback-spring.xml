@@ -10,9 +10,9 @@
 <configuration scan="true" scanPeriod="60 seconds" debug="false">
 
     <!-- 引入基础配置：属性定义 + 通用日志（控制台、DEBUG/INFO/WARN/ERROR/ALL） -->
-    <include resource="logback-base.xml"/>
+    <include resource="logback-spring-common.xml"/>
 
     <!-- 引入业务日志配置：订单、支付等业务独立日志 -->
-    <include resource="logback-business.xml"/>
+    <include resource="logback-spring-business.xml"/>
 
 </configuration>

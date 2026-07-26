@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    业务日志配置（生产级）
+    包含：订单业务日志、支付业务日志等独立业务日志配置
+
+    关键改进（vs 原 a3602）：
+    1. 业务日志覆盖 INFO/WARN/ERROR 三个级别（原配置只有 INFO，WARN 丢失）
+    2. 使用 ThresholdFilter 替代 LevelFilter，确保业务日志不遗漏
+    3. 每个业务日志有独立的 INFO 文件（>=INFO）和 ERROR 文件（>=ERROR）
+
+    日志级别策略：
+    - *_info.log : 记录 INFO 及以上级别（INFO + WARN + ERROR）
+    - *_error.log: 记录 ERROR 级别
+
+    使用方式：
+    private static final Logger orderLog = LoggerFactory.getLogger("ORDER_LOG");
+    orderLog.info(...)  → 写入 order_info.log
+    orderLog.warn(...)  → 写入 order_info.log
+    orderLog.error(...) → 写入 order_info.log + order_error.log
+-->
+<included>
+
+    <!-- ==================== 订单业务日志 ==================== -->
+
+    <!-- 订单 INFO 日志（INFO 及以上） -->
+    <appender name="ORDER_INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${log.dir}/order_info.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${log.dir}/order_info.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>${log.maxFileSize}</maxFileSize>
+            <maxHistory>${log.maxHistory}</maxHistory>
+            <totalSizeCap>${log.totalSizeCap}</totalSizeCap>
+        </rollingPolicy>
+        <!-- ThresholdFilter: INFO 及以上都记录 -->
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>INFO</level>
+        </filter>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>${log.pattern}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 订单 ERROR 日志（仅 ERROR） -->
+    <appender name="ORDER_ERROR" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${log.dir}/order_error.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${log.dir}/order_error.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>${log.maxFileSize}</maxFileSize>
+            <maxHistory>${log.maxHistory}</maxHistory>
+            <totalSizeCap>${log.totalSizeCap}</totalSizeCap>
+        </rollingPolicy>
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>ERROR</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>${log.pattern}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 订单业务 Logger（additivity=false 不传递到 root，避免重复） -->
+    <logger name="ORDER_LOG" level="INFO" additivity="false">
+        <appender-ref ref="ORDER_INFO"/>
+        <appender-ref ref="ORDER_ERROR"/>
+    </logger>
+
+
+    <!-- ==================== 支付业务日志 ==================== -->
+
+    <!-- 支付 INFO 日志（INFO 及以上） -->
+    <appender name="PAYMENT_INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${log.dir}/payment_info.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${log.dir}/payment_info.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>${log.maxFileSize}</maxFileSize>
+            <maxHistory>${log.maxHistory}</maxHistory>
+            <totalSizeCap>${log.totalSizeCap}</totalSizeCap>
+        </rollingPolicy>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>INFO</level>
+        </filter>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>${log.pattern}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 支付 ERROR 日志（仅 ERROR） -->
+    <appender name="PAYMENT_ERROR" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${log.dir}/payment_error.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${log.dir}/payment_error.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>${log.maxFileSize}</maxFileSize>
+            <maxHistory>${log.maxHistory}</maxHistory>
+            <totalSizeCap>${log.totalSizeCap}</totalSizeCap>
+        </rollingPolicy>
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>ERROR</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>${log.pattern}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 支付业务 Logger -->
+    <logger name="PAYMENT_LOG" level="INFO" additivity="false">
+        <appender-ref ref="PAYMENT_INFO"/>
+        <appender-ref ref="PAYMENT_ERROR"/>
+    </logger>
+
+
+    <!-- ==================== 用户业务日志（示例：新增业务日志） ==================== -->
+
+    <!-- 用户 INFO 日志（INFO 及以上） -->
+    <appender name="USER_INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${log.dir}/user_info.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${log.dir}/user_info.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>${log.maxFileSize}</maxFileSize>
+            <maxHistory>${log.maxHistory}</maxHistory>
+            <totalSizeCap>${log.totalSizeCap}</totalSizeCap>
+        </rollingPolicy>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>INFO</level>
+        </filter>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>${log.pattern}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 用户 ERROR 日志（仅 ERROR） -->
+    <appender name="USER_ERROR" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${log.dir}/user_error.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${log.dir}/user_error.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>${log.maxFileSize}</maxFileSize>
+            <maxHistory>${log.maxHistory}</maxHistory>
+            <totalSizeCap>${log.totalSizeCap}</totalSizeCap>
+        </rollingPolicy>
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>ERROR</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>${log.pattern}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 用户业务 Logger -->
+    <logger name="USER_LOG" level="INFO" additivity="false">
+        <appender-ref ref="USER_INFO"/>
+        <appender-ref ref="USER_ERROR"/>
+    </logger>
+
+</included>
