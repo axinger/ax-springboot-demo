@@ -266,3 +266,24 @@ demo:
 
 path:
   test11: /test11.do
+
+# ==================== 邮件发送配置 ====================
+spring:
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: your_qq@qq.com
+    password: your_authorization_code
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          socketFactory:
+            class: javax.net.ssl.SSLSocketFactory
+            port: 465
+          starttls:
+            enable: true
+            required: true

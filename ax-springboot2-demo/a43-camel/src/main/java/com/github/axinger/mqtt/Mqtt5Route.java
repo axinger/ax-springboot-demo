@@ -6,37 +6,22 @@ import org.springframework.stereotype.Component;
 @Component
 public class Mqtt5Route extends RouteBuilder {
 
-
     @Override
     public void configure() throws Exception {
-        from("paho-mqtt5:testTopic?qos=1")
-                .log("MQTT连接建立成功，开始监听testTopic主题")
-                .log("Received MQTT message: ${body}")
-                .process(exchange -> {
-                    String message = exchange.getIn().getBody(String.class);
-                    System.out.println("从MQTT订阅消息 Processing message: " + message);
-                    // 打印消息头信息
-                    System.out.println("消息头: " + exchange.getIn().getHeaders());
-                })
-                .onException(Exception.class)
+        // 异常处理放在路由开头，覆盖后续所有节点（Camel onException 最佳实践）
+        onException(Exception.class)
                 .log("MQTT消息处理异常: ${exception.message}")
                 .handled(true)
                 .end();
 
-//        from("paho-mqtt5:testTopic2?qos=1")
-//                .log("MQTT连接建立成功，开始监听testTopic主题")
-//                .log("Received MQTT message: ${body}")
-//                // 添加幂等消费者
-////                .idempotentConsumer(header("messageId"), MemoryIdempotentRepository.memoryIdempotentRepository(200))
-//                .process(exchange -> {
-//                    String message = exchange.getIn().getBody(String.class);
-//                    System.out.println("从MQTT订阅消息 Processing message: " + message);
-//                    // 打印消息头信息
-//                    System.out.println("消息头: " + exchange.getIn().getHeaders());
-//                })
-//                .onException(Exception.class)
-//                .log("MQTT消息处理异常: ${exception.message}")
-//                .handled(true)
-//                .end();
+        // 订阅 testTopic2，与 MqttTestController 发送端保持一致
+        from("paho-mqtt5:testTopic2?qos=1")
+                .log("收到 MQTT 消息 topic=testTopic2, body=${body}")
+                .process(exchange -> {
+                    String message = exchange.getIn().getBody(String.class);
+                    // 使用 Camel 日志而非 System.out，便于生产环境级别控制
+                    log.info("处理 MQTT 消息: {}", message);
+                    log.debug("消息头: {}", exchange.getIn().getHeaders());
+                });
     }
 }

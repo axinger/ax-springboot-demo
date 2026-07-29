@@ -1,13 +1,16 @@
 package com.github.axinger;
 
-
-//import org.apache.camel.spi.annotations.Component;
-
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component("dataProcessor")
 public class DataProcessor {
+
     public String process(String data) {
-        return "返回数据===: " + data.toUpperCase();
+        log.info("DataProcessor 处理数据: {}", data);
+        String result = "返回数据===: " + data.toUpperCase();
+        log.info("DataProcessor 返回结果: {}", result);
+        return result;
     }
 }
