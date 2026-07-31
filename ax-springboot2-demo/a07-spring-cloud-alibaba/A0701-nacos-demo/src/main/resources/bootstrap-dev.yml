@@ -1,10 +1,17 @@
 server:
   port: 10801
   servlet:
-    context-path: /a0701-nacos-demo
+    context-path: /nacos-demo
 spring:
   application:
     name: a0701-nacos-demo
+  # 在 Spring Cloud Alibaba Nacos 中，使用 spring.config.import 是推荐的配置方式（从 Spring Cloud 2020.0.x 版本开始），
+  #替代了之前的 shared-configs 和 extension-configs。
+  config:
+    import:
+#      - optional:nacos:axinger-all-nacos.yml  # 这样方式不行,必须提前导入对应的文件
+      - optional:nacos:axinger-doc.yml
+      - optional:nacos:axinger-filter.yml
   cloud:
     nacos:
       #配置中心
@@ -12,7 +19,7 @@ spring:
         enabled: true # 默认开启
         server-addr: http://localhost:8848
         username: nacos
-        password: nacos
+        password: 'Abcd#1234'
         # 默认一个文件，也可以指定
         prefix: ${spring.application.name}
         #        prefix: all
@@ -43,7 +50,7 @@ spring:
         #        server-addr: 127.0.0.1:8848
         server-addr: http://localhost:8848
         username: nacos
-        password: nacos
+        password: 'Abcd#1234'
         namespace: dev
         group: DEFAULT_GROUP
   #        enabled: false
@@ -59,9 +66,4 @@ spring:
 #        namespace: @config.namespace@
 #        username: @config.username@
 #        password: @config.password@
-  # 在 Spring Cloud Alibaba Nacos 中，使用 spring.config.import 是推荐的配置方式（从 Spring Cloud 2020.0.x 版本开始），
-  #替代了之前的 shared-configs 和 extension-configs。
-  config:
-    import:
-      - optional:nacos:axinger-user.yml
 

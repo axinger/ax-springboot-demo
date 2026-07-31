@@ -1,7 +1,12 @@
 package com.github.axinger.config.satoken;
 
 import cn.dev33.satoken.dao.SaTokenDaoForRedisTemplate;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 /**
  * Sa-Token 持久层实现 [ Redis 存储 ] (可用环境: SpringBoot2、SpringBoot3)
@@ -33,7 +38,14 @@ public class MySaTokenDaoForRedisTemplate extends SaTokenDaoForRedisTemplate {
      */
     @Override
     public String get(String key) {
-        key = appendCachePrefix(key);
+
+     try {
+         List<String> split = StrUtil.split(key, ':');
+         Object deptName = StpUtil.getExtra(CollUtil.getLast(split), "deptId");
+         System.out.println("deptName = " + deptName);
+     } catch (Exception exception) {
+         System.out.println("exception = " + exception);
+     }
         return super.get(key);
     }
 

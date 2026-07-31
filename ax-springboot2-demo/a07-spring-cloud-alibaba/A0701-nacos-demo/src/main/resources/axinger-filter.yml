@@ -1,4 +1,4 @@
 axinger:
   filter:
+    whitelist: /error,/order/1,/order/2,/test/,/config/**
     blacklist: /order/**
-    whitelist: /order/1,/order/2,/test/**

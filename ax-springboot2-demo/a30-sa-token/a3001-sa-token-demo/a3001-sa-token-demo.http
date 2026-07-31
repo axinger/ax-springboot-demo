@@ -19,7 +19,8 @@
 ### ============== 变量区：取消注释要测试的用户 ==============
 @password = 123456
 
-### @username = jim              ### SUPER_ADMIN 超管：全部 ✅
+@username = jim
+### SUPER_ADMIN 超管：全部 ✅
 ### @username = lucy             ### 商品管理员 + 可看订单报表(跨模块权限码)
 ### @username = tom              ### 订单管理员 + 可看商品报表(跨模块权限码)
 ### @username = jack             ### 商品查看者：仅 goods/get ✅

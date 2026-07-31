@@ -1,0 +1,7 @@
+# Nacos 上的 axinger-all.yml 配置内容  -- 这样方式不行,必须提前导入对应的文件
+spring:
+  config:
+    import:
+      - optional:nacos:axinger-user.yml
+      - optional:nacos:axinger-doc.yml
+      - optional:nacos:axinger-filter.yml

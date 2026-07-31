@@ -1,18 +1,20 @@
 package com.github.axinger.controller;
 
 import cn.dev33.satoken.SaManager;
-import cn.dev33.satoken.context.SaTokenContext;
-import cn.dev33.satoken.jwt.SaJwtUtil;
+import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
-import cn.dev33.satoken.util.SaResult;
 import com.axing.common.response.dto.Result;
+import com.github.axinger.config.LoginIdHolder;
 import com.github.axinger.model.dto.AuthModel;
 import com.github.axinger.model.entity.SysUser;
 import com.github.axinger.service.impl.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -52,9 +54,17 @@ public class AuthController {
         extraData.put("deptId", user.getDeptId());
         extraData.put("deptName", user.getDeptName());
         loginModel.setExtraData(extraData);
-        loginModel.setTimeout(10);
-        StpUtil.login(user.getUserId(), loginModel);
+        loginModel.setTimeout(60 * 60 * 24);
+//        String id = user.getDeptId() + "_" + user.getUserId();
+        Object id =  user.getUserId();
+//        LoginIdHolder.set(id);
+        StpUtil.login(id, loginModel);
 
+//        SaManager.getSaTokenDao();
+
+
+
+//        SaTokenConfig.getConfig().setTokenPrefix("Bearer");
 
         String tokenPrefix = SaManager.getConfig().getTokenPrefix();
 
@@ -78,6 +88,7 @@ public class AuthController {
         StpUtil.login(userId); // 重置登录状态，重新生成token（可选）
         return Result.success("刷新token成功");
     }
+
     /**
      * 注销（plus-ui 用 POST）
      */

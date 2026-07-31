@@ -11,7 +11,7 @@
 
     <artifactId>a3001-sa-token-demo</artifactId>
     <properties>
-        <sa-token.version>1.44.0</sa-token.version>
+        <sa-token.version>1.45.0</sa-token.version>
     </properties>
 
 

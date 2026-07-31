@@ -8,21 +8,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * @author xing
- * @version 1.0.0
- * @ClassName ConfigController.java
- * @Description TODO
- * @createTime 2021年12月16日 20:21:00
- */
-
 @Slf4j
 @RestController
+@RequestMapping("/config")
 @RefreshScope // 支持nacos的动态刷新功能
 public class ConfigController {
 
@@ -52,7 +46,14 @@ public class ConfigController {
     @Autowired
     private Environment environment;
 
-    @GetMapping("/")
+    @GetMapping("/1")
+    public Object test1() {
+        Map<String, Object> map = new TreeMap<>();
+        map.put("doc", docInfoProperties);
+        return map;
+    }
+
+    @GetMapping("/2")
     public Object getInfo() {
         Map<String, Object> map = new TreeMap<>();
         map.put("title", title);
