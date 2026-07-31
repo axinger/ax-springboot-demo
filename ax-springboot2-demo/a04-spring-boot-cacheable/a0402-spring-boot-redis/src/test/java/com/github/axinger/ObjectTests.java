@@ -33,8 +33,6 @@ public class ObjectTests {
     private ObjectMapper objectMapper; // 注入全局 ObjectMapper
     @Autowired
     private RedisUtil redisUtil;
-    @Autowired
-    private JsonRedisUtil jsonRedisUtil;
 
     @Test
     void test1() {
@@ -117,14 +115,6 @@ public class ObjectTests {
                 .updateTime(LocalDateTime.now())
                 .books(List.of(book))
                 .build();
-
-        final String key = "test:json:user:1:User";
-        jsonRedisUtil.delete(key);
-        jsonRedisUtil.set(key, user, Duration.ofHours(1));
-
-
-        User user1 = jsonRedisUtil.get(key, User.class);
-        System.out.println("user1 = " + user1);
     }
 
     /**

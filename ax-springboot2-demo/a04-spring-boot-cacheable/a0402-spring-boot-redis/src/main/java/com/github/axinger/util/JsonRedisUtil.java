@@ -1,28 +1,17 @@
 package com.github.axinger.util;
 
+import com.axing.common.json.util.JsonUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.data.redis.core.HashOperations;
-import org.springframework.data.redis.core.ListOperations;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.SetOperations;
-import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.data.redis.core.*;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 基于 JSON 序列化的 Redis 工具类。
@@ -143,6 +132,10 @@ public class JsonRedisUtil {
             } catch (Exception e) {
                 log.error("Redis opsForValue.set failed for key: {}", key, e);
             }
+        }
+
+        public String get(String key) {
+            return get(key, String.class, null);
         }
 
         public <T> T get(String key, Class<T> type) {
@@ -537,8 +530,31 @@ public class JsonRedisUtil {
         return objectMapper.writeValueAsString(value);
     }
 
-    private <T> T fromJson(String json, Class<T> type) throws JsonProcessingException {
-        return objectMapper.readValue(json, type);
+//    private <T> T fromJson(String json, Class<T> type) throws JsonProcessingException {
+//        return objectMapper.readValue(json, type);
+//    }
+
+    /**
+     * 反序列化 — JSON→对象, String/Enum 特殊处理
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private <T> T fromJson(String json, Class<T> type) {
+        if (json == null) {
+            return null;
+        }
+        if (type == String.class) return type.cast(json);
+        if (type.isEnum()) {
+            // setString 存 "ACTIVE", JsonUtil.DEFAULT.toJson 存 "\"PENDING\"", 两者都需兼容
+            String name = json.startsWith("\"") && json.endsWith("\"")
+                    ? json.substring(1, json.length() - 1) : json;
+            return (T) Enum.valueOf((Class<Enum>) type, name);
+        }
+        return JsonUtil.DEFAULT.toBean(json, type);
+    }
+
+    private <T> T fromJson(String json, TypeReference<T> typeRef) {
+        if (json == null) return null;
+        return JsonUtil.DEFAULT.toBean(json, typeRef);
     }
 
     private String[] toJsonArray(Object[] values) throws JsonProcessingException {
