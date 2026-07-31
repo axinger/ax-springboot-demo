@@ -46,10 +46,10 @@ public class JsonRedisUtil {
                          ObjectMapper objectMapper) {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
-        this.valueOps = new JsonValueOperations(redisTemplate.opsForValue(), objectMapper);
-        this.listOps = new JsonListOperations(redisTemplate.opsForList(), objectMapper);
-        this.setOps = new JsonSetOperations(redisTemplate.opsForSet(), objectMapper);
-        this.hashOps = new JsonHashOperations(redisTemplate.opsForHash(), objectMapper);
+        this.valueOps = new JsonValueOperations(redisTemplate.opsForValue());
+        this.listOps = new JsonListOperations(redisTemplate.opsForList());
+        this.setOps = new JsonSetOperations(redisTemplate.opsForSet());
+        this.hashOps = new JsonHashOperations(redisTemplate.opsForHash());
     }
 
     public JsonValueOperations opsForValue() {
@@ -120,11 +120,9 @@ public class JsonRedisUtil {
     public class JsonValueOperations {
 
         private final ValueOperations<String, String> valueOperations;
-        private final ObjectMapper objectMapper;
 
-        public JsonValueOperations(ValueOperations<String, String> valueOperations, ObjectMapper objectMapper) {
+        public JsonValueOperations(ValueOperations<String, String> valueOperations) {
             this.valueOperations = valueOperations;
-            this.objectMapper = objectMapper;
         }
 
         public <T> void set(String key, T value) {
@@ -216,11 +214,9 @@ public class JsonRedisUtil {
     public class JsonListOperations {
 
         private final ListOperations<String, String> listOperations;
-        private final ObjectMapper objectMapper;
 
-        public JsonListOperations(ListOperations<String, String> listOperations, ObjectMapper objectMapper) {
+        public JsonListOperations(ListOperations<String, String> listOperations) {
             this.listOperations = listOperations;
-            this.objectMapper = objectMapper;
         }
 
         public <T> Long leftPush(String key, T value) {
@@ -340,11 +336,9 @@ public class JsonRedisUtil {
     public class JsonSetOperations {
 
         private final SetOperations<String, String> setOperations;
-        private final ObjectMapper objectMapper;
 
-        public JsonSetOperations(SetOperations<String, String> setOperations, ObjectMapper objectMapper) {
+        public JsonSetOperations(SetOperations<String, String> setOperations) {
             this.setOperations = setOperations;
-            this.objectMapper = objectMapper;
         }
 
         public <T> Long add(String key, T... values) {
@@ -428,11 +422,9 @@ public class JsonRedisUtil {
     public class JsonHashOperations {
 
         private final HashOperations<String, String, String> hashOperations;
-        private final ObjectMapper objectMapper;
 
-        public JsonHashOperations(HashOperations<String, String, String> hashOperations, ObjectMapper objectMapper) {
+        public JsonHashOperations(HashOperations<String, String, String> hashOperations) {
             this.hashOperations = hashOperations;
-            this.objectMapper = objectMapper;
         }
 
         public <HK, HV> void put(String key, HK hashKey, HV value) {
@@ -483,7 +475,7 @@ public class JsonRedisUtil {
             }
             try {
                 Map<String, String> jsonMap = hashOperations.entries(key);
-                if (jsonMap == null || jsonMap.isEmpty()) {
+                if (jsonMap.isEmpty()) {
                     return Collections.emptyMap();
                 }
                 Map<HK, HV> result = new HashMap<>(jsonMap.size());
@@ -525,7 +517,8 @@ public class JsonRedisUtil {
             }
         }
 
-        public <HK> Long delete(String key, HK... hashKeys) {
+        @SafeVarargs
+        public final <HK> Long delete(String key, HK... hashKeys) {
             if (key == null || hashKeys == null || hashKeys.length == 0) {
                 return 0L;
             }
