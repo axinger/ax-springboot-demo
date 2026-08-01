@@ -21,7 +21,7 @@ import java.util.*;
  */
 @Component
 @Slf4j
-public class JsonRedisUtil {
+public class RedisString4JsonUtil {
 
     private final RedisTemplate<String, String> redisTemplate;
     private final ObjectMapper objectMapper;
@@ -31,8 +31,8 @@ public class JsonRedisUtil {
     private final JsonSetOperations setOps;
     private final JsonHashOperations hashOps;
 
-    public JsonRedisUtil(@Qualifier("myStringRedisTemplate") RedisTemplate<String, String> redisTemplate,
-                         ObjectMapper objectMapper) {
+    public RedisString4JsonUtil(@Qualifier("myStringRedisTemplate") RedisTemplate<String, String> redisTemplate,
+                                ObjectMapper objectMapper) {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
         this.valueOps = new JsonValueOperations(redisTemplate.opsForValue());

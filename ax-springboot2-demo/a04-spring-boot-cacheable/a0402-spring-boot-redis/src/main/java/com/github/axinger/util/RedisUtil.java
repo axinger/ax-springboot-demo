@@ -1,501 +1,305 @@
 package com.github.axinger.util;
 
-import lombok.RequiredArgsConstructor;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.Cursor;
-import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ScanOptions;
-import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
+import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
- * redis 工具类
+ * 强类型 Redis 存取工具，无 {@code @class}。
  *
+ * <p><b>设计原则</b>：Redis 中只存裸 JSON（{@code {"id":1,"name":"jim"}}，不含 Java 方言的类型元数据），
+ * 类型信息由<b>调用方</b>在读取时显式传入。写入时直接传入 POJO（
+ * {@link org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer} 会负责序列化）。
+ *
+ * <h3>类型还原为什么需要两层</h3>
+ * <ol>
+ *   <li><b>反序列化层</b>：模板声明为 {@code RedisTemplate<String,Object>}，
+ *       Jackson 读到 {@code Object.class} 时只能回退为通用容器
+ *       （{@code LinkedHashMap} / {@code ArrayList} / 基本类型字面量）；</li>
+ *   <li><b>重新绑定层</b>：通过 {@link ObjectMapper#convertValue(Object, Class)} /
+ *       {@link ObjectMapper#convertValue(Object, TypeReference)} 把容器绑定到真正的 POJO 类型上。
+ * </ol>
+ *
+ * <p>这样的好处：
+ * <ul>
+ *   <li>Redis 里是一段 <b>干净的 JSON</b>，可读、可跨语言消费、没有 Java 方言的 {@code @class} 字段；</li>
+ *   <li>Java 侧取出来的 <b>类型完全由调用方保证</b>，编译期就能捕获类型错误。</li>
+ * </ul>
+ *
+ * <h3>常见用法</h3>
+ * <pre>{@code
+ *   // 写入 —— 直接传 POJO
+ *   typedRedis.set("user:1", user);
+ *   typedRedis.set("user:list", List.of(user1, user2));
+ *   typedRedis.hSet("user:hash", "u", user);
+ *
+ *   // 读取单对象 / POJO —— 用 Class
+ *   User u = typedRedis.get("user:1", User.class);
+ *
+ *   // 读取泛型类型（List<X>, Map<K,V>, Page<X> 等） —— 用 TypeReference
+ *   List<User> us  = typedRedis.get("user:list", new TypeReference<List<User>>(){});
+ *
+ *   // Hash
+ *   User jim = typedRedis.hGet("user:hash", "u", User.class);
+ *
+ *   // List（全部取出）
+ *   List<User> list = typedRedis.lRangeAll("user:lst", User.class);
+ * }</pre>
+ *
+ * @see com.fasterxml.jackson.core.type.TypeReference
+ * @see com.fasterxml.jackson.databind.ObjectMapper#convertValue
  */
-@Slf4j
 @Component
-@RequiredArgsConstructor
+@Slf4j
 public class RedisUtil {
 
-    private final RedisTemplate<String, Object> redisTemplate;
+    /** Spring Boot {@code @Primary} 模板，key=String, value=Object */
+    @Resource
+    private RedisTemplate<String, Object> redis;
+
+    /** 项目全局 ObjectMapper（必须已注册 JavaTimeModule，否则 LocalDateTime 等无法反序列化） */
+    @Resource
+    private ObjectMapper objectMapper;
+
+    // ---------------------------------------------------------------------
+    // 写入 —— 直接透传 POJO
+    // ---------------------------------------------------------------------
 
     /**
-     * 指定缓存失效时间
-     *
-     * @param key  键
-     * @param time 时间(秒)
-     * @return boolean
-     */
-    public boolean expire(String key, long time) {
-        try {
-            if (time > 0) {
-                redisTemplate.expire(key, time, TimeUnit.SECONDS);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * 根据key 获取过期时间
-     *
-     * @param key 键 不能为null
-     * @return 时间(秒) 返回0代表为永久有效
-     */
-    public long getExpire(String key) {
-        return redisTemplate.getExpire(key, TimeUnit.SECONDS);
-    }
-
-    /**
-     * 判断key是否存在
-     *
-     * @param key 键
-     * @return true 存在 false不存在
-     */
-    public boolean hasKey(String key) {
-        try {
-            return redisTemplate.hasKey(key);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * 删除缓存
-     *
-     * @param key 可以传一个值 或多个
-     */
-    @SuppressWarnings("all")
-    public void delete(String... key) {
-        if (key != null && key.length > 0) {
-            if (key.length == 1) {
-                redisTemplate.delete(key[0]);
-            } else {
-                //springboot2.4后用法
-                redisTemplate.delete(Arrays.asList(key));
-            }
-        }
-    }
-
-    // ============================String=============================
-
-    /**
-     * 普通缓存获取
-     *
-     * @param key 键
-     * @return 值
-     */
-//    public Object get(String key) {
-//        return key == null ? null : redisTemplate.opsForValue().get(key);
-//    }
-    public <T> T get(String key, Class<T> type) {
-        Object value = redisTemplate.opsForValue().get(key);
-        return type.isInstance(value) ? type.cast(value) : null;
-    }
-
-    public <T> List<T> getList(String key, Class<T> type) {
-        if (key == null) {
-            return Collections.emptyList();
-        }
-
-        Object value = redisTemplate.opsForValue().get(key);
-        if (value == null) {
-            return Collections.emptyList();
-        }
-
-        if (!(value instanceof List<?> rawList)) {
-            log.warn("Expected List but found {} for key: {}", value.getClass().getSimpleName(), key);
-            return Collections.emptyList();
-        }
-
-        return rawList.stream()
-                .filter(item -> item == null || type.isInstance(item))
-                .map(type::cast)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * 普通缓存放入
-     *
-     * @param key   键
-     * @param value 值
-     * @return true成功 false失败
-     */
-    public boolean set(String key, Object value) {
-        try {
-            redisTemplate.opsForValue().set(key, value);
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * 普通缓存放入并设置时间
-     *
-     * @param key   键
-     * @param value 值
-     * @param time  时间(秒) time要大于0 如果time小于等于0 将设置无限期
-     * @return true成功 false 失败
-     */
-    public boolean set(String key, Object value, long time) {
-        try {
-            if (time > 0) {
-                redisTemplate.opsForValue().set(key, value, time, TimeUnit.SECONDS);
-            } else {
-                set(key, value);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * 递增
-     *
-     * @param key   键
-     * @param delta 要增加几(大于0)
-     * @return Long
-     */
-    @Nullable
-    public Long increment(String key, long delta) {
-        return redisTemplate.opsForValue().increment(key, delta);
-    }
-
-    // ================================Map=================================
-
-    /**
-     * HashGet
-     *
-     * @param key  键 不能为null
-     * @param item 项 不能为null
-     * @return Object
-     */
-    public Object hashGet(String key, String item) {
-        return redisTemplate.opsForHash().get(key, item);
-    }
-
-    /**
-     * 获取hashKey对应的所有键值
-     *
-     * @param key 键
-     * @return 对应的多个键值
-     */
-    public Map<Object, Object> hashEntries(String key) {
-        return redisTemplate.opsForHash().entries(key);
-    }
-
-    /**
-     * HashSet
-     *
-     * @param key 键
-     * @param map 对应多个键值
-     * @return true 成功 false 失败
-     */
-    public boolean hashPutAll(String key, Map<String, Object> map) {
-        try {
-            redisTemplate.opsForHash().putAll(key, map);
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * HashSet 并设置时间
-     *
-     * @param key  键
-     * @param map  对应多个键值
-     * @param time 时间(秒)
-     * @return true成功 false失败
-     */
-    public boolean hashPutAll(String key, Map<String, Object> map, long time) {
-        try {
-            redisTemplate.opsForHash().putAll(key, map);
-            if (time > 0) {
-                return expire(key, time);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * 向一张hash表中放入数据,如果不存在将创建
-     *
-     * @param key   键
-     * @param item  项
-     * @param value 值
-     * @return true 成功 false失败
-     */
-    public boolean hashPut(String key, String item, Object value) {
-        try {
-            redisTemplate.opsForHash().put(key, item, value);
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * 向一张hash表中放入数据,如果不存在将创建
-     *
-     * @param key   键
-     * @param item  项
-     * @param value 值
-     * @param time  时间(秒) 注意:如果已存在的hash表有时间,这里将会替换原有的时间
-     * @return true 成功 false失败
-     */
-    public boolean hashPut(String key, String item, Object value, long time) {
-        try {
-            redisTemplate.opsForHash().put(key, item, value);
-            if (time > 0) {
-                expire(key, time);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-
-    public void hashDelete(String key, Object... item) {
-        redisTemplate.opsForHash().delete(key, item);
-    }
-
-
-    public boolean hashHasKey(String key, String item) {
-        return redisTemplate.opsForHash().hasKey(key, item);
-    }
-
-
-    public double hashIncrement(String key, String item, double by) {
-        return redisTemplate.opsForHash().increment(key, item, by);
-    }
-
-
-    public Set<Object> sGet(String key) {
-        try {
-            return redisTemplate.opsForSet().members(key);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return null;
-        }
-    }
-
-
-    public Boolean setHasKey(String key, Object value) {
-        try {
-            return redisTemplate.opsForSet().isMember(key, value);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-
-    public Long setAdd(String key, Object... values) {
-        try {
-            return redisTemplate.opsForSet().add(key, values);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return 0L;
-        }
-    }
-
-    /**
-     * 将set数据放入缓存
+     * String 类型写入。
      *
      * @param key    键
-     * @param time   时间(秒)
-     * @param values 值 可以是多个
-     * @return 成功个数
+     * @param value  任意 POJO（Jackson 会序列化成 JSON 字节）
      */
-    public Long setAdd(String key, long time, Object... values) {
-        try {
-            Long count = redisTemplate.opsForSet().add(key, values);
-            if (time > 0) {
-                expire(key, time);
-            }
-            return count;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return 0L;
-        }
-    }
-
-    public Long setSize(String key) {
-        try {
-            return redisTemplate.opsForSet().size(key);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return 0L;
-        }
-    }
-
-
-    public Long setRemove(String key, Object... values) {
-        try {
-            return redisTemplate.opsForSet().remove(key, values);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return 0L;
-        }
-    }
-
-
-    public List<Object> listGet(String key, long start, long end) {
-        try {
-            return redisTemplate.opsForList().range(key, start, end);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return null;
-        }
-    }
-
-    public Long listSize(String key) {
-        try {
-            return redisTemplate.opsForList().size(key);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return 0L;
-        }
-    }
-
-
-    public Object listGetIndex(String key, long index) {
-        try {
-            return redisTemplate.opsForList().index(key, index);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return null;
-        }
-    }
-
-
-    public boolean listSet(String key, Object value) {
-        try {
-            redisTemplate.opsForList().rightPush(key, value);
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-
-    public boolean listRightPush(String key, Object value, long time) {
-        try {
-            redisTemplate.opsForList().rightPush(key, value);
-            if (time > 0) {
-                expire(key, time);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean listRightPushAll(String key, List<Object> value) {
-        try {
-            redisTemplate.opsForList().rightPushAll(key, value);
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean listRightPushAll(String key, List<Object> value, long time) {
-        try {
-            redisTemplate.opsForList().rightPushAll(key, value);
-            if (time > 0) {
-                expire(key, time);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-
-    public boolean listSet(String key, long index, Object value) {
-        try {
-            redisTemplate.opsForList().set(key, index, value);
-            return true;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return false;
-        }
-    }
-
-    public Long listRemove(String key, long count, Object value) {
-        try {
-            return redisTemplate.opsForList().remove(key, count, value);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return 0L;
-        }
+    public void set(String key, Object value) {
+        redis.opsForValue().set(key, value);
     }
 
     /**
-     * 获取指定前缀的一系列key
-     * 使用scan命令代替keys, Redis是单线程处理，keys命令在KEY数量较多时，
-     * 操作效率极低【时间复杂度为O(N)】，该命令一旦执行会严重阻塞线上其它命令的正常请求
-     */
-    private Set<String> keys(String keyPrefix) {
-        String realKey = keyPrefix + "*";
-
-        try {
-            return redisTemplate.execute((RedisCallback<Set<String>>) connection -> {
-                Set<String> binaryKeys = new HashSet<>();
-                //springboot2.4后用法
-                Cursor<byte[]> cursor = connection.scan(ScanOptions.scanOptions().match(realKey).count(Integer.MAX_VALUE).build());
-                while (cursor.hasNext()) {
-                    binaryKeys.add(new String(cursor.next()));
-                }
-
-                return binaryKeys;
-            });
-        } catch (Throwable e) {
-            log.error(e.getMessage());
-        }
-
-        return null;
-    }
-
-    /**
-     * 删除指定前缀的一系列key
+     * String 类型写入并指定过期时间。
      *
-     * @param keyPrefix keyPrefix
+     * @param key     键
+     * @param value   任意 POJO
+     * @param timeout 过期时长，如 {@code Duration.ofHours(1)}
      */
-    public void removeAll(String keyPrefix) {
-        try {
-            Set<String> keys = keys(keyPrefix);
-            if (keys == null || keys.isEmpty()) {
-                return;
-            }
-            redisTemplate.delete(keys);
-        } catch (Throwable e) {
-            log.error(e.getMessage());
+    public void set(String key, Object value, java.time.Duration timeout) {
+        if (timeout != null) {
+            redis.opsForValue().set(key, value, timeout);
+        } else {
+            redis.opsForValue().set(key, value);
         }
+    }
+
+    /**
+     * Hash 单字段写入。
+     *
+     * @param key   键
+     * @param field 字段名
+     * @param value 任意 POJO（或基本类型）
+     */
+    public void hSet(String key, String field, Object value) {
+        redis.opsForHash().put(key, field, value);
+    }
+
+    /**
+     * Hash 多字段整体写入。
+     *
+     * @param key 键
+     * @param map field → value（value 可以是 POJO 或基本类型）
+     */
+    public void hPutAll(String key, Map<String, ?> map) {
+        redis.opsForHash().putAll(key, map);
+    }
+
+    /**
+     * 删除 key。
+     *
+     * @param key 键
+     * @return 是否成功删除（key 不存在时为 false）
+     */
+    public boolean delete(String key) {
+        Boolean r = redis.delete(key);
+        return Boolean.TRUE.equals(r);
+    }
+
+    /**
+     * List 右端批量写入。
+     *
+     * @param key    键
+     * @param values POJO 列表（顺序保留）
+     */
+    public void rPushAll(String key, List<?> values) {
+        // 必须展开：rightPushAll(K, V...) 遇 List<?> 经 Java 泛型擦除会把整体当 1 个元素推入。
+        if (values == null || values.isEmpty()) {
+            return;
+        }
+        redis.opsForList().rightPushAll(key, values.toArray(new Object[0]));
+    }
+
+    // ---------------------------------------------------------------------
+    // 返回强类型的读取
+    // ---------------------------------------------------------------------
+
+    /**
+     * String 类型读取，返回具体 POJO。
+     *
+     * <p>当 key 不存在时返回 {@code null}。
+     *
+     * @param key   键
+     * @param type  POJO 的 Class，如 {@code User.class}
+     * @param <T>   返回类型
+     * @return 绑定后的 POJO，或 {@code null}
+     */
+    public <T> T get(String key, Class<T> type) {
+        Object raw = redis.opsForValue().get(key);
+        return raw == null ? null : objectMapper.convertValue(raw, type);
+    }
+
+    /**
+     * String 类型读取，返回泛型类型（List&lt;X&gt;、Map&lt;K,V&gt; 等）。
+     *
+     * <p>当 key 不存在时返回 {@code null}。
+     * <p>典型用法：
+     * <pre>{@code
+     *   List<User> us = typedRedis.get("user:list", new TypeReference<List<User>>(){});
+     * }</pre>
+     *
+     * @param key   键
+     * @param type  {@link TypeReference} 携带完整泛型信息
+     * @param <T>   返回类型
+     * @return 绑定后的泛型对象，或 {@code null}
+     */
+    public <T> T get(String key, TypeReference<T> type) {
+        Object raw = redis.opsForValue().get(key);
+        return raw == null ? null : objectMapper.convertValue(raw, type);
+    }
+
+    /**
+     * Hash 单字段读取，返回具体 POJO。
+     */
+    public <T> T hGet(String key, String field, Class<T> type) {
+        Object raw = redis.opsForHash().get(key, field);
+        return raw == null ? null : objectMapper.convertValue(raw, type);
+    }
+
+    /**
+     * Hash 单字段读取，返回泛型类型。
+     */
+    public <T> T hGet(String key, String field, TypeReference<T> type) {
+        Object raw = redis.opsForHash().get(key, field);
+        return raw == null ? null : objectMapper.convertValue(raw, type);
+    }
+
+    /**
+     * Hash 整体读取（所有 field → value 整体反序列化为 {@code Map<K,V>}）。
+     *
+     * <p>注意：field 名总是 String；value 类型由调用方指定。
+     *
+     * @param key       键
+     * @param valueType 每个 value 的类型 Class
+     * @param <V>       value 类型
+     * @return Map，空 hash 时返回空 Map（非 null）
+     */
+    public <V> Map<String, V> hGetAllAs(String key, Class<V> valueType) {
+        Map<Object, Object> raw = redis.opsForHash().entries(key);
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, V> result = new java.util.LinkedHashMap<>();
+        for (Map.Entry<Object, Object> e : raw.entrySet()) {
+            String field = e.getKey().toString();
+            V value = e.getValue() == null ? null : objectMapper.convertValue(e.getValue(), valueType);
+            result.put(field, value);
+        }
+        return result;
+    }
+
+    /**
+     * Hash 整体读取，value 为泛型（如 {@code List<User>}）。
+     */
+    public <V> Map<String, V> hGetAllAs(String key, TypeReference<V> valueType) {
+        Map<Object, Object> raw = redis.opsForHash().entries(key);
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, V> result = new java.util.LinkedHashMap<>();
+        for (Map.Entry<Object, Object> e : raw.entrySet()) {
+            String field = e.getKey().toString();
+            V value = e.getValue() == null ? null : objectMapper.convertValue(e.getValue(), valueType);
+            result.put(field, value);
+        }
+        return result;
+    }
+
+    /**
+     * List 全部读取，逐元素绑定到指定类型。
+     *
+     * <p>相比只用 {@link #get(String, TypeReference)} 取"List&lt;User&gt;"，
+     * 本方法对每个元素单独调用 {@code convertValue}，
+     * 在极端大列表下可避免一次性构建一棵过大的中间对象图 —— 但通常直接用
+     * {@code get(key, new TypeReference<List<User>>(){})} 即可。
+     *
+     * @param key         键
+     * @param elementType 元素类型
+     * @param <T>         元素类型
+     * @return List，空时返回空 List（非 null）
+     */
+    public <T> List<T> lRangeAll(String key, Class<T> elementType) {
+        return lRange(key, 0, -1, elementType);
+    }
+
+    /**
+     * List 区间读取，逐元素绑定到指定类型。
+     *
+     * @param key         键
+     * @param start       起始索引（0-based）
+     * @param end         结束索引，-1 表示直到末尾
+     * @param elementType 元素类型
+     * @param <T>         元素类型
+     * @return List，空时返回空 List（非 null）
+     */
+    @SuppressWarnings("unchecked")
+    public <T> List<T> lRange(String key, long start, long end, Class<T> elementType) {
+        Object raw = redis.opsForList().range(key, start, end);
+        if (raw == null || ((List<?>) raw).isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Object> rawList = (List<Object>) raw;
+        return rawList.stream()
+                .filter(Objects::nonNull)
+                .map(e -> objectMapper.convertValue(e, elementType))
+                .toList();
+    }
+
+    /**
+     * List 区间读取，元素为泛型（如 {@code List<Map<String,User>>}）。
+     */
+    @SuppressWarnings("unchecked")
+    public <T> List<T> lRange(String key, long start, long end, TypeReference<T> elementType) {
+        Object raw = redis.opsForList().range(key, start, end);
+        if (raw == null || ((List<?>) raw).isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Object> rawList = (List<Object>) raw;
+        return rawList.stream()
+                .filter(Objects::nonNull)
+                .map(e -> objectMapper.convertValue(e, elementType))
+                .toList();
+    }
+
+    /**
+     * 以 {@link TypeReference} 类型读取 List（全部返回）。
+     * <p>适合：List&lt;User&gt; 等简单场景；元素已经是单层 POJO 时可直接用该重载。
+     */
+    public <T> List<T> lRangeAll(String key, TypeReference<T> elementType) {
+        return lRange(key, 0, -1, elementType);
     }
 }
