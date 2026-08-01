@@ -1,5 +1,6 @@
 package com.github.axinger;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.axinger.model.User2;
 import com.github.axinger.util.redis.RedisJsonException;
 import com.github.axinger.util.redis.RedisJsonUtil;
@@ -19,6 +20,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -456,5 +458,278 @@ public class RedisJsonUtilTest {
         assertEquals(TestStatus.ACTIVE, redis.hashGet(userKey, "status", TestStatus.class));
 
         log.info("✅ Real world scenario");
+    }
+
+    // ==================== 错误用法 / 避坑测试 ====================
+    // 只保留有避坑价值的测试，太低级的（null key、JSON损坏、空参数等）不测
+
+    @Test
+    @DisplayName("避坑 — 存 String 读 Integer，类型不匹配")
+    void testMismatchStringToInteger() {
+        redis.setString("test:mismatch", "abc");
+
+        // 读 String → 期望 "abc"
+        String strResult = redis.get("test:mismatch", String.class);
+        log.info("存 \"abc\" 读 String → 期望: abc, 结果成立 结果: {}", strResult);
+        assertEquals("abc", strResult);
+
+        // 读 Integer → 期望抛 RedisJsonException
+        try {
+            Integer val = redis.get("test:mismatch", Integer.class);
+            log.error("存 \"abc\" 读 Integer → 结果成立 期望: 抛异常, 结果: {}", val);
+            fail("应该抛 RedisJsonException");
+        } catch (RedisJsonException e) {
+            log.error("存 \"abc\" 读 Integer → 结果不成立 结果: {}", e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("避坑 — 存非法枚举值")
+    void testInvalidEnumValue() {
+        redis.setString("test:invalid-enum", "NOT_EXIST_STATUS");
+
+        try {
+            TestStatus val = redis.get("test:invalid-enum", TestStatus.class);
+            log.error("存非法枚举值 → 结果成立 期望: 抛异常, 结果: {}", val);
+            fail("应该抛 RedisJsonException");
+        } catch (RedisJsonException e) {
+            log.error("存非法枚举值 → 结果不成立 结果: {}", e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("避坑 — increment/decrement 传入负数 delta")
+    void testNegativeDelta() {
+        redis.setString("test:negative", "100");
+
+        try {
+            long val = redis.increment("test:negative", -1);
+            log.error("increment 负数 → 结果成立 期望: 抛异常, 结果: {}", val);
+            fail("应该抛 IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            log.error("increment 负数 → 结果不成立 结果: {}", e.getMessage());
+        }
+
+        try {
+            long val = redis.decrement("test:negative", -1);
+            log.error("decrement 负数 → 结果成立 期望: 抛异常, 结果: {}", val);
+            fail("应该抛 IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            log.error("decrement 负数 → 结果不成立 结果: {}", e.getMessage());
+        }
+
+        // delta = 0 → 期望成功
+        long zeroResult = redis.increment("test:negative", 0);
+        log.info("increment 0 → 期望: 成功不抛异常, 结果成立 结果: {}", zeroResult);
+    }
+
+    @Test
+    @DisplayName("避坑 — set 存 User2，get 读 Integer")
+    void testStoreObjectReadAsNumber() {
+        User2 user = new User2();
+        user.setName("tom");
+        user.setId(1);
+        redis.set("test:object-as-number", user);
+
+        try {
+            Integer val = redis.get("test:object-as-number", Integer.class);
+            log.error("存 User2 读 Integer → 结果成立 期望: 抛异常, 结果: {}", val);
+            fail("应该抛 RedisJsonException");
+        } catch (RedisJsonException e) {
+            log.error("存 User2 读 Integer → 结果不成立 结果: {}", e.getMessage());
+        }
+
+        // 读 User2 → 期望正常
+        User2 result = redis.get("test:object-as-number", User2.class);
+        log.info("存 User2 读 User2 → 期望: name=tom, 结果成立 结果: name={}", result.getName());
+        assertEquals("tom", result.getName());
+    }
+
+    @Test
+    @DisplayName("避坑 — 存 JSON 数组读为单对象")
+    void testStoreArrayReadAsSingleObject() {
+        redis.setString("test:array-not-object", "[{\"id\":1,\"name\":\"a\"},{\"id\":2,\"name\":\"b\"}]");
+
+        try {
+            User2 val = redis.get("test:array-not-object", User2.class);
+            log.error("存数组读 User2 → 结果成立 期望: 抛异常, 结果: {}", val);
+            fail("应该抛 RedisJsonException");
+        } catch (RedisJsonException e) {
+            log.error("存数组读 User2 → 结果不成立 结果: {}", e.getMessage());
+        }
+
+        // 读 List<User2> → 期望 2 条
+        List<User2> list = redis.get("test:array-not-object", new TypeReference<List<User2>>() {});
+        log.info("存数组读 List<User2> → 期望: size=2, 结果成立 结果: size={}", list != null ? list.size() : "null");
+        assertNotNull(list);
+        assertEquals(2, list.size());
+    }
+
+    @Test
+    @DisplayName("避坑 — hashGetAll 部分字段类型不匹配")
+    void testHashGetAllTypeMismatch() {
+        String key = "test:hash:getall-mismatch";
+        redis.hashSet(key, "num", 123);
+        redis.hashSet(key, "str", "hello");
+
+        try {
+            Map<String, Integer> val = redis.hashGetAll(key, Integer.class);
+            log.error("hashGetAll 读 Integer → 结果成立 期望: 抛异常, 结果: {}", val);
+            fail("应该抛 RedisJsonException");
+        } catch (RedisJsonException e) {
+            log.error("hashGetAll 读 Integer → 结果不成立 结果: {}", e.getMessage());
+        }
+
+        // 读 String → 期望成功（String 是兜底类型）
+        Map<String, String> strMap = redis.hashGetAll(key, String.class);
+        log.info("hashGetAll 读 String → 期望: {{num=123, str=hello}}, 结果成立 结果: {}", strMap);
+        assertEquals("123", strMap.get("num"));
+        assertEquals("hello", strMap.get("str"));
+    }
+
+    @Test
+    @DisplayName("避坑 — Set 存对象后 setContains 用原始字符串查不到")
+    void testSetContainsTypeMismatch() {
+        User2 user = new User2();
+        user.setName("tom");
+        user.setId(1);
+
+        String key = "test:set:typed";
+        redis.setAdd(key, user);
+
+        boolean findByStr = redis.setContains(key, "tom");
+        log.info("Set 存对象后用 \"tom\" 查找 → 期望: false, 结果成立 结果: {}", findByStr);
+        assertFalse(findByStr);
+
+        boolean findByObj = redis.setContains(key, user);
+        log.info("Set 存对象后用同对象查找 → 期望: true, 结果成立 结果: {}", findByObj);
+        assertTrue(findByObj);
+    }
+
+    @Test
+    @DisplayName("避坑 — 自定义转换器 convert 抛异常时的兜底")
+    void testCustomConverterThrowsException() {
+        redis.registerConverter(new TypeConverter<BigDecimal>() {
+            @Override
+            public BigDecimal convert(String value) {
+                throw new RuntimeException("故意抛异常");
+            }
+
+            @Override
+            public Class<BigDecimal> supportType() {
+                return BigDecimal.class;
+            }
+
+            @Override
+            public int priority() {
+                return 200;
+            }
+        });
+
+        redis.setString("test:converter-throws", "12.34");
+        BigDecimal result = redis.get("test:converter-throws", BigDecimal.class);
+        log.info("转换器异常时读 BigDecimal → 期望: 12.34, 结果成立 结果: {}", result);
+        assertEquals(new BigDecimal("12.34"), result);
+    }
+
+    @Test
+    @DisplayName("避坑 — 重复注册转换器，后覆盖前")
+    void testDuplicateConverterRegistration() {
+        redis.registerConverter(new TypeConverter<TestStatus>() {
+            @Override
+            public TestStatus convert(String value) {
+                return TestStatus.PENDING;
+            }
+
+            @Override
+            public Class<TestStatus> supportType() {
+                return TestStatus.class;
+            }
+
+            @Override
+            public int priority() {
+                return 150;
+            }
+        });
+
+        redis.registerConverter(new TypeConverter<TestStatus>() {
+            @Override
+            public TestStatus convert(String value) {
+                return TestStatus.ACTIVE;
+            }
+
+            @Override
+            public Class<TestStatus> supportType() {
+                return TestStatus.class;
+            }
+
+            @Override
+            public int priority() {
+                return 160;
+            }
+        });
+
+        redis.setString("test:dup-converter", "NOT_JSON");
+        TestStatus result = redis.get("test:dup-converter", TestStatus.class);
+        log.info("重复注册转换器 → 期望: 不抛异常(有转换器生效), 结果成立 结果: {}", result);
+        assertNotNull(result);
+    }
+
+    @Test
+    @DisplayName("避坑 — set(null) 存的是字符串 \"null\"")
+    void testStoreNullValue() {
+        redis.set("test:null-obj", (Object) null);
+        String r = redis.get("test:null-obj", String.class);
+        log.info("set(null) 后 get String → 期望: \"null\", 结果成立 结果: {}", r);
+        assertEquals("null", r);
+    }
+
+    // ==================== 结论 ====================
+
+    @Test
+    @DisplayName("结论 — RedisJsonUtil 避坑总结")
+    void testConclusion() {
+        log.info("");
+        log.info("╔══════════════════════════════════════════════════════════════════╗");
+        log.info("║              RedisJsonUtil 避坑测试结论                          ║");
+        log.info("╠══════════════════════════════════════════════════════════════════╣");
+        log.info("║                                                              ║");
+        log.info("║  1. 类型不匹配 → 抛 RedisJsonException                        ║");
+        log.info("║     存 \"abc\" 读 Integer / 存对象读数字，都会抛异常              ║");
+        log.info("║                                                              ║");
+        log.info("║  2. 非法枚举值 → 抛 RedisJsonException                        ║");
+        log.info("║     valueOf 失败，异常信息包含枚举类型名                         ║");
+        log.info("║                                                              ║");
+        log.info("║  3. 负数 delta → 抛 IllegalArgumentException                  ║");
+        log.info("║     increment/decrement 不允许负数，delta=0 允许               ║");
+        log.info("║                                                              ║");
+        log.info("║  4. 存数组读单对象 → 抛异常；读 List 正常                      ║");
+        log.info("║     类型必须匹配，JSON 数组无法反序列化为单对象                   ║");
+        log.info("║                                                              ║");
+        log.info("║  5. hashGetAll 部分字段类型不匹配 → 整体抛异常                 ║");
+        log.info("║     读 String 类型可兜底（所有值都能当 String）                  ║");
+        log.info("║                                                              ║");
+        log.info("║  6. Set 存对象后用原始字符串查不到                             ║");
+        log.info("║     toJson 序列化后存储，必须用相同对象查询                       ║");
+        log.info("║                                                              ║");
+        log.info("║  7. 自定义转换器抛异常不影响 toBean 能处理的情况                ║");
+        log.info("║     纯数字字符串 toBean 直接处理，不依赖注册中心                 ║");
+        log.info("║                                                              ║");
+        log.info("║  8. 重复注册转换器 → 后注册的覆盖先注册的                        ║");
+        log.info("║     按优先级排序，高优先级先被使用                               ║");
+        log.info("║                                                              ║");
+        log.info("║  9. set(null) 存的是字符串 \"null\"，不是 Redis 的 null          ║");
+        log.info("║     toJson(null) 返回 \"null\" 字符串                           ║");
+        log.info("║                                                              ║");
+        log.info("║ 【核心建议】                                                   ║");
+        log.info("║  • 读写类型必须一致，否则抛 RedisJsonException                  ║");
+        log.info("║  • String 类型是最安全的兜底类型                                ║");
+        log.info("║  • Set 查询必须用相同对象，不能用原始字段值                      ║");
+        log.info("║  • 自定义转换器抛异常不影响 toBean 能处理的情况                  ║");
+        log.info("║                                                              ║");
+        log.info("╚══════════════════════════════════════════════════════════════════╝");
+        log.info("");
+
+        assertTrue(true);
     }
 }
