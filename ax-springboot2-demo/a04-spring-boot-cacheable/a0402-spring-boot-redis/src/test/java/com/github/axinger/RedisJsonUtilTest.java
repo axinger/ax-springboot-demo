@@ -1,5 +1,6 @@
 package com.github.axinger;
 
+import cn.hutool.core.util.ObjUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.axinger.model.User2;
 import com.github.axinger.util.redis.RedisJsonException;
@@ -9,6 +10,7 @@ import com.github.axinger.util.redis.TypeConverterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -66,6 +68,20 @@ public class RedisJsonUtilTest {
         assertFalse(redis.get(key, boolean.class));
 
         log.info("✅ Boolean");
+    }
+
+    @Test
+    @Tag("basic")
+    @DisplayName("String 类型 — 陷阱：toJson 对 String 加引号")
+    void testString() {
+        System.out.println("\n=== String 类型（陷阱：String 会被加引号）===");
+
+        // ⚠️ 这个类的 toJson 对 String 也使用 ObjectMapper，会加引号
+        redis.set("test:str", "hello");
+        String s = redis.get("test:str", String.class);
+        System.out.println("s = " + s);
+        System.out.println("ObjUtil.equal(s,\"hello\") = " + ObjUtil.equal(s, "hello"));
+
     }
 
     @Test

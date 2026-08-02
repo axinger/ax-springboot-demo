@@ -171,6 +171,8 @@ public class RedisString4JsonUtil {
                 if (isBlank(json)) {
                     return defaultValue;
                 }
+                // ⚠️ 不能用 TypeReference<List<T>>()，类型擦除导致运行时 T 被擦除
+                // 必须用 constructCollectionType 保留 elementType
                 JavaType listType = objectMapper.getTypeFactory()
                         .constructCollectionType(List.class, elementType);
                 return objectMapper.readValue(json, listType);
@@ -193,7 +195,7 @@ public class RedisString4JsonUtil {
                 if (isBlank(json)) {
                     return defaultValue;
                 }
-                return objectMapper.readValue(json, typeReference);
+                return fromJson(json, typeReference);
             } catch (Exception e) {
                 log.error("Redis opsForValue.get failed for key: {}, type: {}", key, typeReference, e);
                 return defaultValue;
@@ -527,7 +529,10 @@ public class RedisString4JsonUtil {
     // ======================== 通用 JSON 工具方法 ========================
 
     private String toJson(Object value) throws JsonProcessingException {
-        return objectMapper.writeValueAsString(value);
+        if (value instanceof String stringVal) {
+            return stringVal;
+        }
+        return JsonUtil.DEFAULT.toJson(value);
     }
 
 //    private <T> T fromJson(String json, Class<T> type) throws JsonProcessingException {
@@ -542,7 +547,9 @@ public class RedisString4JsonUtil {
         if (json == null) {
             return null;
         }
-        if (type == String.class) return type.cast(json);
+        if (type == String.class) {
+            return type.cast(json);
+        }
         if (type.isEnum()) {
             // setString 存 "ACTIVE", JsonUtil.DEFAULT.toJson 存 "\"PENDING\"", 两者都需兼容
             String name = json.startsWith("\"") && json.endsWith("\"")

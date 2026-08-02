@@ -179,6 +179,9 @@ public class RedisJsonUtil {
      * 存入对象（自动 JSON 序列化）。
      */
     public boolean set(String key, Object value) {
+        if (key == null || value == null) {
+            return false;
+        }
         try {
             redis.opsForValue().set(key, toJson(value));
             return true;
@@ -189,6 +192,9 @@ public class RedisJsonUtil {
     }
 
     public boolean set(String key, Object value, long timeout, TimeUnit unit) {
+        if (key == null || value == null) {
+            return false;
+        }
         try {
             redis.opsForValue().set(key, toJson(value), timeout, unit);
             return true;
