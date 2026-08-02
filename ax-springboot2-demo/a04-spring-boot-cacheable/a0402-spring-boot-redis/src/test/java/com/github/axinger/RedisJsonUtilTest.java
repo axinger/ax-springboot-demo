@@ -119,16 +119,50 @@ public class RedisJsonUtilTest {
     // ==================== 日期时间 ====================
 
     @Test
-    @DisplayName("LocalDateTime 存取（陷阱：不能用 now()，纳秒会丢失）")
+    @DisplayName("LocalDateTime 存取（正确：用 of() 不用 now()）")
     void testLocalDateTime() {
-        // ⚠️ 必须用 LocalDateTime.of() 构造无纳秒的值
-        // 如果用 LocalDateTime.now()，纳秒部分在序列化时丢失，assertEquals 失败
+        // ✅ 用 LocalDateTime.of() 构造无纳秒的值
         LocalDateTime ldt = LocalDateTime.of(2024, 1, 1, 10, 30, 0);
 
         redis.set("test:ldt", ldt);
         assertEquals(ldt, redis.get("test:ldt", LocalDateTime.class));
 
         log.info("✅ LocalDateTime");
+    }
+
+    @Test
+    @DisplayName("LocalDateTime.now() 自定义格式（保留纳秒）")
+    void testLocalDateTimeWithNano() {
+        // ✅ 方案：注册自定义转换器 + setString 绕过 Jackson 默认序列化
+        redis.registerConverter(new TypeConverter<LocalDateTime>() {
+            private final java.time.format.DateTimeFormatter FORMAT =
+                    java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSSSS");
+
+            @Override
+            public LocalDateTime convert(String value) {
+                return LocalDateTime.parse(value, FORMAT);
+            }
+
+            @Override
+            public Class<LocalDateTime> supportType() {
+                return LocalDateTime.class;
+            }
+
+            @Override
+            public int priority() {
+                return 5; // 高优先级，覆盖内置的 LocalDateTimeConverter(优先级30)
+            }
+        });
+
+        LocalDateTime now = LocalDateTime.now();
+        // ✅ 关键：用 setString 存入自定义格式（绕过 Jackson 的 toJson）
+        redis.setString("test:ldt:nano",
+                now.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSSSS")));
+
+        LocalDateTime result = redis.get("test:ldt:nano", LocalDateTime.class);
+
+        assertEquals(now, result);
+        log.info("✅ LocalDateTime.now() 纳秒保留: 存={}, 取={}", now, result);
     }
 
     @Test
