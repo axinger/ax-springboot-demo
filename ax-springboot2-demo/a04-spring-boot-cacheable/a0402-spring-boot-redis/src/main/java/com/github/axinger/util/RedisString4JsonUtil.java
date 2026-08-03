@@ -18,6 +18,15 @@ import java.util.*;
  * <p>
  * 提供与 Spring Data Redis 类似的 {@code opsForXxx()} 链式调用方式，
  * 自动使用 Jackson 完成对象与 JSON 字符串之间的转换。
+ *
+ * <p><b>与同模块其他工具类的区别</b>：
+ * <ul>
+ *   <li>{@link RedisUtil} — 无 @class，强类型，需调用方显式指定类型</li>
+ *   <li>{@link RedisString4JsonUtil} — 基于 {@code myStringRedisTemplate}，链式 opsForXxx() 风格，
+ *       内部用 {@link com.axing.common.json.util.JsonUtil} 转换（当前类）</li>
+ *   <li>{@link com.github.axinger.util.redis.RedisJsonUtil} — 基于 {@code StringRedisTemplate}，
+ *       提供 Key/Hash/List/Set 四类操作，支持 {@link com.github.axinger.util.redis.TypeConverter} 扩展</li>
+ * </ul>
  */
 @Component
 @Slf4j

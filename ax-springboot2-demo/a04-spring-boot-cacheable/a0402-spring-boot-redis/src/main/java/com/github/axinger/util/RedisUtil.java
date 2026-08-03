@@ -15,6 +15,19 @@ import java.util.Objects;
 /**
  * 强类型 Redis 存取工具，无 {@code @class}。
  *
+ * <p><b>定位</b>：适用于希望 Redis 中存储<b>干净 JSON</b>（不含 {@code @class}）的场景，
+ * 类型信息由调用方显式传入，编译期即可捕获类型错误。
+ * 支持 String / Hash / List 三种数据结构的强类型读写。
+ *
+ * <p><b>与同模块其他工具类的区别</b>：
+ * <ul>
+ *   <li>{@link RedisUtil}     — 无 @class，强类型，需调用方显式指定类型（当前类）</li>
+ *   <li>{@link RedisString4JsonUtil} — 基于 {@code myStringRedisTemplate}，链式 opsForXxx() 风格，
+ *       内部用 {@link com.axing.common.json.util.JsonUtil} 转换</li>
+ *   <li>{@link com.github.axinger.util.redis.RedisJsonUtil} — 基于 {@code StringRedisTemplate}，
+ *       提供 Key/Hash/List/Set 四类操作，支持 {@link com.github.axinger.util.redis.TypeConverter} 扩展</li>
+ * </ul>
+ *
  * <p><b>设计原则</b>：Redis 中只存裸 JSON（{@code {"id":1,"name":"jim"}}，不含 Java 方言的类型元数据），
  * 类型信息由<b>调用方</b>在读取时显式传入。写入时直接传入 POJO（
  * {@link org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer} 会负责序列化）。
@@ -126,8 +139,7 @@ public class RedisUtil {
      * @return 是否成功删除（key 不存在时为 false）
      */
     public boolean delete(String key) {
-        Boolean r = redis.delete(key);
-        return Boolean.TRUE.equals(r);
+        return redis.delete(key);
     }
 
     /**
@@ -210,7 +222,7 @@ public class RedisUtil {
      */
     public <V> Map<String, V> hGetAllAs(String key, Class<V> valueType) {
         Map<Object, Object> raw = redis.opsForHash().entries(key);
-        if (raw == null || raw.isEmpty()) {
+        if (raw.isEmpty()) {
             return Collections.emptyMap();
         }
         Map<String, V> result = new java.util.LinkedHashMap<>();
@@ -227,7 +239,7 @@ public class RedisUtil {
      */
     public <V> Map<String, V> hGetAllAs(String key, TypeReference<V> valueType) {
         Map<Object, Object> raw = redis.opsForHash().entries(key);
-        if (raw == null || raw.isEmpty()) {
+        if (raw.isEmpty()) {
             return Collections.emptyMap();
         }
         Map<String, V> result = new java.util.LinkedHashMap<>();
@@ -268,12 +280,11 @@ public class RedisUtil {
      */
     @SuppressWarnings("unchecked")
     public <T> List<T> lRange(String key, long start, long end, Class<T> elementType) {
-        Object raw = redis.opsForList().range(key, start, end);
-        if (raw == null || ((List<?>) raw).isEmpty()) {
+        List<Object> raw = redis.opsForList().range(key, start, end);
+        if (raw == null || raw.isEmpty()) {
             return Collections.emptyList();
         }
-        List<Object> rawList = (List<Object>) raw;
-        return rawList.stream()
+        return raw.stream()
                 .filter(Objects::nonNull)
                 .map(e -> objectMapper.convertValue(e, elementType))
                 .toList();

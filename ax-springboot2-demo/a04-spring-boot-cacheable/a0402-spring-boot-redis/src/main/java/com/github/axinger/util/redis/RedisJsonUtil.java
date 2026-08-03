@@ -18,6 +18,15 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>所有 value 以 JSON 字符串存储（String/对象自动转换），支持 String / Hash / List / Set 操作。
  *
+ * <p><b>与同模块其他工具类的区别</b>：
+ * <ul>
+ *   <li>{@link com.github.axinger.util.RedisUtil} — 无 @class，强类型，需调用方显式指定类型</li>
+ *   <li>{@link com.github.axinger.util.RedisString4JsonUtil} — 基于 {@code myStringRedisTemplate}，
+ *       链式 opsForXxx() 风格</li>
+ *   <li>{@link RedisJsonUtil} — 基于 {@code StringRedisTemplate}，提供 Key/Hash/List/Set 四类操作，
+ *       支持 {@link TypeConverter} 扩展（当前类，功能最完整）</li>
+ * </ul>
+ *
  * <h3>命名规则</h3>
  * <ul>
  *   <li>{@code get/set/delete/expire/hasKey} — Key 级别操作（无前缀）</li>

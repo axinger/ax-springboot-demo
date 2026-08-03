@@ -156,8 +156,9 @@ public class MessageService {
         delayedQueue.clear();
     }
 
+    /** 缓存消息, 超出容量时淘汰最旧的一条 */
     private void cache(List<MessageBody> list, MessageBody msg) {
-        if (list.size() >= MAX_CACHED) list.clear();
+        if (list.size() >= MAX_CACHED) list.remove(0);
         list.add(msg);
     }
 

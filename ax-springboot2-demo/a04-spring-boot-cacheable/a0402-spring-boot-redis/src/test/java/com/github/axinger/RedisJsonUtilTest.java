@@ -2,7 +2,7 @@ package com.github.axinger;
 
 import cn.hutool.core.util.ObjUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.github.axinger.model.User2;
+import com.github.axinger.model.User;
 import com.github.axinger.util.redis.RedisJsonException;
 import com.github.axinger.util.redis.RedisJsonUtil;
 import com.github.axinger.util.redis.TypeConverter;
@@ -218,17 +218,18 @@ public class RedisJsonUtilTest {
     @Test
     @DisplayName("复杂对象存取")
     void testComplexObject() {
-        User2 user = new User2();
-        user.setName("tom");
         // ⚠️ 日期用无纳秒的值
-        user.setBirthday(LocalDateTime.of(1990, 5, 20, 8, 0));
+        User user = User.builder()
+                .id(1).name("tom")
+                .updateTime(LocalDateTime.of(1990, 5, 20, 8, 0))
+                .build();
 
         redis.set("test:user", user);
-        User2 result = redis.get("test:user", User2.class);
+        User result = redis.get("test:user", User.class);
 
         assertNotNull(result);
         assertEquals("tom", result.getName());
-        assertNotNull(result.getBirthday());
+        assertNotNull(result.getUpdateTime());
 
         log.info("✅ ComplexObject: {}", result);
     }
@@ -574,24 +575,22 @@ public class RedisJsonUtilTest {
     }
 
     @Test
-    @DisplayName("避坑 — set 存 User2，get 读 Integer")
+    @DisplayName("避坑 — set 存 User，get 读 Integer")
     void testStoreObjectReadAsNumber() {
-        User2 user = new User2();
-        user.setName("tom");
-        user.setId(1);
+        User user = User.builder().id(1).name("tom").build();
         redis.set("test:object-as-number", user);
 
         try {
             Integer val = redis.get("test:object-as-number", Integer.class);
-            log.error("存 User2 读 Integer → 结果成立 期望: 抛异常, 结果: {}", val);
+            log.error("存 User 读 Integer → 结果成立 期望: 抛异常, 结果: {}", val);
             fail("应该抛 RedisJsonException");
         } catch (RedisJsonException e) {
-            log.error("存 User2 读 Integer → 结果不成立 结果: {}", e.getMessage());
+            log.error("存 User 读 Integer → 结果不成立 结果: {}", e.getMessage());
         }
 
-        // 读 User2 → 期望正常
-        User2 result = redis.get("test:object-as-number", User2.class);
-        log.info("存 User2 读 User2 → 期望: name=tom, 结果成立 结果: name={}", result.getName());
+        // 读 User → 期望正常
+        User result = redis.get("test:object-as-number", User.class);
+        log.info("存 User 读 User → 期望: name=tom, 结果成立 结果: name={}", result.getName());
         assertEquals("tom", result.getName());
     }
 
@@ -601,16 +600,16 @@ public class RedisJsonUtilTest {
         redis.setString("test:array-not-object", "[{\"id\":1,\"name\":\"a\"},{\"id\":2,\"name\":\"b\"}]");
 
         try {
-            User2 val = redis.get("test:array-not-object", User2.class);
-            log.error("存数组读 User2 → 结果成立 期望: 抛异常, 结果: {}", val);
+            User val = redis.get("test:array-not-object", User.class);
+            log.error("存数组读 User → 结果成立 期望: 抛异常, 结果: {}", val);
             fail("应该抛 RedisJsonException");
         } catch (RedisJsonException e) {
-            log.error("存数组读 User2 → 结果不成立 结果: {}", e.getMessage());
+            log.error("存数组读 User → 结果不成立 结果: {}", e.getMessage());
         }
 
-        // 读 List<User2> → 期望 2 条
-        List<User2> list = redis.get("test:array-not-object", new TypeReference<List<User2>>() {});
-        log.info("存数组读 List<User2> → 期望: size=2, 结果成立 结果: size={}", list != null ? list.size() : "null");
+        // 读 List<User> → 期望 2 条
+        List<User> list = redis.get("test:array-not-object", new TypeReference<List<User>>() {});
+        log.info("存数组读 List<User> → 期望: size=2, 结果成立 结果: size={}", list != null ? list.size() : "null");
         assertNotNull(list);
         assertEquals(2, list.size());
     }
@@ -640,9 +639,7 @@ public class RedisJsonUtilTest {
     @Test
     @DisplayName("避坑 — Set 存对象后 setContains 用原始字符串查不到")
     void testSetContainsTypeMismatch() {
-        User2 user = new User2();
-        user.setName("tom");
-        user.setId(1);
+        User user = User.builder().id(1).name("tom").build();
 
         String key = "test:set:typed";
         redis.setAdd(key, user);

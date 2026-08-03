@@ -88,7 +88,7 @@ public class DataRedisTests {
 
     @Test
     public void test2() {
-        Optional<User> byId = userRepository.findById(1L);
+        Optional<User> byId = userRepository.findById(1);
         System.out.println("byId = " + byId);
     }
 }

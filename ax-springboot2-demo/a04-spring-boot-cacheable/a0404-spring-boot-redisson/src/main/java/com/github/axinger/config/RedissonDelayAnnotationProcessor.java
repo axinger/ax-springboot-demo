@@ -109,12 +109,13 @@ public class RedissonDelayAnnotationProcessor implements BeanPostProcessor {
     @PreDestroy
     public void destroy() {
         running.set(false);
+        int count = consumers.size();
         consumers.forEach(c -> {
             c.delayedQueue.destroy();
             log.debug("[延迟监听] 已销毁: queue={}", c.name);
         });
         consumers.clear();
-        log.info("[延迟监听] 已关闭, 共释放 {} 个消费者", consumers.size());
+        log.info("[延迟监听] 已关闭, 共释放 {} 个消费者", count);
     }
 
     /** 消费者信息 */

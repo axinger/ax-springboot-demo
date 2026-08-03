@@ -1,22 +1,29 @@
 package com.github.axinger;
 
 import com.github.axinger.model.User;
+import com.github.axinger.util.redis.RedisJsonUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.redis.core.RedisTemplate;
 
 import java.util.Date;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @Slf4j
 @SpringBootTest
 public class ListTest {
 
     @Autowired
-    private RedisTemplate<String, User> redisTemplateList;
+    private RedisJsonUtil redis;
 
+    @BeforeEach
+    void clean() {
+        redis.delete("test:list:*");
+    }
 
     private User getUser(Integer id) {
         final User.Book book = User.Book.builder()
@@ -24,58 +31,60 @@ public class ListTest {
                 .name("海底两万里")
                 .build();
 
-        final User user = User.builder()
+        return User.builder()
                 .id(id)
                 .name("jim")
                 .age(21)
                 .date(new Date())
                 .books(List.of(book))
                 .build();
-
-        return user;
-    }
-
-
-    @Test
-    void opsForList_leftPush() {
-        // 将所有指定的值插入存储在键的列表的头部
-        final String key = "test:list:User";
-
-        Long aLong = redisTemplateList.opsForList().leftPush(key, getUser(1));
-        System.out.println("aLong = " + aLong);
-
-        Long aLon2 = redisTemplateList.opsForList().leftPush(key, getUser(2));
-        System.out.println("aLong = " + aLon2);
     }
 
     @Test
-    void opsForList_pop() {
-        // 弹出最左边的元素，弹出之后该值在列表中将不复存在
-        final String key = "test:list:User";
-        User user = redisTemplateList.opsForList().rightPop(key);
-        System.out.println("user = " + user);
+    void listRightPush() {
+        String key = "test:list:right";
+        redis.listRightPush(key, getUser(1));
+        redis.listRightPush(key, getUser(2));
+        redis.listRightPush(key, getUser(3));
 
-        User user2 = redisTemplateList.opsForList().leftPop(key);
-        System.out.println("user2 = " + user2);
+        assertEquals(3, redis.listSize(key));
+
+        User first = redis.listGet(key, 0, User.class);
+        assertEquals(1, first.getId());
     }
 
     @Test
-    void opsForList_range() {
-        // 不会越界
-        final String key = "test:list:User";
-        List<User> range = redisTemplateList.opsForList().range(key, 1, 3);
-        System.out.println("range = " + range);
+    void listLeftPush() {
+        String key = "test:list:left";
+        // leftPush 是头部插入：连续 push 1, 2, 3 → List 实际是 [3, 2, 1]
+        redis.listLeftPush(key, getUser(1));
+        redis.listLeftPush(key, getUser(2));
+        redis.listLeftPush(key, getUser(3));
+
+        User first = redis.listGet(key, 0, User.class);
+        assertEquals(3, first.getId());
     }
 
     @Test
-    void opsForList_index() {
-        // 弹出最左边的元素，弹出之后该值在列表中将不复存在
-        final String key = "test:list:User";
-        User index = redisTemplateList.opsForList().index(key, 0);
-        System.out.println("index = " + index);
+    void listLeftPop() {
+        String key = "test:list:pop";
+        redis.listRightPush(key, getUser(1));
+        redis.listRightPush(key, getUser(2));
 
-        User index1 = redisTemplateList.opsForList().index(key, 1);
-        System.out.println("index = " + index1);
+        User popped = redis.listLeftPop(key, User.class);
+        assertNotNull(popped);
+        assertEquals(1, popped.getId());
+        assertEquals(1, redis.listSize(key));
     }
 
+    @Test
+    void listRightPop() {
+        String key = "test:list:rpop";
+        redis.listRightPush(key, getUser(1));
+        redis.listRightPush(key, getUser(2));
+
+        User popped = redis.listRightPop(key, User.class);
+        assertNotNull(popped);
+        assertEquals(2, popped.getId());
+    }
 }

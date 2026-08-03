@@ -15,22 +15,22 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.*;
 
 @Slf4j
 @SpringBootTest
 public class A0402RedisApplicationTest {
-
 
     @Autowired
     @Qualifier("myJsonRedisTemplate")
     private RedisTemplate<String, User> redisTemplateUser;
 
     @Autowired
+    @Qualifier("myJsonRedisTemplate")
     private RedisTemplate<String, Order> redisTemplateOrder;
 
-
     @Test
-    void test1_redisTemplateUser() {
+    void test_redisTemplateUser() {
 
         final User.Book book = User.Book.builder()
                 .id(1)
@@ -49,34 +49,24 @@ public class A0402RedisApplicationTest {
         redisTemplateUser.delete(key);
         this.redisTemplateUser.opsForValue().set(key, user, 1, TimeUnit.HOURS);
 
-        // 设置键的字符串值并返回其旧值
-//        User andSet = this.redisTemplateUser.opsForValue().getAndSet(key, user);
-//
-//        System.out.println("andSet = " + andSet);
-
-        // 可以直接存, 不能直接取
-        // final Map user1 = (Map) this.redisTemplateUser.opsForValue().get(key);
-        // System.out.println("user1 = " + user1);
-
-
         final User user2 = this.redisTemplateUser.opsForValue().get(key);
-//
-        System.out.println("user2 = " + user2);
+        log.info("user2 = {}", user2);
+        assertNotNull(user2);
+        assertEquals("jim", user2.getName());
     }
-
 
     @Test
     void test_map_to_user() {
-
         final String key = "test:user:1:Map";
         User user = redisTemplateUser.opsForValue().get(key);
-        System.out.println("user = " + user);
+        log.info("user = {}", user);
     }
-
 
     @Test
     void test_Cacheable() {
-        System.out.println("getByKey(1L) = " + getByKey(1L));
+        String result = getByKey(1L);
+        log.info("getByKey(1L) = {}", result);
+        assertNotNull(result);
     }
 
     @Cacheable(key = "#id")
@@ -84,9 +74,8 @@ public class A0402RedisApplicationTest {
         return "我的jim" + id;
     }
 
-
     @Test
-    public void testOrder21() {
+    public void testOrder() {
         final String key = "test-order:2";
         Order order = Order.builder()
                 .id("1")
@@ -96,11 +85,10 @@ public class A0402RedisApplicationTest {
         redisTemplateOrder.opsForValue().set(key, order);
 
         Object order1 = redisTemplateOrder.opsForValue().get(key);
-        System.out.println("order1 = " + order1);
+        log.info("order1 = {}", order1);
         if (order1 instanceof Order order2) {
-            System.out.println("order2 = " + order2);
+            log.info("order2 = {}", order2);
+            assertEquals("1", order2.getId());
         }
     }
-
-
 }

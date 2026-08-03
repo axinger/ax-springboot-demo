@@ -1,7 +1,7 @@
 package com.github.axinger;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.github.axinger.model.User2;
+import com.github.axinger.model.User;
 import com.github.axinger.util.RedisString4JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
@@ -137,30 +137,30 @@ public class RedisString4JsonUtilTest {
     // ==================== 复杂对象：正确 ====================
 
     @Test
-    @DisplayName("User2 对象存取")
+    @DisplayName("User 对象存取")
     void testUser() {
-        System.out.println("\n=== User2 对象 ===");
-        User2 user = User2.builder()
+        System.out.println("\n=== User 对象 ===");
+        User user = User.builder()
                 .id(1).name("tom").age(25)
-                .birthday(LocalDateTime.of(1990, 5, 20, 8, 0))
+                .updateTime(LocalDateTime.of(1990, 5, 20, 8, 0))
                 .build();
         redis.set("test:user", user);
-        User2 result = redis.get("test:user", User2.class);
-        notNull("get(User2)", result);
+        User result = redis.get("test:user", User.class);
+        notNull("get(User)", result);
         ok("user.name", "tom", result.getName());
     }
 
     @Test
-    @DisplayName("List<User2> 泛型集合存取")
+    @DisplayName("List<User> 泛型集合存取")
     void testListUser() {
-        System.out.println("\n=== List<User2> ===");
-        List<User2> users = Arrays.asList(
-                User2.builder().id(1).name("alice").build(),
-                User2.builder().id(2).name("bob").build()
+        System.out.println("\n=== List<User> ===");
+        List<User> users = Arrays.asList(
+                User.builder().id(1).name("alice").build(),
+                User.builder().id(2).name("bob").build()
         );
         redis.set("test:users", users);
-        List<User2> result = redis.get("test:users", new TypeReference<List<User2>>() {});
-        notNull("get(List<User2>)", result);
+        List<User> result = redis.get("test:users", new TypeReference<List<User>>() {});
+        notNull("get(List<User>)", result);
         ok("list.size", 2, result.size());
         ok("list[0].name", "alice", result.get(0).getName());
     }
@@ -292,7 +292,7 @@ public class RedisString4JsonUtilTest {
     }
 
     @Test
-    @DisplayName("LocalDateTime.now() 纳秒丢失 → 但 User2.birthday 有 @JsonFormat 所以正确")
+    @DisplayName("LocalDateTime.now() 纳秒丢失 → 但 User.updateTime 有 @JsonFormat 所以正确")
     void testNanoFormat() {
         System.out.println("\n=== LocalDateTime 格式测试 ===");
 
@@ -303,12 +303,12 @@ public class RedisString4JsonUtilTest {
         boolean match1 = now.equals(result1);
         System.out.printf("  %s 直接存取 now() → 纳秒=%d vs %d%n", match1 ? "✅" : "❌", now.getNano(), result1.getNano());
 
-        // ✅ 通过 User2.birthday（有 @JsonFormat）：正确
-        User2 user = User2.builder().id(1).name("tom").birthday(now).build();
+        // ✅ 通过 User.updateTime（有 @JsonFormat）：正确
+        User user = User.builder().id(1).name("tom").updateTime(now).build();
         redis.set("test:nano:user", user);
-        User2 result2 = redis.get("test:nano:user", User2.class);
-        boolean match2 = now.equals(result2.getBirthday());
-        System.out.printf("  %s User2.birthday(@JsonFormat) → 纳秒=%d vs %d%n", match2 ? "✅" : "❌", now.getNano(), result2.getBirthday().getNano());
+        User result2 = redis.get("test:nano:user", User.class);
+        boolean match2 = now.equals(result2.getUpdateTime());
+        System.out.printf("  %s User.updateTime(@JsonFormat) → 纳秒=%d vs %d%n", match2 ? "✅" : "❌", now.getNano(), result2.getUpdateTime().getNano());
 
         if (!match1) {
             System.out.println("  ⚠️ 直接存取：纳秒丢失（Jackson 默认只到秒）");

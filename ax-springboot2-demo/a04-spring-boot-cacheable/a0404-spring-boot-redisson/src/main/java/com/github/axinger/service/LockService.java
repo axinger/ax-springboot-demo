@@ -104,7 +104,8 @@ public class LockService {
     // ==================== 3. RSemaphore 信号量 ====================
 
     public void initSemaphore(String key, int permits) {
-        redisTemplate.opsForValue().set(key, permits);
+        RSemaphore semaphore = redissonClient.getSemaphore(key);
+        semaphore.trySetPermits(permits);
         log.info("[信号量] 初始化: key={}, permits={}", key, permits);
     }
 

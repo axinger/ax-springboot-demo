@@ -44,7 +44,7 @@ src/main/java/com/github/axinger/
     └── redisson.yml             — Redisson 客户端配置
 ```
 
-11 个源文件，按业务场景归类，结构扁平。
+16 个主源文件 + 3 个测试文件，按业务场景归类，结构扁平。
 
 ---
 

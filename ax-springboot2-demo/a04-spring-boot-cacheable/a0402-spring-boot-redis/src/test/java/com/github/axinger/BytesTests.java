@@ -1,27 +1,32 @@
 package com.github.axinger;
 
-import com.alibaba.fastjson2.JSON;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.axinger.model.User;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.util.Assert;
 
-import javax.annotation.Resource;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @Slf4j
 @SpringBootTest
 public class BytesTests {
 
-
     final String key = "test:user:bytes:1";
 
-    @Resource(name = "myBytesRedisTemplate")
+    @Autowired
+    @Qualifier("myBytesRedisTemplate")
     private RedisTemplate<String, byte[]> myBytesRedisTemplate;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private User getUser(Integer id) {
         final User.Book book = User.Book.builder()
@@ -29,54 +34,52 @@ public class BytesTests {
                 .name("海底两万里")
                 .build();
 
-        final User user = User.builder()
+        return User.builder()
                 .id(id)
                 .name("jim")
                 .age(21)
                 .date(new Date())
                 .books(List.of(book))
                 .build();
-
-        return user;
-    }
-
-
-    @Test
-    public void test31() {
-
-        final User.Book book = User.Book.builder()
-                .id(1)
-                .name("海底两万里")
-                .build();
-
-        final User user = User.builder()
-                .id(1)
-                .name("jim")
-                .age(21)
-                .date(new Date())
-                .books(List.of(book))
-                .build();
-        myBytesRedisTemplate.opsForValue().set(key, JSON.toJSONString(user).getBytes());
     }
 
     @Test
-    public void test32() {
+    void testSetBytes() throws Exception {
+        User user = getUser(1);
+        byte[] bytes = objectMapper.writeValueAsBytes(user);
+        myBytesRedisTemplate.opsForValue().set(key, bytes);
 
+        byte[] result = myBytesRedisTemplate.opsForValue().get(key);
+        assertNotNull(result);
+
+        User deserialized = objectMapper.readValue(result, User.class);
+        assertEquals(user.getId(), deserialized.getId());
+        assertEquals(user.getName(), deserialized.getName());
+    }
+
+    @Test
+    void testGetBytes() {
         byte[] bytes = myBytesRedisTemplate.opsForValue().get(key);
         if (bytes != null) {
             String s = new String(bytes, StandardCharsets.UTF_8);
-            System.out.println("s = " + s);
+            log.info("raw bytes = {}", s);
+            assertTrue(s.contains("jim"));
         }
-
     }
 
     @Test
-    public void test33() {
-        final String key = "test31:hash:bytes:1";
-        myBytesRedisTemplate.opsForHash().put(key, "user", JSON.toJSONString(getUser(1)).getBytes());
-        byte[] user = (byte[]) myBytesRedisTemplate.opsForHash().get(key, "user");
-        Assert.notNull(user, "1111111");
-        System.out.println("name = " + new String(user));
-    }
+    void testHashBytes() throws Exception {
+        String hashKey = "test:hash:bytes:1";
+        User user = getUser(1);
+        byte[] bytes = objectMapper.writeValueAsBytes(user);
 
+        myBytesRedisTemplate.opsForHash().put(hashKey, "user", bytes);
+
+        byte[] result = (byte[]) myBytesRedisTemplate.opsForHash().get(hashKey, "user");
+        assertNotNull(result);
+
+        User deserialized = objectMapper.readValue(result, User.class);
+        assertEquals(1, deserialized.getId());
+        assertEquals("jim", deserialized.getName());
+    }
 }

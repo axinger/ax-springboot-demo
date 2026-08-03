@@ -61,7 +61,6 @@ public class DataStructureService {
     // ==================== RList — 分布式 List ====================
     public Map<String, Object> listDemo(String listName) {
         RList<String> list = redissonClient.getList(listName);
-        list.delete();
         list.addAll(Arrays.asList("Java", "Spring", "Redis", "Redisson"));
         list.add(1, "Kafka");
         Map<String, Object> result = new LinkedHashMap<>();
@@ -75,7 +74,6 @@ public class DataStructureService {
     // ==================== RSet — 分布式 Set ====================
     public Map<String, Object> setDemo(String setName) {
         RSet<String> set = redissonClient.getSet(setName);
-        set.delete();
         set.addAll(Arrays.asList("A", "B", "C", "A")); // 去重
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("type", "RSet");
@@ -88,7 +86,6 @@ public class DataStructureService {
     // ==================== RScoredSortedSet — 带分数的有序集合 ====================
     public Map<String, Object> scoredSortedSetDemo(String setName) {
         RScoredSortedSet<String> set = redissonClient.getScoredSortedSet(setName);
-        set.delete();
         set.add(95.5, "张三");
         set.add(88.0, "李四");
         set.add(72.5, "王五");
@@ -105,7 +102,6 @@ public class DataStructureService {
     // ==================== RQueue / RDeque — 队列/双端队列 ====================
     public Map<String, Object> queueDemo(String queueName) {
         RQueue<String> queue = redissonClient.getQueue(queueName);
-        queue.delete();
         queue.add("任务1");
         queue.add("任务2");
         queue.add("任务3");
@@ -187,7 +183,6 @@ public class DataStructureService {
     // ==================== RBitSet — 位图 ====================
     public Map<String, Object> bitSetDemo(String name) {
         RBitSet bitSet = redissonClient.getBitSet(name);
-        bitSet.delete();
         // 签到: 第1,3,7天签到
         bitSet.set(1);
         bitSet.set(3);
@@ -207,7 +202,6 @@ public class DataStructureService {
     // ==================== RGeo — 地理位置 ====================
     public Map<String, Object> geoDemo(String name) {
         RGeo<String> geo = redissonClient.getGeo(name);
-        geo.delete();
         // 添加位置
         geo.add(116.397128, 39.916527, "北京");
         geo.add(121.473701, 31.230416, "上海");
@@ -232,21 +226,21 @@ public class DataStructureService {
     public Map<String, Object> hyperLogLogDemo(String name) {
         RHyperLogLog<String> hll = redissonClient.getHyperLogLog(name);
         hll.delete();
-        // 模拟 UV 统计: 10w 个用户访问
-        for (int i = 0; i < 100000; i++) {
+        // 模拟 UV 统计: 1 万个用户访问
+        for (int i = 0; i < 10000; i++) {
             hll.add("user:" + i);
         }
         // 重复添加 — HLL 自动去重
-        for (int i = 0; i < 50000; i++) {
+        for (int i = 0; i < 5000; i++) {
             hll.add("user:" + i);
         }
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("type", "RHyperLogLog (UV统计)");
-        result.put("actualVisitors", 100000);
+        result.put("actualVisitors", 10000);
         result.put("hllCount", hll.count());
         result.put("memory", "仅占用 ~12KB");
-        result.put("desc", "HyperLogLog: 10万UV仅用12KB内存, 误差<1%");
+        result.put("desc", "HyperLogLog: 1万UV仅用12KB内存, 误差<1%");
         return result;
     }
 
