@@ -158,6 +158,22 @@ public class JsonUtil {
         return this.mapper.readValue(str, listType);
     }
 
+
+    public <T> T convertValue(Object fromValue, Class<T> toValueType)
+            throws IllegalArgumentException {
+        return mapper.convertValue(fromValue, toValueType);
+    }
+
+    public <T> T convertValue(Object fromValue, TypeReference<T> toValueTypeRef)
+            throws IllegalArgumentException {
+        return mapper.convertValue(fromValue, toValueTypeRef);
+    }
+
+    public <T> T convertValue(Object fromValue, JavaType toValueType)
+            throws IllegalArgumentException {
+        return mapper.convertValue(fromValue, toValueType);
+    }
+
     public ObjectMapper getMapper() {
         return this.mapper;
     }

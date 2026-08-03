@@ -1,11 +1,18 @@
 package com.github.axinger.jackson;
 
 import com.axing.common.json.util.JsonUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -130,5 +137,98 @@ class JsonUtilTest {
         User user = JsonUtil.DEFAULT.toBean(json, User.class);
         assertEquals("张三", user.name);
         // 不会抛异常，未知字段被忽略
+    }
+
+
+    @Data
+    public static class StudentExt {
+        private String school;
+        private Integer grade;
+    }
+
+    @Data
+    public static class StudentExt2 {
+        private String school;
+        private Integer grade;
+    }
+
+    @Test
+    void test_toJson() {
+
+
+        StudentExt studentExt = new StudentExt();
+        studentExt.setSchool("南京大学");
+        studentExt.setGrade(3);
+
+
+// 对象 → Map
+        Map map = JsonUtil.DEFAULT.convertValue(studentExt, Map.class);
+        System.out.println("map = " + map);
+// {school=南京大学, grade=3}
+
+// Map → 对象
+        StudentExt ext = JsonUtil.DEFAULT.convertValue(map, StudentExt.class);
+        System.out.println("ext = " + ext);
+
+// 对象 → JSON节点
+        JsonNode node = JsonUtil.DEFAULT.convertValue(studentExt, JsonNode.class);
+        System.out.println("node = " + node);
+
+        StudentExt2 studentExt2 = JsonUtil.DEFAULT.convertValue(map, StudentExt2.class);
+        System.out.println("studentExt2 = " + studentExt2);
+
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class Address {
+        private String city;
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class Source {
+        private String name;
+        private Address address;
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class Target {
+        private String name;
+        private Address address;
+    }
+
+    @Test
+    void test_toJson2() {
+
+        Source src = new Source();
+        src.setName("张三");
+        src.setAddress(new Address("南京"));
+
+        // BeanCopy —— 浅拷贝，address 是同一个引用
+        Target t1 = new Target();
+        BeanUtils.copyProperties(src, t1);
+        t1.getAddress().setCity("北京");
+        System.out.println(src.getAddress().getCity()); // "北京" ← 原对象被修改了！
+
+        // convertValue —— 深拷贝，address 是新对象
+        Source src2 = new Source();
+        src2.setName("张三");
+        src2.setAddress(new Address("南京"));
+        Target t2 = JsonUtil.DEFAULT.convertValue(src2, Target.class);
+        t2.getAddress().setCity("上海");
+        System.out.println(src2.getAddress().getCity()); // "南京" ← 原对象不受影响
+
+
+// convertValue —— ✅
+        Map<String, Object> map = JsonUtil.DEFAULT.convertValue(src, new TypeReference<>() {
+        });
+        System.out.println("map = " + map);
+        Source user2 = JsonUtil.DEFAULT.convertValue(map, Source.class);
+        System.out.println("user2 = " + user2);
     }
 }

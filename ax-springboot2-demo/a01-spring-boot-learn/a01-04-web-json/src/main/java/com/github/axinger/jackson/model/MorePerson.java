@@ -11,7 +11,7 @@ public class MorePerson {
     private String id;
     private String name;
 
-    private Map<String, Object> otherProperties = new HashMap<>();
+    private transient Map<String, Object> otherProperties = new HashMap<>();
 
     // 动态属性,不解析
     @com.fasterxml.jackson.annotation.JsonAnySetter  //Fastjson2 能识别jackson的注解
