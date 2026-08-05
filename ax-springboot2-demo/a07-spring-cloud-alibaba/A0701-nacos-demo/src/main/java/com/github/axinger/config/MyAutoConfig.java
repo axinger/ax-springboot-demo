@@ -1,10 +1,13 @@
 package com.github.axinger.config;
 
 import com.github.axinger.bean.*;
+import org.springframework.boot.autoconfigure.mail.MailProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 @Configuration
 //@RefreshScope // 支持nacos的动态刷新功能
@@ -12,7 +15,8 @@ import org.springframework.context.annotation.Configuration;
         DocInfoProperties.class,
         FilterProperties.class,
         SysUser3.class,
-        SysUser5.class
+        SysUser5.class,
+        MailProperties.class
 })
 public class MyAutoConfig {
 
@@ -23,4 +27,11 @@ public class MyAutoConfig {
     public SysUser4 sysUser4() {
         return new SysUser4();
     }
+
+
+//    @Bean
+//    public JavaMailSender javaMailSender() {
+//        JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
+//        return mailSender;
+//    }
 }
