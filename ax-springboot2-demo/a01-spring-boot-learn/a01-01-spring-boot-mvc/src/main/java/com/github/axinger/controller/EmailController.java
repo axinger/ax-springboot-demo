@@ -54,6 +54,15 @@ public class EmailController {
         return Result.success("HTML 邮件发送成功");
     }
 
+    @GetMapping("/html2")
+    @Operation(summary = "发送 HTML 邮件")
+    public Result<String> sendHtmlMail2(
+            @NotBlank(message = "收件人不能为空") @RequestParam String to,
+            @NotBlank(message = "主题不能为空") @RequestParam String username) {
+        emailService.sendHtmlEmail(to, username);
+        return Result.success("HTML 邮件发送成功");
+    }
+
     /**
      * 发送带附件的邮件（JSON 请求体）
      * POST /email/attachment

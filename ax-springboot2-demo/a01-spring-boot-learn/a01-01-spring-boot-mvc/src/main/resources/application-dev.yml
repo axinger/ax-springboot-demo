@@ -11,6 +11,7 @@ spring:
       - classpath:demo-user.yml      # record 类绑定演示
       - classpath:demo-config.yml   # spring.config.import 演示
       - classpath:demo-doc.yml      # 文档配置
+      - classpath:demo-mail.yml
 
 Java-time-module:
   date-time-format: yyyy-MM-dd HH:mm:ss
@@ -78,7 +79,7 @@ demo:
   empty: ~
   empty2: null
 
-  fruits: [apple, banana, orange]
+  fruits: [ apple, banana, orange ]
 
   number: !!str 123
   date: !!timestamp 2024-01-01
@@ -268,22 +269,3 @@ path:
   test11: /test11.do
 
 # ==================== 邮件发送配置 ====================
-spring:
-  mail:
-    host: smtp.qq.com
-    port: 465
-    username: your_qq@qq.com
-    password: your_authorization_code
-    default-encoding: UTF-8
-    properties:
-      mail:
-        smtp:
-          auth: true
-          ssl:
-            enable: true
-          socketFactory:
-            class: javax.net.ssl.SSLSocketFactory
-            port: 465
-          starttls:
-            enable: true
-            required: true

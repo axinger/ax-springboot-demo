@@ -2,6 +2,8 @@ package com.github.axinger.service;
 
 import com.github.axinger.model.dto.EmailDTO;
 
+import javax.mail.MessagingException;
+
 /**
  * 邮件服务接口
  */
@@ -24,6 +26,8 @@ public interface EmailService {
      * @param content HTML 内容
      */
     void sendHtmlMail(String to, String subject, String content);
+
+    void sendHtmlEmail(String toEmail, String username);
 
     /**
      * 发送带附件的邮件

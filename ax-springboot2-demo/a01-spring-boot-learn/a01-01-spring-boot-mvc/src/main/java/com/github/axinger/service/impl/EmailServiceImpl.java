@@ -3,7 +3,9 @@ package com.github.axinger.service.impl;
 import com.github.axinger.model.dto.EmailDTO;
 import com.github.axinger.service.EmailService;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.mail.SimpleMailMessage;
@@ -13,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring5.SpringTemplateEngine;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
@@ -55,6 +59,36 @@ public class EmailServiceImpl implements EmailService {
             log.error("HTML 邮件发送失败 -> to={}, subject={}", to, subject, e);
             throw new RuntimeException("HTML 邮件发送失败: " + e.getMessage(), e);
         }
+    }
+
+    @Autowired
+    private SpringTemplateEngine templateEngine; // Thymeleaf 模板引擎
+
+    @SneakyThrows
+    @Override
+    public void sendHtmlEmail(String toEmail, String username) {
+        // 1. 准备动态数据 (Context)
+        Context context = new Context();
+        context.setVariable("title", "欢迎加入我们！");
+        context.setVariable("username", username);
+        context.setVariable("content", "您的账号已成功注册。请点击下方按钮完成邮箱验证。");
+        context.setVariable("buttonText", "立即验证");
+        context.setVariable("buttonLink", "https://yourdomain.com/verify?token=abc123");
+        context.setVariable("footerText", "© 2024 你的公司名称. 如非本人操作请忽略。");
+
+        // 2. 渲染 HTML 模板
+        // "email-template" 对应 templates 目录下的 email-template.html
+        String htmlContent = templateEngine.process("email-template", context);
+
+        // 3. 构建并发送邮件
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+        helper.setFrom(from);
+        helper.setTo(toEmail);
+        helper.setSubject("【系统通知】欢迎加入我们！");
+        helper.setText(htmlContent, true); // 第二个参数设为 true，表示发送 HTML 格式
+
+        mailSender.send(message);
     }
 
     @Override
