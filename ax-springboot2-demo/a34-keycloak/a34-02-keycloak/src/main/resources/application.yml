@@ -1,11 +1,15 @@
 server:
-  port: 12034
+  port: 13402
+
+spring:
+  application:
+    name: a34-02-keycloak
 
 keycloak:
   # 表示是一个public的client
   public-client: true
   # keycloak的地址
-  auth-server-url: http://192.168.198.101:7010/auth
+  auth-server-url: http://keycloak.local:16300/auth
   # keycloak中的realm
   realm: Test_a
   resource: ms-content-sample

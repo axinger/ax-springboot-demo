@@ -10,6 +10,11 @@
     </parent>
 
     <artifactId>a34-keycloak</artifactId>
+    <packaging>pom</packaging>
+    <modules>
+        <module>a34-01-keycloak</module>
+        <module>a34-02-keycloak</module>
+    </modules>
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -22,21 +27,5 @@
         </dependencies>
     </dependencyManagement>
 
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.keycloak</groupId>
-            <artifactId>keycloak-spring-boot-starter</artifactId>
-        </dependency>
-
-    </dependencies>
 
 </project>

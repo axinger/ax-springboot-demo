@@ -1,0 +1,24 @@
+server:
+  port: 13401
+
+spring:
+  application:
+    name: a34-01-keycloak
+
+keycloak:
+  # 表示是一个public的client
+  public-client: true
+  # keycloak的地址
+  auth-server-url: http://keycloak.local:16300/auth
+  # keycloak中的realm
+  realm: Test_a
+  resource: ms-content-sample
+  securityConstraints:
+    - authRoles:
+        # 以下路径需要user-role角色才能访问
+        - user-role
+      securityCollections:
+        # name可以随便写
+        - name: user-role-mappings
+          patterns:
+            - /articles
