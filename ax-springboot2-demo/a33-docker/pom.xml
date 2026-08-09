@@ -6,68 +6,15 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>ax-springboot2-demo</artifactId>
-        <version>2026.06.01-2.7</version>
+        <version>2026.09.01-2.7</version>
     </parent>
 
     <artifactId>a33-docker</artifactId>
-    <version>1.0.0</version>
-    <packaging>jar</packaging>
-    <description>Spring Boot Docker 生产级部署 Demo</description>
+    <packaging>pom</packaging>
 
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.github.axinger</groupId>
-            <artifactId>jackson-config-spring-boot-starter</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.axinger</groupId>
-            <artifactId>advice-config-spring-boot-starter</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.axinger</groupId>
-            <artifactId>doc-config-spring-boot-starter</artifactId>
-        </dependency>
-    </dependencies>
-
-    <build>
-        <finalName>${project.artifactId}</finalName>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-                <configuration>
-                    <excludes>
-                        <exclude>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                        </exclude>
-                        <exclude>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-configuration-processor</artifactId>
-                        </exclude>
-                    </excludes>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <configuration>
-                    <skip>true</skip>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
+    <modules>
+        <module>a33-01-docker</module>
+        <module>a33-02-docker-jar</module>
+        <module>a33-03-docker-package</module>
+    </modules>
 </project>

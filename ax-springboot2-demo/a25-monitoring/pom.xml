@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.github.axinger</groupId>
+        <artifactId>ax-springboot2-demo</artifactId>
+        <version>2026.09.01-2.7</version>
+    </parent>
+
+    <artifactId>a25-monitoring</artifactId>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>a25-01-admin-client</module>
+        <module>a25-02-admin-server</module>
+        <module>a25-03-arthas</module>
+        <module>a25-04-elk</module>
+        <module>a25-05-plg</module>
+        <module>a25-06-hertzbeat</module>
+        <module>a25-07-openobserve</module>
+    </modules>
+
+</project>

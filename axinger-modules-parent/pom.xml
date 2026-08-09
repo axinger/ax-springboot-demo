@@ -6,7 +6,7 @@
 
     <groupId>com.github.axinger</groupId>
     <artifactId>axinger-modules-parent</artifactId>
-    <version>2026.06.01-2.7</version>
+    <version>2026.09.01-2.7</version>
     <packaging>pom</packaging>
     <name>axinger-modules-${project.version}</name>
 

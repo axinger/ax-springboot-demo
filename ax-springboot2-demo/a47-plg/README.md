@@ -1,3 +1,0 @@
-```txt
-Promtail + Loki + Grafana 
-```

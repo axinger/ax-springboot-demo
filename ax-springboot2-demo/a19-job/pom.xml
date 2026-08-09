@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.github.axinger</groupId>
+        <artifactId>ax-springboot2-demo</artifactId>
+        <version>2026.09.01-2.7</version>
+    </parent>
+
+    <artifactId>a19-job</artifactId>
+    <packaging>pom</packaging>
+
+
+    <modules>
+        <module>a19-01-scheduled</module>
+        <module>a19-02-quartz</module>
+        <module>a19-03-xxl-job</module>
+    </modules>
+</project>

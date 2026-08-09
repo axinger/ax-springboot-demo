@@ -46,7 +46,7 @@ mvn test
 
 **版本管理（更新所有模块）：**
 ```bash
-mvn versions:set -DnewVersion=2026.06.01-2.7
+mvn versions:set -DnewVersion=2026.09.01-2.7
 ```
 
 ## 多环境配置
@@ -143,18 +143,18 @@ mvn clean install -Pmy-dev
 - `a11-spring-boot-swagger3/` - API 文档
 - `a12-spring-boot-minio/` - 对象存储
 - `a14-spring-boot-netty/` - Netty 网络编程
-- `a15-auth/` / `a15-spring-boot-shiro/` / `a16-spring-security/` - 认证授权
+- `a15-auth/` / `a15-04-shiro/` / `a16-01-spring-security/` - 认证授权
 - `a17-spring-batch/` - 批处理
 - `a18-custom-spring-boot-start/` - 自定义 Starter 开发示例
-- `a19-scheduled/` / `a20-spring-boot-quartz/` / `a38-xxl-job/` - 任务调度
+- `a19-01-scheduled/` / `a19-02-quartz/` / `a19-03-xxl-job/` - 任务调度
 - `a21-grpc/` - gRPC 服务
 - `a21-spring-boot-data-es/` - Elasticsearch
 - `a23-integration/` - Spring Integration
-- `a25-admin-server/` / `a25-admin-client/` - Spring Boot Admin
+- `a25-admin-server/` / `a25-01-admin-client/` - Spring Boot Admin
 - `a26-prometheus/` - 监控
 - `a27-springdoc/` / `a27-springdoc2/` - OpenAPI 文档
 - `a28-wordToPdf/` - 文档转换
-- `a29-elk/` - ELK 栈集成
+- `a25-04-elk/` - ELK 栈集成
 - `a30-sa-token/` - Sa-Token 认证
 - `a31-poi/` / `a32-tika/` - Office 文档处理
 - `a33-docker-jar/` / `a33-docker-package/` - Docker 打包

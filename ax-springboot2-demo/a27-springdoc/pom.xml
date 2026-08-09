@@ -5,62 +5,15 @@
     <parent>
         <artifactId>ax-springboot2-demo</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.06.01-2.7</version>
+        <version>2026.09.01-2.7</version>
     </parent>
     <artifactId>a27-springdoc</artifactId>
-    <name>a27-springdoc</name>
-    <description>a27-springdoc</description>
+    <packaging>pom</packaging>
 
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
+    <modules>
+        <module>a27-01-springdoc</module>
+        <module>a27-02-springdoc</module>
+    </modules>
 
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.github.axinger</groupId>
-            <artifactId>doc-config-spring-boot-starter</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>com.github.axinger</groupId>
-            <artifactId>result-config-spring-boot-starter</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.axinger</groupId>
-            <artifactId>logback-config-spring-boot-starter</artifactId>
-        </dependency>
-
-        <!--        <dependency>-->
-        <!--            <groupId>com.github.axinger</groupId>-->
-        <!--            <artifactId>config-spring-boot-starter</artifactId>-->
-        <!--        </dependency>-->
-
-        <!--        <dependency>-->
-        <!--            <groupId>com.github.axinger</groupId>-->
-        <!--            <artifactId>advice-spring-boot-starter</artifactId>-->
-        <!--        </dependency>-->
-
-        <!--        <dependency>-->
-        <!--            <groupId>org.springdoc</groupId>-->
-        <!--            <artifactId>springdoc-openapi-ui</artifactId>-->
-        <!--        </dependency>-->
-
-    </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-        </plugins>
-    </build>
 
 </project>
