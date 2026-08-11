@@ -1,0 +1,64 @@
+#version: '3.8'
+# Windows docker /opt/ 替换 D:加前缀
+# 若使用 WSL，Windows 的 D:\opt\mydata 对应 /mnt/d/opt/mydata
+services:
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:v0.91.1
+    container_name: openobserve
+    restart: unless-stopped
+    ports:
+      - "5080:5080"
+    environment:
+      - ZO_ROOT_USER_EMAIL=admin@qq.com
+      - ZO_ROOT_USER_PASSWORD=Abcd#1234
+    #    healthcheck:
+    #      test: ["CMD", "curl", "-f", "http://localhost:5080/healthz"]
+    #      interval: 10s
+    #      timeout: 5s
+    #      retries: 10
+    #      start_period: 30s
+    networks:
+      - my-network
+
+  fluent-bit:
+    # 使用 -debug 标签 (基于 debian, 内置 curl), 否则健康检查无法执行
+    image: docker.m.daocloud.io/fluent/fluent-bit:5.0.8
+#    image: docker.1ms.run/fluent/fluent-bit:5.0.8-debug
+    #    image: docker.1ms.run/fluent/fluent-bit:windows-2025-4.0.13
+    container_name: fluent-bit
+    restart: unless-stopped
+    #    depends_on:
+    #      openobserve:
+    #        condition: service_healthy
+    ports:
+      # Fluent Bit HTTP Server (健康检查 + 指标)
+      - "2020:2020"
+    environment:
+      OO_HOST: "${OO_HOST:-openobserve}"
+      OO_PORT: "${OO_PORT:-5080}"
+      OO_ORG: "${OO_ORG:-default}"
+      OO_STREAM: "${OO_STREAM:-springboot-log}"
+      # base64(email:password)
+      OO_AUTH: "${OO_AUTH:-YWRtaW5AcXEuY29tOkFiY2QjMTIzNA==}"
+    volumes:
+      # 应用日志目录 (logback-spring.xml 里 LOG_FILE_PATH=logs, 即项目根下 ./logs/)
+      - ${LOGS_VOLUMES_HOME}:/var/log/app:ro
+      # Fluent Bit 配置
+      - ${VOLUMES_HOME}/fluent-bi/fluent-bit-state:/fluent-bit/state
+      - ${VOLUMES_HOME}/fluent-bi/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ${VOLUMES_HOME}/fluent-bi/parsers.conf:/fluent-bit/etc/parsers.conf:ro
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    driver: bridge
+    #    external: true
+    ipam:
+      config:
+        - subnet: 172.18.0.0/16
+  rmq:
+    driver: bridge
+
+volumes:
+  model-cache:
