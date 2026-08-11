@@ -40,6 +40,10 @@ spring:
     deserialization:
       classes:
         - com.github.axinger.entity.SysUser
+        - com.github.axinger.entity.SysRole
+        - com.github.axinger.entity.SysMenu
+        - com.github.axinger.entity.SysUserRole
+        - com.github.axinger.entity.SysRoleMenu
         - org.springframework.security.core.userdetails.User
         - org.springframework.security.core.authority.SimpleGrantedAuthority
         - java.util.Collections$UnmodifiableList

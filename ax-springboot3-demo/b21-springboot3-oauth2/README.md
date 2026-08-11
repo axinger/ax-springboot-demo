@@ -510,12 +510,48 @@ mvn spring-boot:run
 
 ### 6.4 默认账号
 
-| 用户名 | 密码 | 角色 |
-|--------|------|------|
-| admin | 123456 | ROLE_ADMIN, ROLE_USER |
-| user | 123456 | ROLE_USER |
+> **统一 RBAC 模型**：与 `a3001-sa-token-demo` 共享相同的用户、角色、权限码体系，方便对比不同架构（Sa-Token vs Spring Security OAuth2）的 RBAC 实现。
 
-### 6.5 已注册 OAuth2 客户端
+所有用户密码均为 `123456`（BCrypt 加密存储）。
+
+| 用户名 | 昵称 | 角色 | 权限说明 |
+|--------|------|------|----------|
+| jim | 吉姆 | SUPER_ADMIN | 超管，全部权限 |
+| lucy | 露西 | GOODS_ADMIN | 商品增删改查 + 订单报表（跨模块） |
+| tom | 汤姆 | ORDER_ADMIN | 订单增删改查 + 商品报表（跨模块） |
+| jack | 杰克 | GOODS_VIEWER | 商品只读 |
+| alice | 爱丽丝 | ORDER_VIEWER | 订单只读 |
+| bob | 鲍勃 | GOODS_VIEWER + ORDER_VIEWER | 双模块只读 |
+| charlie | 查理 | GOODS_VIEWER + ORDER_ADMIN | 商品只读 + 订单全操作 |
+| dave | 戴夫 | ACCOUNT_ADMIN | 管理模块（账号管理） |
+| eric | 埃里克 | ACCOUNT | 仅登录，无模块权限 |
+| admin | 系统管理员 | ROOT | 二级超管，全部权限 |
+
+### 6.5 RBAC 权限模型
+
+本项目采用 **三级 RBAC 模型**（与 RuoYi-Vue-Plus / a3001-sa-token-demo 一致）：
+
+```
+用户(User) → 角色(Role) → 菜单/权限码(Menu/Permission)
+```
+
+**表结构：**
+- `sys_user` — 用户表
+- `sys_role` — 角色表（role_key 如 SUPER_ADMIN, GOODS_ADMIN）
+- `sys_menu` — 菜单权限表（perms 字段存储权限码如 goods:get, orders:report）
+- `sys_user_role` — 用户-角色关联
+- `sys_role_menu` — 角色-菜单关联
+
+**权限加载链路：**
+```
+用户登录 → 加载用户 → 加载角色列表 → 加载每个角色的菜单
+→ 角色编码 + 权限码 统一作为 GrantedAuthority
+→ @PreAuthorize("hasAuthority('goods:get')") 细粒度控制
+```
+
+**超管角色**（SUPER_ADMIN、ROOT）拥有全部权限，自动放行。
+
+### 6.6 已注册 OAuth2 客户端
 
 | 客户端ID | 密钥 | 授权模式 | Scope |
 |----------|------|----------|-------|
@@ -1255,7 +1291,59 @@ A: 授权码和令牌信息存储在数据库表 `oauth2_authorization` 中，�
 
 ---
 
-## 13. 参考文档
+## 13. 架构对比：OAuth2 Server vs Sa-Token Demo
+
+本项目（`b21-springboot3-oauth2`）与 `a30-sa-token/a3001-sa-token-demo` 共享**完全相同的 RBAC 数据模型**（用户、角色、权限码），方便对比两种不同架构的实现差异。
+
+### 13.1 对比总览
+
+| 对比维度 | b21-oauth2-server (本项目) | a3001-sa-token-demo (参考) |
+|---------|--------------------------|---------------------------|
+| **安全框架** | Spring Security 6 + Spring Authorization Server | Sa-Token (sa-token-spring-boot-starter) |
+| **认证方式** | 表单登录 + OAuth2 授权码模式 | Sa-Token 登录（StpUtil.login） |
+| **权限加载** | UserDetailsService → DB 加载角色+权限码 → GrantedAuthority | StpInterface → DB 加载 roleKey + perms |
+| **权限控制** | @PreAuthorize("hasAuthority('xxx')") + URL pattern | 拦截器 + sys_menu perms 校验 |
+| **超管放行** | 由权限码全集隐式覆盖（超管角色绑定全部菜单） | 拦截器中显式判断 superAdminRoles |
+| **令牌格式** | JWT（RSA 非对称签名） | Sa-Token 自定义格式（可配 JWT） |
+| **会话管理** | Spring Security Session + 可选 JWT 无状态 | Sa-Token Token（支持 Redis 持久化） |
+| **适用场景** | 企业级 OAuth2 生态、多客户端、SSO | 轻量级单体/微服务权限、快速开发 |
+| **数据库表** | 统一 RBAC 5 表 + OAuth2 3 表 | 统一 RBAC 5 表 |
+| **测试端口** | 9000 | 13001 |
+
+### 13.2 权限校验对比
+
+**b21-oauth2-server（Spring Security 方式）：**
+```java
+@PreAuthorize("hasAuthority('goods:get')")
+@GetMapping("/get")
+public Map<String, String> get() { ... }
+```
+
+**a3001-sa-token-demo（Sa-Token 方式）：**
+```java
+// 拦截器自动从 sys_menu 表查询当前 URI 对应的 perms，然后：
+StpUtil.checkPermission(menu.getPerms());
+```
+
+### 13.3 统一 RBAC 数据
+
+两者共享相同的测试账号和权限体系（见 6.4 节），可以直接用相同的账号在两个系统上对照验证权限效果。
+
+RBAC 测试用例（两个系统通用）：
+
+| 测试用户 | 角色 | goods/get | goods/add | orders/get | orders/add | admin/get |
+|---------|------|-----------|-----------|------------|------------|-----------|
+| jim | SUPER_ADMIN | ✅ | ✅ | ✅ | ✅ | ✅ |
+| lucy | GOODS_ADMIN | ✅ | ✅ | ❌ | ❌ | ❌ |
+| tom | ORDER_ADMIN | ❌ | ❌ | ✅ | ✅ | ❌ |
+| jack | GOODS_VIEWER | ✅ | ❌ | ❌ | ❌ | ❌ |
+| alice | ORDER_VIEWER | ❌ | ❌ | ✅ | ❌ | ❌ |
+| dave | ACCOUNT_ADMIN | ❌ | ❌ | ❌ | ❌ | ✅ |
+| eric | ACCOUNT | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+---
+
+## 14. 参考文档
 
 - [Spring Security OAuth2 Authorization Server](https://docs.spring.io/spring-authorization-server/docs/current/reference/html/)
 - [MyBatis-Plus 官方文档](https://baomidou.com/)
@@ -1263,3 +1351,4 @@ A: 授权码和令牌信息存储在数据库表 `oauth2_authorization` 中，�
 - [OAuth 2.0 规范 (RFC 6749)](https://datatracker.ietf.org/doc/html/rfc6749)
 - [OpenID Connect 核心规范](https://openid.net/specs/openid-connect-core-1_0.html)
 - [JWT 规范 (RFC 7519)](https://datatracker.ietf.org/doc/html/rfc7519)
+- [Sa-Token 官方文档](https://sa-token.cc/)

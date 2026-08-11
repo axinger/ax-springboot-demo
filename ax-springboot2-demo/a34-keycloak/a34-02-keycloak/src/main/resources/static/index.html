@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理系统 (App2) - SSO 测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: #f5f7fa; color: #333; }
+        .header { background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; padding: 20px 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 24px; font-weight: 600; }
+        .header .subtitle { font-size: 14px; opacity: 0.9; margin-top: 5px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        .card h2 { font-size: 18px; color: #333; margin-bottom: 16px; border-bottom: 2px solid #48bb78; padding-bottom: 10px; }
+        .user-info { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .user-badge { background: #e8f5e9; color: #2e7d32; padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 500; }
+        .role-badge { background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 12px; font-size: 12px; margin-right: 6px; display: inline-block; }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: #48bb78; color: white; }
+        .btn-primary:hover { background: #38a169; transform: translateY(-1px); }
+        .btn-success { background: #667eea; color: white; }
+        .btn-success:hover { background: #5a6fd6; }
+        .btn-danger { background: #f56565; color: white; }
+        .btn-danger:hover { background: #e53e3e; }
+        .btn-warning { background: #ed8936; color: white; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .result-box { background: #f8f9fa; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin-top: 15px; min-height: 100px; }
+        .result-box pre { white-space: pre-wrap; word-wrap: break-word; font-size: 13px; line-height: 1.5; }
+        .status-bar { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+        .status-item { background: white; border-radius: 8px; padding: 15px 20px; flex: 1; min-width: 150px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .status-item .label { font-size: 12px; color: #888; margin-bottom: 5px; }
+        .status-item .value { font-size: 20px; font-weight: 600; color: #333; }
+        .status-item.online .value { color: #48bb78; }
+        .status-item.offline .value { color: #f56565; }
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+        .test-item { background: #f8f9fa; border-radius: 8px; padding: 12px; text-align: center; }
+        .test-item .name { font-weight: 500; margin-bottom: 8px; }
+        .test-item .result { font-size: 12px; margin-top: 8px; padding: 4px 8px; border-radius: 4px; }
+        .test-item .result.pass { background: #c6f6d5; color: #22543d; }
+        .test-item .result.deny { background: #fed7d7; color: #742a2a; }
+        .test-item .result.pending { background: #e2e8f0; color: #718096; }
+        .app-link { display: inline-block; margin-top: 15px; padding: 10px 20px; background: #48bb78; color: white; text-decoration: none; border-radius: 8px; }
+        .app-link:hover { background: #38a169; }
+        .sso-banner { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 20px; border-radius: 8px; margin-bottom: 20px; }
+        .sso-banner h3 { margin-bottom: 5px; }
+        .sso-banner p { font-size: 14px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 订单管理系统 (App2)</h1>
+        <div class="subtitle">Keycloak SSO + RBAC 权限测试 | 端口 13402</div>
+    </div>
+
+    <div class="container">
+        <!-- SSO 提示 -->
+        <div class="sso-banner" id="ssoBanner" style="display:none;">
+            <h3>🎉 SSO 自动登录成功！</h3>
+            <p>您在 App1 的登录状态已自动同步到 App2，无需再次输入密码。</p>
+        </div>
+
+        <!-- 登录状态 -->
+        <div class="status-bar">
+            <div class="status-item" id="loginStatus">
+                <div class="label">登录状态</div>
+                <div class="value" id="loginState">未登录</div>
+            </div>
+            <div class="status-item">
+                <div class="label">当前用户</div>
+                <div class="value" id="currentUser" style="font-size: 16px;">-</div>
+            </div>
+            <div class="status-item">
+                <div class="label">角色</div>
+                <div class="value" id="currentRoles" style="font-size: 14px;">-</div>
+            </div>
+            <div class="status-item">
+                <div class="label">SSO 来源</div>
+                <div class="value" id="ssoSource" style="font-size: 14px;">-</div>
+            </div>
+        </div>
+
+        <!-- 用户信息 -->
+        <div class="card">
+            <h2>👤 用户信息</h2>
+            <div class="user-info">
+                <span class="user-badge" id="userBadge">未登录</span>
+                <div id="roleList"></div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="checkLoginStatus()">刷新状态</button>
+                <button class="btn btn-success" onclick="loginWithKeycloak()">Keycloak SSO 登录</button>
+                <button class="btn btn-danger" onclick="logout()">登出</button>
+            </div>
+            <div class="result-box">
+                <pre id="userResult">点击「刷新状态」查看登录信息...</pre>
+            </div>
+        </div>
+
+        <!-- 订单模块权限测试 -->
+        <div class="card">
+            <h2>📦 订单模块权限测试</h2>
+            <p style="color: #666; margin-bottom: 15px;">测试不同接口的访问权限，对照 RBAC 矩阵验证</p>
+            <div class="test-grid">
+                <div class="test-item">
+                    <div class="name">/orders/get</div>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="testApi('/orders/get')">测试</button>
+                    <div class="result pending" id="result-/orders/get">待测试</div>
+                </div>
+                <div class="test-item">
+                    <div class="name">/orders/add</div>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="testApi('/orders/add')">测试</button>
+                    <div class="result pending" id="result-/orders/add">待测试</div>
+                </div>
+                <div class="test-item">
+                    <div class="name">/orders/del</div>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="testApi('/orders/del')">测试</button>
+                    <div class="result pending" id="result-/orders/del">待测试</div>
+                </div>
+                <div class="test-item">
+                    <div class="name">/orders/update</div>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="testApi('/orders/update')">测试</button>
+                    <div class="result pending" id="result-/orders/update">待测试</div>
+                </div>
+                <div class="test-item">
+                    <div class="name">/orders/report</div>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="testApi('/orders/report')">测试</button>
+                    <div class="result pending" id="result-/orders/report">待测试</div>
+                </div>
+            </div>
+            <div class="result-box">
+                <pre id="apiResult">点击上方按钮测试接口权限...</pre>
+            </div>
+        </div>
+
+        <!-- SSO 跨应用测试 -->
+        <div class="card">
+            <h2>🔗 SSO 跨应用测试</h2>
+            <p style="color: #666; margin-bottom: 15px;">验证登录 App2 后，App1 是否自动登录（SSO）</p>
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="testSsoCrossApp()">测试 SSO 跨应用登录</button>
+                <a href="http://localhost:13401/index.html" target="_blank" class="app-link">→ 跳转到 App1 商品系统</a>
+            </div>
+            <div class="result-box">
+                <pre id="ssoResult">点击按钮测试 SSO 跨应用登录...</pre>
+            </div>
+        </div>
+
+        <!-- 公开接口 -->
+        <div class="card">
+            <h2>🌐 公开接口（无需登录）</h2>
+            <div class="btn-group">
+                <button class="btn btn-warning" onclick="testApi('/orders/public/info')">/orders/public/info</button>
+            </div>
+            <div class="result-box">
+                <pre id="publicResult">公开接口无需登录即可访问...</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            checkLoginStatus();
+            // 检查是否从 App1 SSO 跳转过来
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('sso')) {
+                document.getElementById('ssoBanner').style.display = 'block';
+            }
+        };
+
+        function checkLoginStatus() {
+            fetch('/auth/isLogin')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        document.getElementById('loginState').textContent = '已登录';
+                        document.getElementById('loginState').parentElement.classList.add('online');
+                        document.getElementById('loginState').parentElement.classList.remove('offline');
+                        document.getElementById('currentUser').textContent = data.data.username;
+                        document.getElementById('userBadge').textContent = '已登录: ' + data.data.username;
+                        document.getElementById('roleList').innerHTML = data.data.roles
+                            .filter(r => !r.startsWith('default-') && r !== 'offline_access' && r !== 'uma_authorization')
+                            .map(r => `<span class="role-badge">${r}</span>`).join('');
+                        document.getElementById('currentRoles').textContent = data.data.roles
+                            .filter(r => !r.startsWith('default-') && r !== 'offline_access' && r !== 'uma_authorization')
+                            .join(', ') || '无';
+                        document.getElementById('ssoSource').textContent = 'Keycloak SSO';
+                        document.getElementById('userResult').textContent = JSON.stringify(data, null, 2);
+                    } else {
+                        document.getElementById('loginState').textContent = '未登录';
+                        document.getElementById('loginState').parentElement.classList.add('offline');
+                        document.getElementById('loginState').parentElement.classList.remove('online');
+                        document.getElementById('currentUser').textContent = '-';
+                        document.getElementById('userBadge').textContent = '未登录';
+                        document.getElementById('roleList').innerHTML = '';
+                        document.getElementById('currentRoles').textContent = '-';
+                        document.getElementById('ssoSource').textContent = '-';
+                        document.getElementById('userResult').textContent = JSON.stringify(data, null, 2);
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('userResult').textContent = '请求失败: ' + err;
+                });
+        }
+
+        function loginWithKeycloak() {
+            window.location.href = '/orders/get';
+        }
+
+        function logout() {
+            fetch('/auth/logoutUrl')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        window.location.href = data.data.logoutUrl;
+                    }
+                });
+        }
+
+        function testApi(path) {
+            const resultId = 'result-' + path;
+            const resultEl = document.getElementById(resultId);
+            resultEl.textContent = '请求中...';
+            resultEl.className = 'result pending';
+
+            fetch(path)
+                .then(r => r.json())
+                .then(data => {
+                    const hasPermission = data.permission;
+                    if (hasPermission) {
+                        resultEl.textContent = '✅ ' + hasPermission;
+                        resultEl.className = 'result pass';
+                    } else {
+                        resultEl.textContent = '❌ ' + (data.error || 'DENIED');
+                        resultEl.className = 'result deny';
+                    }
+                    document.getElementById('apiResult').textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(err => {
+                    resultEl.textContent = '❌ 请求失败';
+                    resultEl.className = 'result deny';
+                    document.getElementById('apiResult').textContent = '请求失败: ' + err;
+                });
+        }
+
+        function testSsoCrossApp() {
+            document.getElementById('ssoResult').textContent = '正在测试 SSO 跨应用登录...\n1. 当前已登录 App2\n2. 正在访问 App1...';
+
+            fetch('http://localhost:13401/auth/isLogin')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        document.getElementById('ssoResult').textContent =
+                            '✅ SSO 成功！\n\n' +
+                            'App1 自动识别到登录状态：\n' +
+                            '  用户: ' + data.data.username + '\n' +
+                            '  角色: ' + data.data.roles.join(', ') + '\n\n' +
+                            '说明：用户无需再次输入密码，Keycloak 自动认可会话。';
+                    } else {
+                        document.getElementById('ssoResult').textContent =
+                            '❌ SSO 未生效\n\n' +
+                            'App1 返回: ' + JSON.stringify(data) + '\n\n' +
+                            '可能原因：浏览器跨域限制，请在 App1 页面重新登录。';
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('ssoResult').textContent =
+                        '⚠️ 跨域请求被浏览器阻止\n\n' +
+                        '这是正常的浏览器安全限制。\n' +
+                        '请点击上方「跳转到 App1」按钮，在 App1 页面查看 SSO 效果。';
+                });
+        }
+
+        document.querySelectorAll('[onclick*="public"]').forEach(btn => {
+            btn.onclick = function() {
+                fetch('/orders/public/info')
+                    .then(r => r.json())
+                    .then(data => {
+                        document.getElementById('publicResult').textContent = JSON.stringify(data, null, 2);
+                    });
+            };
+        });
+    </script>
+</body>
+</html>

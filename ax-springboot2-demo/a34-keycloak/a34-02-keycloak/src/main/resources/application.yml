@@ -3,7 +3,12 @@ server:
 
 spring:
   application:
-    name: a34-02-keycloak
+    name: a34-02-keycloak-orders
+
+logging:
+  level:
+    org.keycloak: INFO
+    com.github.axinger: DEBUG
 
 keycloak:
   # 表示是一个public的client
@@ -14,11 +19,25 @@ keycloak:
   realm: Test_a
   resource: ms-content-sample
   securityConstraints:
+    # 订单查看：ORDER_VIEWER + ORDER_ADMIN + 超管
     - authRoles:
-        # 以下路径需要user-role角色才能访问
-        - user-role
+        - ORDER_VIEWER
+        - ORDER_ADMIN
+        - SUPER_ADMIN
+        - ROOT
       securityCollections:
-        # name可以随便写
-        - name: user-role-mappings
+        - name: orders-read
           patterns:
-            - /articles
+            - /orders/get
+            - /orders/report
+    # 订单增删改：仅 ORDER_ADMIN + 超管
+    - authRoles:
+        - ORDER_ADMIN
+        - SUPER_ADMIN
+        - ROOT
+      securityCollections:
+        - name: orders-admin
+          patterns:
+            - /orders/add
+            - /orders/del
+            - /orders/update

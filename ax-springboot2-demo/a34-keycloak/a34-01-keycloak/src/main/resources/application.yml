@@ -3,7 +3,12 @@ server:
 
 spring:
   application:
-    name: a34-01-keycloak
+    name: a34-01-keycloak-goods
+
+logging:
+  level:
+    org.keycloak: INFO
+    com.github.axinger: DEBUG
 
 keycloak:
   # 表示是一个public的client
@@ -14,11 +19,25 @@ keycloak:
   realm: Test_a
   resource: ms-content-sample
   securityConstraints:
+    # 商品查看：GOODS_VIEWER + GOODS_ADMIN + SUPER_ADMIN/ROOT（超管自动通过）
     - authRoles:
-        # 以下路径需要user-role角色才能访问
-        - user-role
+        - GOODS_VIEWER
+        - GOODS_ADMIN
+        - SUPER_ADMIN
+        - ROOT
       securityCollections:
-        # name可以随便写
-        - name: user-role-mappings
+        - name: goods-read
           patterns:
-            - /articles
+            - /goods/get
+    # 商品增删改 + 报表：仅 GOODS_ADMIN + 超管
+    - authRoles:
+        - GOODS_ADMIN
+        - SUPER_ADMIN
+        - ROOT
+      securityCollections:
+        - name: goods-admin
+          patterns:
+            - /goods/add
+            - /goods/del
+            - /goods/update
+            - /goods/report

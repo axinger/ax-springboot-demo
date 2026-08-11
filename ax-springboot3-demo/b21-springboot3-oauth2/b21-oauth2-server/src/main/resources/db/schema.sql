@@ -4,73 +4,106 @@ CREATE DATABASE IF NOT EXISTS ax_oauth2
 
 USE ax_oauth2;
 
--- 用户表
-CREATE TABLE IF NOT EXISTS sys_user (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '用户ID',
-    username VARCHAR(50) NOT NULL UNIQUE COMMENT '用户名',
-    password VARCHAR(255) NOT NULL COMMENT '密码(BCrypt加密)',
-    email VARCHAR(100) COMMENT '邮箱',
-    phone VARCHAR(20) COMMENT '手机号',
-    real_name VARCHAR(50) COMMENT '真实姓名',
-    avatar VARCHAR(255) COMMENT '头像URL',
-    enabled TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否启用(1启用,0禁用)',
-    account_non_expired TINYINT(1) NOT NULL DEFAULT 1 COMMENT '账户未过期(1是,0否)',
-    account_non_locked TINYINT(1) NOT NULL DEFAULT 1 COMMENT '账户未锁定(1是,0否)',
-    credentials_non_expired TINYINT(1) NOT NULL DEFAULT 1 COMMENT '凭证未过期(1是,0否)',
-    create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    deleted TINYINT(1) NOT NULL DEFAULT 0 COMMENT '软删除标记(0正常,1删除)'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+-- ============================================================
+-- 统一 RBAC 数据库结构（与 a3001-sa-token-demo 保持一致）
+-- 参考 RuoYi-Vue-Plus 表结构，遵循 RBAC 三级模型：
+--   用户(User) → 角色(Role) → 菜单/权限码(Menu/Permission)
+-- ============================================================
 
--- 角色表
-CREATE TABLE IF NOT EXISTS sys_role (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '角色ID',
-    role_name VARCHAR(50) NOT NULL COMMENT '角色名称',
-    role_code VARCHAR(50) NOT NULL UNIQUE COMMENT '角色编码，唯一',
-    description VARCHAR(255) COMMENT '角色描述',
-    sort_order INT NOT NULL DEFAULT 0 COMMENT '排序号',
-    enabled TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否启用(1启用,0禁用)',
-    create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    deleted TINYINT(1) NOT NULL DEFAULT 0 COMMENT '软删除标记(0正常,1删除)'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色表';
+-- ----------------------------
+-- 1. 用户表 sys_user
+-- ----------------------------
+DROP TABLE IF EXISTS sys_user;
+CREATE TABLE sys_user (
+    user_id       BIGINT       NOT NULL AUTO_INCREMENT  COMMENT '用户ID',
+    dept_id       BIGINT       DEFAULT NULL             COMMENT '部门ID',
+    user_name     VARCHAR(30)  NOT NULL                 COMMENT '用户账号',
+    nick_name     VARCHAR(30)  NOT NULL                 COMMENT '用户昵称',
+    email         VARCHAR(50)  DEFAULT ''               COMMENT '邮箱',
+    phone_number  VARCHAR(11)  DEFAULT ''               COMMENT '手机号',
+    gender        CHAR(1)      DEFAULT '0'              COMMENT '性别(0男 1女 2未知)',
+    password      VARCHAR(100) DEFAULT ''               COMMENT '密码(BCrypt加密)',
+    status        CHAR(1)      DEFAULT '0'              COMMENT '状态(0正常 1停用)',
+    del_flag      CHAR(1)      DEFAULT '0'              COMMENT '删除标志(0存在 2删除)',
+    login_ip      VARCHAR(128) DEFAULT ''               COMMENT '最后登录IP',
+    login_date    DATETIME     DEFAULT NULL             COMMENT '最后登录时间',
+    remark        VARCHAR(500) DEFAULT NULL             COMMENT '备注',
+    create_time   DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    update_time   DATETIME     DEFAULT NULL,
+    PRIMARY KEY (user_id),
+    UNIQUE KEY uk_user_name (user_name)
+) ENGINE=InnoDB COMMENT '用户表';
 
--- 权限表
-CREATE TABLE IF NOT EXISTS sys_permission (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '权限ID',
-    permission_name VARCHAR(50) NOT NULL COMMENT '权限名称',
-    permission_code VARCHAR(50) NOT NULL UNIQUE COMMENT '权限编码，唯一',
-    resource_type VARCHAR(20) NOT NULL COMMENT '资源类型(api,menu,button)',
-    resource_url VARCHAR(255) COMMENT '资源URL',
-    http_method VARCHAR(10) COMMENT 'HTTP方法(GET,POST,PUT,DELETE)',
-    description VARCHAR(255) COMMENT '权限描述',
-    sort_order INT NOT NULL DEFAULT 0 COMMENT '排序号',
-    enabled TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否启用(1启用,0禁用)',
-    create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    deleted TINYINT(1) NOT NULL DEFAULT 0 COMMENT '软删除标记(0正常,1删除)'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='权限表';
+-- ----------------------------
+-- 2. 角色表 sys_role
+-- ----------------------------
+DROP TABLE IF EXISTS sys_role;
+CREATE TABLE sys_role (
+    role_id      BIGINT       NOT NULL AUTO_INCREMENT  COMMENT '角色ID',
+    role_name    VARCHAR(30)  NOT NULL                 COMMENT '角色名称',
+    role_key     VARCHAR(100) NOT NULL                 COMMENT '角色权限字符串',
+    role_sort    INT          NOT NULL DEFAULT 0       COMMENT '显示顺序',
+    data_scope   CHAR(1)      DEFAULT '1'              COMMENT '数据范围',
+    status       CHAR(1)      DEFAULT '0'              COMMENT '状态(0正常 1停用)',
+    del_flag     CHAR(1)      DEFAULT '0'              COMMENT '删除标志',
+    remark       VARCHAR(500) DEFAULT NULL             COMMENT '备注',
+    create_time  DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    update_time  DATETIME     DEFAULT NULL,
+    PRIMARY KEY (role_id),
+    UNIQUE KEY uk_role_key (role_key)
+) ENGINE=InnoDB COMMENT '角色表';
 
--- 用户角色关联表
-CREATE TABLE IF NOT EXISTS sys_user_role (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '关联ID',
-    user_id BIGINT NOT NULL COMMENT '用户ID',
-    role_id BIGINT NOT NULL COMMENT '角色ID',
-    create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    UNIQUE KEY uk_user_role (user_id, role_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户角色关联表';
+-- ----------------------------
+-- 3. 菜单权限表 sys_menu（受控接口注册在这里）
+--    menu_type: M=目录 C=菜单(页面) F=按钮(接口操作)
+--    perms: 权限标识，角色通过绑定菜单间接获取该权限码
+-- ----------------------------
+DROP TABLE IF EXISTS sys_menu;
+CREATE TABLE sys_menu (
+    menu_id     BIGINT       NOT NULL AUTO_INCREMENT  COMMENT '菜单ID',
+    parent_id   BIGINT       DEFAULT 0                COMMENT '父菜单ID',
+    menu_name   VARCHAR(50)  NOT NULL                 COMMENT '菜单名称',
+    path        VARCHAR(200) DEFAULT ''               COMMENT '路由地址',
+    component   VARCHAR(255) DEFAULT NULL             COMMENT '组件路径',
+    perms       VARCHAR(100) DEFAULT NULL             COMMENT '权限标识',
+    menu_type   CHAR(1)      DEFAULT ''               COMMENT '类型(M目录 C菜单 F按钮)',
+    visible     CHAR(1)      DEFAULT '0'              COMMENT '显示状态(0显示 1隐藏)',
+    status      CHAR(1)      DEFAULT '0'              COMMENT '状态(0正常 1停用)',
+    del_flag    CHAR(1)      DEFAULT '0'              COMMENT '删除标志',
+    order_num   INT          DEFAULT 0                COMMENT '显示顺序',
+    remark      VARCHAR(500) DEFAULT ''               COMMENT '备注',
+    create_time DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME     DEFAULT NULL,
+    PRIMARY KEY (menu_id)
+) ENGINE=InnoDB COMMENT '菜单权限表';
 
--- 角色权限关联表
-CREATE TABLE IF NOT EXISTS sys_role_permission (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '关联ID',
-    role_id BIGINT NOT NULL COMMENT '角色ID',
-    permission_id BIGINT NOT NULL COMMENT '权限ID',
-    create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    UNIQUE KEY uk_role_permission (role_id, permission_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色权限关联表';
+-- ----------------------------
+-- 4. 用户-角色关联表 sys_user_role
+-- ----------------------------
+DROP TABLE IF EXISTS sys_user_role;
+CREATE TABLE sys_user_role (
+    user_id  BIGINT NOT NULL COMMENT '用户ID',
+    role_id  BIGINT NOT NULL COMMENT '角色ID',
+    PRIMARY KEY (user_id, role_id),
+    KEY idx_role_id (role_id)
+) ENGINE=InnoDB COMMENT '用户-角色关联表';
 
--- 消息表
-CREATE TABLE IF NOT EXISTS sys_message (
+-- ----------------------------
+-- 5. 角色-菜单关联表 sys_role_menu
+-- ----------------------------
+DROP TABLE IF EXISTS sys_role_menu;
+CREATE TABLE sys_role_menu (
+    role_id  BIGINT NOT NULL COMMENT '角色ID',
+    menu_id  BIGINT NOT NULL COMMENT '菜单ID',
+    PRIMARY KEY (role_id, menu_id),
+    KEY idx_menu_id (menu_id)
+) ENGINE=InnoDB COMMENT '角色-菜单关联表';
+
+-- ----------------------------
+-- 6. 消息表 sys_message（OAuth2 演示用）
+-- ----------------------------
+DROP TABLE IF EXISTS sys_message;
+CREATE TABLE sys_message (
     id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '消息ID',
     title VARCHAR(100) NOT NULL COMMENT '消息标题',
     content TEXT NOT NULL COMMENT '消息内容',

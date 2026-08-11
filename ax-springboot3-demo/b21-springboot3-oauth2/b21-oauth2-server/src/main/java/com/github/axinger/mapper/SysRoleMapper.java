@@ -9,14 +9,19 @@ import java.util.List;
 
 /**
  * 角色 Mapper 接口
+ *
+ * <p>提供角色查询及关联菜单查询。
  */
 public interface SysRoleMapper extends BaseMapper<SysRole> {
 
     /**
-     * 查询角色的权限列表
+     * 查询角色关联的菜单列表
+     *
+     * @param roleId 角色ID
+     * @return 菜单列表
      */
-    @Select("SELECT p.* FROM sys_permission p " +
-            "INNER JOIN sys_role_permission rp ON p.id = rp.permission_id " +
-            "WHERE rp.role_id = #{roleId} AND p.deleted = 0 AND p.enabled = 1")
-    List<com.github.axinger.entity.SysPermission> selectPermissionsByRoleId(@Param("roleId") Long roleId);
+    @Select("SELECT m.* FROM sys_menu m " +
+            "INNER JOIN sys_role_menu rm ON m.menu_id = rm.menu_id " +
+            "WHERE rm.role_id = #{roleId} AND m.del_flag = '0' AND m.status = '0'")
+    List<com.github.axinger.entity.SysMenu> selectMenusByRoleId(@Param("roleId") Long roleId);
 }

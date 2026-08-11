@@ -10,6 +10,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,114 +19,141 @@ import java.util.stream.Collectors;
  * 用户实体类 — 同时作为 Spring Security 的 UserDetails
  *
  * <p>本类实现 {@link org.springframework.security.core.userdetails.UserDetails} 接口，
- * 因此可以直接被 Spring Security 用于认证和授权。这是 Spring Security 推荐的"领域对象适配"模式。
+ * 因此可以直接被 Spring Security 用于认证和授权。
  *
- * <h3>UserDetails 接口要求实现的方法</h3>
- * <ul>
- *   <li>{@link #getAuthorities()} — 返回用户拥有的权限/角色集合</li>
- *   <li>{@link #getPassword()} — 返回加密后的密码（用于认证比对）</li>
- *   <li>{@link #getUsername()} — 返回用户名（用于身份标识）</li>
- *   <li>{@link #isAccountNonExpired()} — 账户是否未过期</li>
- *   <li>{@link #isAccountNonLocked()} — 账户是否未锁定</li>
- *   <li>{@link #isCredentialsNonExpired()} — 凭证是否未过期</li>
- *   <li>{@link #isEnabled()} — 账户是否启用</li>
- * </ul>
- *
- * <h3>RBAC 权限模型</h3>
+ * <h3>RBAC 权限模型（与 a3001-sa-token-demo 统一）</h3>
  * <pre>
  * 用户 (SysUser)
  *   ↓ 多对多 (sys_user_role)
- * 角色 (SysRole) — 如 ROLE_ADMIN, ROLE_USER
- *   ↓ 多对多 (sys_role_permission)
- * 权限 (SysPermission) — 如 message:read, message:write
+ * 角色 (SysRole) — 如 SUPER_ADMIN, GOODS_ADMIN
+ *   ↓ 多对多 (sys_role_menu)
+ * 菜单/权限 (SysMenu) — perms 字段存储权限码如 goods:get, orders:report
  *
- * 注意：Spring Security 内部使用 GrantedAuthority 表示权限，
- * 角色通常以 "ROLE_" 前缀存储，在 hasRole() 方法中自动补全前缀。
+ * 用户最终权限 = 所有角色绑定的菜单的 perms 合集 + 角色编码本身
  * </pre>
+ *
+ * <h3>权限加载逻辑</h3>
+ * {@link #getAuthorities()} 返回两类 GrantedAuthority：
+ * <ul>
+ *   <li><b>角色编码</b>（role_key）：如 SUPER_ADMIN、GOODS_ADMIN，用于 hasRole/hasAnyRole 判断</li>
+ *   <li><b>权限码</b>（perms）：如 goods:get、orders:report，用于 hasAuthority/hasAnyAuthority 判断</li>
+ * </ul>
  */
 @Data
 @TableName("sys_user")
 public class SysUser implements UserDetails {
 
-    @TableId(type = IdType.AUTO)
-    private Long id;
+    /** 用户ID */
+    @TableId(value = "user_id", type = IdType.AUTO)
+    private Long userId;
 
-    @TableField("username")
-    private String username;
+    /** 部门ID */
+    private Long deptId;
 
-    @TableField("password")
-    private String password;
+    /** 用户账号（登录名） */
+    @TableField("user_name")
+    private String userName;
 
-    @TableField("email")
+    /** 用户昵称 */
+    @TableField("nick_name")
+    private String nickName;
+
+    /** 邮箱 */
     private String email;
 
-    @TableField("phone")
-    private String phone;
+    /** 手机号码 */
+    @TableField("phone_number")
+    private String phoneNumber;
 
-    @TableField("real_name")
-    private String realName;
+    /** 性别（0男 1女 2未知） */
+    private String gender;
 
-    @TableField("avatar")
-    private String avatar;
+    /** 密码（BCrypt加密） */
+    private String password;
 
-    @TableField("enabled")
-    private Integer enabled;
+    /** 账号状态（0正常 1停用） */
+    private String status;
 
-    @TableField("account_non_expired")
-    private Integer accountNonExpired;
+    /** 删除标志（0存在 2删除） */
+    @TableField("del_flag")
+    private String delFlag;
 
-    @TableField("account_non_locked")
-    private Integer accountNonLocked;
+    /** 最后登录IP */
+    @TableField("login_ip")
+    private String loginIp;
 
-    @TableField("credentials_non_expired")
-    private Integer credentialsNonExpired;
+    /** 最后登录时间 */
+    private LocalDateTime loginDate;
 
-    @TableField("create_time")
-    private LocalDateTime createTime;
+    /** 备注 */
+    private String remark;
 
-    @TableField("update_time")
-    private LocalDateTime updateTime;
-
-    @TableField("deleted")
-    private Integer deleted;
-
-    /**
-     * 用户角色列表，非数据库字段
-     */
+    /** 角色列表（非数据库字段，查询时按需填充） */
     @TableField(exist = false)
     private List<SysRole> roles;
 
     /**
      * 获取用户权限列表
-     * 将角色编码转换为 Spring Security 的 GrantedAuthority
+     *
+     * <p>将角色编码（role_key）和权限码（perms）统一作为 GrantedAuthority 返回。
+     * 角色编码用于角色级校验（hasRole），权限码用于细粒度接口级校验（hasAuthority）。
+     *
+     * @return 角色编码 + 权限码的合集
      */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (roles == null || roles.isEmpty()) {
-            return List.of();
+        List<GrantedAuthority> authorities = new ArrayList<>();
+
+        if (roles != null && !roles.isEmpty()) {
+            // 1. 角色编码作为 GrantedAuthority（如 SUPER_ADMIN, GOODS_ADMIN）
+            authorities.addAll(roles.stream()
+                    .filter(r -> r.getRoleKey() != null)
+                    .map(r -> new SimpleGrantedAuthority(r.getRoleKey()))
+                    .collect(Collectors.toList()));
+
+            // 2. 权限码（perms）作为 GrantedAuthority（如 goods:get, orders:report）
+            authorities.addAll(roles.stream()
+                    .filter(r -> r.getMenus() != null)
+                    .flatMap(r -> r.getMenus().stream())
+                    .filter(m -> m.getPerms() != null && !m.getPerms().isEmpty())
+                    .map(m -> new SimpleGrantedAuthority(m.getPerms()))
+                    .distinct()
+                    .collect(Collectors.toList()));
         }
-        return roles.stream()
-                .map(role -> new SimpleGrantedAuthority(role.getRoleCode()))
-                .collect(Collectors.toList());
+
+        return authorities;
+    }
+
+    /**
+     * 用户名（Spring Security 身份标识）
+     * <p>使用 user_name 字段作为登录名
+     */
+    @Override
+    public String getUsername() {
+        return userName;
     }
 
     @Override
     public boolean isAccountNonExpired() {
-        return accountNonExpired != null && accountNonExpired == 1;
+        return true;
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return accountNonLocked != null && accountNonLocked == 1;
+        return true;
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return credentialsNonExpired != null && credentialsNonExpired == 1;
+        return true;
     }
 
+    /**
+     * 账户是否启用
+     * <p>status = '0' 表示正常，'1' 表示停用
+     */
     @Override
     public boolean isEnabled() {
-        return enabled != null && enabled == 1;
+        return "0".equals(status);
     }
 }

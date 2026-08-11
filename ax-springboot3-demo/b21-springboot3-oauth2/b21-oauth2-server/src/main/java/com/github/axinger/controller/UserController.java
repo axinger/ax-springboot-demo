@@ -51,13 +51,13 @@ public class UserController {
         SysUser user = sysUserService.findByUsername(principal.getName());
         Map<String, Object> userInfo = new HashMap<>();
         // sub 是 OIDC 标准 claim，表示用户唯一标识
-        userInfo.put("sub", user.getId().toString());
+        userInfo.put("sub", user.getUserId().toString());
         userInfo.put("name", user.getUsername());
         userInfo.put("email", user.getEmail());
-        userInfo.put("phone", user.getPhone());
-        userInfo.put("real_name", user.getRealName());
+        userInfo.put("phone", user.getPhoneNumber());
+        userInfo.put("nick_name", user.getNickName());
         if (user.getRoles() != null) {
-            userInfo.put("roles", user.getRoles().stream().map(r -> r.getRoleCode()).toList());
+            userInfo.put("roles", user.getRoles().stream().map(r -> r.getRoleKey()).toList());
         }
         return ResponseEntity.ok(userInfo);
     }

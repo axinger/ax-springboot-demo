@@ -21,9 +21,23 @@
             <artifactId>spring-boot-starter-test</artifactId>
         </dependency>
 
+        <!-- Thymeleaf：用于静态页面模板引擎 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.keycloak</groupId>
             <artifactId>keycloak-spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- spring-boot-configuration-processor：扫描 keycloak JAR 中的 spring-configuration-metadata.json，
+             使 IDE 能识别 keycloak.* 配置属性（自动补全 + 消除黄色警告）。optional 不传递到运行时。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
         </dependency>
 
     </dependencies>
