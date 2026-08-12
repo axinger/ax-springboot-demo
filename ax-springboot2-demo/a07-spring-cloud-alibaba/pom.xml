@@ -14,12 +14,11 @@
 
     <modules>
         <module>a07-01-nacos-demo</module>
+        <module>a07-02-mall-api</module>
         <module>a07-02-mall-gateway-app</module>
         <module>a07-02-mall-order-app</module>
         <module>a07-02-mall-payment-app</module>
         <module>a07-02-mall-sleuth</module>
-        <module>a07-02-mall-api</module>
-        <module>a07-02-mall-feign</module>
         <module>a07-07-alibaba-seata</module>
         <module>a07-08-alibaba-dubbo</module>
         <module>a07-10-alibaba-sentinel</module>
@@ -34,7 +33,7 @@
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
-                <artifactId>a07-02-mall-feign</artifactId>
+                <artifactId>a07-02-mall-api</artifactId>
                 <version>${axinger.version}</version>
             </dependency>
         </dependencies>

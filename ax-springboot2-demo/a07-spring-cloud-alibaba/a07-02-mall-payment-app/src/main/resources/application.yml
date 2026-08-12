@@ -1,7 +1,7 @@
 server:
   port: 10708
   servlet:
-    context-path: /payment
+    context-path: /payment-service
 
 spring:
   application:
@@ -20,3 +20,15 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+
+sa-token:
+  sign-many:
+    # 应用1：使用 md5
+    xm-shop:
+      secret-key: 0123456789abcdefg
+      digest-algo: md5
+    # 应用2：使用 sha256
+    xm-forum:
+      secret-key: 0123456789hijklmnopq
+      digest-algo: sha256

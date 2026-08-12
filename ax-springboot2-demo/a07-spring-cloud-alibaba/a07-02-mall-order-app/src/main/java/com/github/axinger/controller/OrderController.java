@@ -1,6 +1,7 @@
 package com.github.axinger.controller;
 
 import brave.Tracer;
+import com.github.axinger.api.payment.properties.PaymentApiProperties;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,11 +35,8 @@ public class OrderController {
     private RestTemplate restTemplate;
 
 
-    @Value("${server-url.nacos-payment-service}")
-    private String paymentURL;
-
-    @Value("${server-url.gateway-service}")
-    private String gatewayService;
+    @Autowired
+    private PaymentApiProperties paymentApiProperties;
 
 
     @Autowired
@@ -66,7 +64,7 @@ public class OrderController {
     @Operation(summary = "restTemplate方式,请求支付系统", description = "gatewayFeign")
     @GetMapping(value = "/nacos/{id}")
     public Object order(@PathVariable("id") Integer id) {
-        String url = paymentURL + "/payment/count/" + id;
+        String url = paymentApiProperties.getPaymentNacos() + "/payment/count/" + id;
         System.out.println("url = " + url);
 
         ///  泛型擦除
@@ -85,7 +83,7 @@ public class OrderController {
     @GetMapping(value = "/gateway/{id}")
     public Object order2(@PathVariable("id") Integer id) {
 
-        String url = gatewayService + "/payment/count/" + id;
+        String url = paymentApiProperties.getPaymentGateway() + "/payment/count/" + id;
         System.out.println("url = " + url);
         // 处理嵌套泛型
         HttpHeaders headers = new HttpHeaders();

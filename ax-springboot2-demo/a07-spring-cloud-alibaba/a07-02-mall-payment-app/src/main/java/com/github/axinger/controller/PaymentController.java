@@ -4,8 +4,8 @@ package com.github.axinger.controller;
 import brave.Tracer;
 import brave.propagation.TraceContext;
 import com.axing.common.response.dto.Result;
-import com.github.axinger.api.dto.PaymentDTO;
-import com.github.axinger.api.dto.PaymentVO;
+import com.github.axinger.api.payment.model.dto.PaymentDTO;
+import com.github.axinger.api.payment.model.vo.PaymentVO;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,8 +19,8 @@ import java.util.Map;
  * @author xing
  */
 @RestController
-@RequestMapping("/order")
-public class PaymentOrderController {
+@RequestMapping("/payment")
+public class PaymentController {
 
     @Value("${server.port}")
     private String port;
@@ -31,7 +31,7 @@ public class PaymentOrderController {
 
     @Operation(summary = "支付系统,订单")
     /// get请求分组dto参数
-    @GetMapping(value = "/payment1")
+    @GetMapping(value = "/test1")
     public Result<PaymentVO> payment1(@RequestHeader("Authorization") String token, @SpringQueryMap PaymentDTO dto) {
         String id = dto.getId();
         System.out.println("payment_id = " + id);
@@ -59,7 +59,7 @@ public class PaymentOrderController {
     }
 
     @Operation(summary = "支付系统,订单2")
-    @PostMapping(value = "/payment2")
+    @PostMapping(value = "/test1")
     public Result<PaymentVO> payment2(@RequestHeader("Authorization") String token, @RequestBody PaymentDTO dto) {
         String id = dto.getId();
         Result<PaymentVO> result = Result.success(PaymentVO.builder()

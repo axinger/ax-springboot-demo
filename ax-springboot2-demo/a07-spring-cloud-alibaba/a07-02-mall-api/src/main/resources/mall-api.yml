@@ -1,0 +1,34 @@
+call-api:
+  payment:
+    url: http://localhost:10708/payment
+  payment-server-name:
+    url: mall-payment-app
+  payment-gateway:
+    url: http://mall-gateway-app
+  payment-nacos:
+    url: http://mall-payment-app
+#    url: mall-payment-app # 走服务名
+#    url: http://mall-gateway-app/payment # 走 nacos 网关
+#    url: http://mall-payment-app # 走 nacos 注册服务
+
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+
+sa-token:
+  sign:
+    # API 接口签名秘钥 （随便乱摁几个字母即可）
+    secret-key: 0123456789abcdefg
+  sign-many:
+    # 应用1：使用 md5
+    xm-shop:
+      secret-key: 0123456789abcdefg
+      digest-algo: md5
+    # 应用2：使用 sha256
+    xm-forum:
+      secret-key: 0123456789hijklmnopq
+      digest-algo: sha256

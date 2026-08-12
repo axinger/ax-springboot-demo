@@ -4,11 +4,13 @@ spring:
   cloud:
     nacos:
       discovery: #服务中心
+        enabled: false
         server-addr: http://localhost:8848
         group: DEFAULT_GROUP
         namespace: dev
 
       config: #配置中心
+        enabled: false
         server-addr: http://localhost:8848
         namespace: dev
         username: nacos

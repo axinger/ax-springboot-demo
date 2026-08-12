@@ -1,4 +1,4 @@
-package com.github.axinger.api.dto;
+package com.github.axinger.api.payment.model.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class PaymentVO {
+public class PaymentDTO {
     private String id;
 }

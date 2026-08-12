@@ -72,19 +72,7 @@
 
         <dependency>
             <groupId>com.github.axinger</groupId>
-            <artifactId>a07-02-mall-feign</artifactId>
-        </dependency>
-
-
-        <!--        这个目前只能用1.7.0-->
-        <!--        <dependency>-->
-        <!--            <groupId>org.springdoc</groupId>-->
-        <!--            <artifactId>springdoc-openapi-ui</artifactId>-->
-        <!--        </dependency>-->
-
-        <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-openapi3-spring-boot-starter</artifactId>
+            <artifactId>a07-02-mall-api</artifactId>
         </dependency>
     </dependencies>
 
