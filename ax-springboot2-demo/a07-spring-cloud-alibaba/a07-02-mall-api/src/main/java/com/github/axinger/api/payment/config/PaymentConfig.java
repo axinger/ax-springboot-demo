@@ -1,8 +1,6 @@
 package com.github.axinger.api.payment.config;
 
-import cn.dev33.satoken.config.SaTokenConfig;
-import cn.dev33.satoken.sign.template.SaSignUtil;
-import cn.hutool.core.util.ObjUtil;
+import cn.dev33.satoken.sign.template.SaSignMany;
 import com.axing.common.json.util.JsonUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.axinger.api.payment.properties.PaymentApiProperties;
@@ -11,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,38 +18,17 @@ public class PaymentConfig {
 
 
     @Bean
-//    @RefreshScope
-    public RequestInterceptor paymentOrderInterceptor(PaymentApiProperties paymentApiProperties) {
+    public RequestInterceptor paymentConfigRequestInterceptor(PaymentApiProperties paymentApiProperties) {
         return template -> {
-            String path = template.path();
-
-
-            Map<String, Collection<String>> headers = template.headers();
-            Collection<String> authorization = headers.get("Authorization");
-            log.info("openfeign拦截器:authorization={}", authorization);
-            if (ObjUtil.isNotEmpty(authorization)) {
-                template.removeHeader("Authorization");
-                for (String string : authorization) {
-                    if (!string.startsWith("Bearer ")) {
-                        template.header("Authorization", "Bearer " + string);
-                    }
-                }
-            }
-
+            // URL 由 @FeignClient(url = "${call-api.payment.url}") 配置，拦截器只负责签名
 
             String url = paymentApiProperties.getPayment().getUrl();
-
-            log.info("openfeign拦截器:url={},path={}", url, path);
             template.target(url);
 
-            //            template.header("Authorization", "Bearer " + "Refund");
-            //            String url = template.url();
-            //            String originalPath = template.path();
-            //            template.uri(contextPath+url + originalPath);
-
+            // 2. 收集所有参数（Query + Body）用于签名计算
             Map<String, Object> paramsMap = new HashMap<>();
 
-            // 1. 提取 GET 请求的 Query 参数
+            // 提取 GET 请求的 Query 参数
             if (template.queries() != null) {
                 template.queries().forEach((key, values) -> {
                     if (values != null && !values.isEmpty()) {
@@ -61,7 +37,7 @@ public class PaymentConfig {
                 });
             }
 
-            // 2. 提取 POST 请求的 Body 参数（JSON）
+            // 提取 POST 请求的 Body 参数（JSON）
             if (template.body() != null && template.body().length > 0) {
                 try {
                     String bodyStr = new String(template.body(), StandardCharsets.UTF_8);
@@ -71,33 +47,24 @@ public class PaymentConfig {
                         paramsMap.putAll(bodyMap);
                     }
                 } catch (Exception e) {
-                    // 如果 Body 不是 JSON 格式，忽略解析异常
+                    // Body 不是 JSON 格式，忽略
                 }
             }
 
-            // 3. 【核心】使用 Sa-Token 生成签名，并直接追加到 URL 的 Query 参数中
-            // addSignParamsAndJoin 会自动加入 timestamp, nonce, sign 并返回拼接好的字符串
-//                String signParamStr = SaSignUtil.addSignParamsAndJoin(paramsMap);
-            Map<String, Object> signParams = SaSignUtil.addSignParams(paramsMap);
+            // 3. 使用 Sa-Token 多应用签名（xm-shop 模板）
+            Map<String, Object> signParams = SaSignMany
+                    .getSignTemplate("xm-shop")
+                    .addSignParams(paramsMap);
 
-            SaTokenConfig saTokenConfig = new SaTokenConfig();
+            // 4. 追加签名参数（timestamp, nonce, sign）
+            // 注意：不需要清除原始参数，Sa-Token 的 checkRequest 会重新提取所有参数验证
+            template.query("timestamp", String.valueOf(signParams.get("timestamp")));
+            template.query("nonce", String.valueOf(signParams.get("nonce")));
+            template.query("sign", String.valueOf(signParams.get("sign")));
 
-
-            // 创建签名示例：指定使用 xm-shop 的 secret-key 和 md5 算法
-//                String signParamStr = SaSignMany.getSignTemplate("xm-shop").addSignParamsAndJoin(paramsMap);
-            // 将生成的签名参数拼接到请求 URL 后面
-            // 如果原 URL 已经有参数，Sa-Token 会自动处理 '&' 拼接
-//                template.uri(template.url() + "?" + signParamStr);
-
-            // 3. 【核心修正】使用 Sa-Token 生成签名参数 Map（不直接拼接字符串）
-//            Map<String, Object> signParams = SaSignMany.getSignTemplate("xm-shop").addSignParams(paramsMap);
-
-            // 4. 【安全拼接】使用 Feign 原生 API 逐个追加到 URL 参数中
-            // Feign 底层会自动判断使用 '?' 还是 '&'，彻底避免拼接错误
-            signParams.forEach((key, value) ->
-                    template.query(key, value.toString())
-            );
-
+            log.debug("签名已追加: timestamp={}, sign={}...",
+                    signParams.get("timestamp"),
+                    String.valueOf(signParams.get("sign")).substring(0, 10));
         };
     }
 }

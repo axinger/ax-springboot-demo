@@ -15,21 +15,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 @Tag(name = "支付系统,支付")
-// @FeignClient configuration 指定的配置类不要加@Configuration，如果加了@Configuration注解，那这个配置类就是一个全局配置类。
 @Component
-@FeignClient(value = "PaymentApi",
-//        path = "/payment",
-//        contextId = "PaymentOrderApi",
+@FeignClient(
+        value = "PaymentApi",
+        url = "XX",
         configuration = PaymentConfig.class)
 @Import(PaymentConfig.class)
-//@RequestMapping("/payment")
 public interface PaymentApi {
 
     @Operation(summary = "支付系统,订单,payment1")
-    /// get请求分组dto参数
     @GetMapping(value = "/test1")
     Result<PaymentVO> payment1(@RequestHeader("Authorization") String token, @SpringQueryMap PaymentDTO dto);
-
 
     @Operation(summary = "支付系统,订单,payment2")
     @GetMapping(value = "/test2")

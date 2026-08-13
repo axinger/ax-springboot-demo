@@ -1,0 +1,47 @@
+# =============================================================
+# 服务间调用认证配置示例
+# 两个服务（A 调用方、B 被调方）都需要配置，secret/key 必须一致
+# =============================================================
+
+# --- JWT 方案 ---
+service:
+  auth:
+    jwt:
+      enabled: true
+      # 共享密钥：两服务必须完全一致，生产环境应从 Vault/配置中心获取
+      secret: "my-shared-secret-key-32bytes-long!!"
+      # 签发者：本服务标识
+      issuer: "order-service"
+      # 接收方：目标服务标识
+      audience: "user-service"
+      # Token 有效期（秒）
+      expire-seconds: 300
+      # 请求头名称
+      header-name: "X-Service-Token"
+      # 受保护的路径
+      path-patterns:
+        - "/api/internal/**"
+      exclude-path-patterns:
+        - "/api/internal/health"
+
+    # --- API Key 方案 ---
+    api-key:
+      enabled: true
+      header-api-key: "X-Api-Key"
+      header-timestamp: "X-Timestamp"
+      header-signature: "X-Signature"
+      # 时间戳容差（秒），防重放
+      timestamp-tolerance: 300
+      # 信任的调用方列表（生产环境应存数据库/Vault）
+      trusted-services:
+        - key: "order-key-001"
+          secret: "order-secret-001"
+          name: "订单服务"
+        - key: "inventory-key-001"
+          secret: "inventory-secret-001"
+          name: "库存服务"
+        - key: "payment-key-001"
+          secret: "payment-secret-001"
+          name: "支付服务"
+      path-patterns:
+        - "/api/internal/**"

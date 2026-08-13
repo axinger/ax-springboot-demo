@@ -57,15 +57,31 @@ public class CallPaymentController {
     @Operation(summary = "订单系统,调用退货订单1")
     @GetMapping(value = "/refund/test1")
     public Object refund(Integer id) {
-        return refundApi.test1(id);
+        try {
+            return refundApi.test1(id);
+        } catch (Exception e) {
+            log.error("调用退款接口异常", e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", e.getClass().getSimpleName());
+            error.put("message", e.getMessage());
+            return error;
+        }
     }
 
     @Operation(summary = "订单系统,调用退货订单2")
     @GetMapping(value = "/refund/test2")
     public Object test2(Integer id) {
-        Map<String, Object> map = new HashMap<>(16);
-        map.put("id", id);
-        return refundApi.test2(map);
+        try {
+            Map<String, Object> map = new HashMap<>(16);
+            map.put("id", id);
+            return refundApi.test2(map);
+        } catch (Exception e) {
+            log.error("调用退款接口2异常", e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", e.getClass().getSimpleName());
+            error.put("message", e.getMessage());
+            return error;
+        }
     }
 
 

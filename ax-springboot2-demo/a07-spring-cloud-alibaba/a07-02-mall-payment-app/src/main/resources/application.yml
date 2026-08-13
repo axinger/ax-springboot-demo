@@ -6,6 +6,10 @@ server:
 spring:
   application:
     name: mall-payment-app
+  config:
+    # 导入 mall-api.yml 共享签名配置（sign-many）
+    import:
+      - classpath:mall-api.yml
   zipkin:
     base-url: http://hadoop135:9411/
     sender:
@@ -22,13 +26,4 @@ springdoc:
     path: /swagger-ui.html
 
 
-sa-token:
-  sign-many:
-    # 应用1：使用 md5
-    xm-shop:
-      secret-key: 0123456789abcdefg
-      digest-algo: md5
-    # 应用2：使用 sha256
-    xm-forum:
-      secret-key: 0123456789hijklmnopq
-      digest-algo: sha256
+# sa-token 签名配置已通过 spring.config.import 从 mall-api.yml 引入

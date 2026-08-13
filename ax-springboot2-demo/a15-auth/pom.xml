@@ -15,6 +15,7 @@
     <modules>
         <module>a1501-auth-db</module>
         <module>a15-04-shiro</module>
+        <module>a1502-service-auth</module>
     </modules>
 
 

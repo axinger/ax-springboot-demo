@@ -1,6 +1,6 @@
 call-api:
   payment:
-    url: http://localhost:10708/payment
+    url: http://localhost:10708/payment-service    # 包含 context-path
   payment-server-name:
     url: mall-payment-app
   payment-gateway:

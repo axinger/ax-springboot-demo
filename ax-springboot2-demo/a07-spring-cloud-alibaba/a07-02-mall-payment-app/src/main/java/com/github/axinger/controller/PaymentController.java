@@ -3,6 +3,7 @@ package com.github.axinger.controller;
 
 import brave.Tracer;
 import brave.propagation.TraceContext;
+import cn.dev33.satoken.sign.annotation.SaCheckSign;
 import com.axing.common.response.dto.Result;
 import com.github.axinger.api.payment.model.dto.PaymentDTO;
 import com.github.axinger.api.payment.model.vo.PaymentVO;
@@ -20,6 +21,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/payment")
+@SaCheckSign(appid = "xm-shop")
 public class PaymentController {
 
     @Value("${server.port}")
