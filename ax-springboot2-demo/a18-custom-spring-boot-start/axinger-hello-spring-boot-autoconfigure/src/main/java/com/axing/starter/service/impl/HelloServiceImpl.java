@@ -2,28 +2,29 @@ package com.axing.starter.service.impl;
 
 import com.axing.starter.bean.HelloProperties;
 import com.axing.starter.service.HelloService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * HelloService 默认实现类
+ * <p>
+ * 保持纯净，不依赖任何 Spring 注解，由 {@link com.axing.starter.auto.HelloServiceAutoConfiguration}
+ * 负责将其注册为 Spring Bean。
+ *
  * @author xing
- * @version 1.0.0
- * @ClassName HelloServiceImpl.java
- * @description TODO
- * @createTime 2022年06月30日 13:36:00
  */
-
-/**
- * 默认不要放在容器中
- */
+@Slf4j
+@RequiredArgsConstructor
 public class HelloServiceImpl implements HelloService {
 
     private final HelloProperties helloProperties;
 
-    public HelloServiceImpl(HelloProperties helloProperties) {
-        this.helloProperties = helloProperties;
-    }
+//    public HelloServiceImpl(HelloProperties helloProperties) {
+//        this.helloProperties = helloProperties;
+//    }
 
     @Override
     public Map<String, Object> sayHello(String param) {

@@ -1,10 +1,15 @@
+# 演示按需加载 + 支付方式切换
 axinger:
   hello:
-    age: -10
+    enabled: true          # 启用 Hello 功能
     name: tom
+    age: -10
+  msg:
+    enabled: false         # 关闭 Msg 功能，MsgAutoConfiguration 不会加载
+  payment:
+    enabled: true          # 启用 Payment 功能
+    channel: alipay        # 支付方式：alipay(支付宝) / wechat(微信)
+    timeout: 30
 
-
-
-
-
-
+server:
+  port: 8080

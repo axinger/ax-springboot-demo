@@ -10,21 +10,34 @@
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>axinger-spring-boot-starter</artifactId>
-
-    <name>阿星自定义启动</name>
+    <name>阿星自定义启动器</name>
+    <description>
+        依赖聚合模块（纯 pom），对外作为统一的依赖入口。
+        聚合所有功能子模块（hello、msg、payment 等），使用者只需引入此 starter，
+        然后通过 axinger.xxx.enabled 开关按需启用具体功能。
+    </description>
 
     <dependencies>
+        <!-- Hello 功能模块 -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter</artifactId>
+            <groupId>com.github.axinger</groupId>
+            <artifactId>axinger-hello-spring-boot-autoconfigure</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
-        <!-- 自定义 yml 提示, 后缀为.yml,而不是yaml-->
+        <!-- Msg 功能模块 -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-configuration-processor</artifactId>
-            <optional>true</optional>
+            <groupId>com.github.axinger</groupId>
+            <artifactId>axinger-msg-spring-boot-autoconfigure</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
+        <!-- Payment 功能模块 -->
+        <dependency>
+            <groupId>com.github.axinger</groupId>
+            <artifactId>axinger-payment-spring-boot-autoconfigure</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
+
 </project>

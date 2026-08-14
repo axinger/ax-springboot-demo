@@ -1,29 +1,26 @@
 package com.github.axinger.config;
 
 
-import com.axing.starter.bean.HelloProperties;
 import com.axing.starter.service.HelloService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * 演示：使用者通过自定义 Bean 覆盖 Starter 的默认实现
+ * <p>
+ * 由于 Starter 中的 HelloServiceAutoConfiguration 使用了
+ * {@code @ConditionalOnMissingBean(HelloService.class)}，
+ * 当此处定义了自己的 HelloService Bean 后，Starter 的默认实现将不会生效。
+ */
 @Slf4j
 @Configuration
-@EnableConfigurationProperties(HelloProperties.class)// 默认把HelloProperties 放入容器中
 public class HelloService2AutoConfiguration {
 
-    /**
-     * 重写 ConditionalOnMissingBean
-     *
-     * @return
-     */
-
     @Bean
-//    @ConditionalOnMissingBean(HelloService.class)
     public HelloService helloService() {
         HelloService helloService = new HelloService2();
-        log.info("重写HelloService={}", helloService);
+        log.info("自定义覆盖 HelloService={}", helloService);
         return helloService;
     }
 

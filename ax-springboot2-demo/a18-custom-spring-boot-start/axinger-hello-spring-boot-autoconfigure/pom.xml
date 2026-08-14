@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>a18-custom-spring-boot-start</artifactId>
+        <groupId>com.github.axinger</groupId>
+        <version>2026.09.01-2.7</version>
+    </parent>
+
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>axinger-hello-spring-boot-autoconfigure</artifactId>
+    <name>阿星 Hello 自动配置模块</name>
+    <description>
+        Hello 功能自动配置模块，提供 HelloService 及相关的自动配置。
+        演示按功能拆分的 autoconfigure 子模块。
+    </description>
+
+    <dependencies>
+        <!-- Spring Boot 自动配置核心 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- 自定义 yml 提示, 后缀为.yml,而不是yaml-->
+        <!-- 引入此依赖可在编译时生成元数据，使使用者在编写 application.yml 时获得属性自动补全提示 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+    </dependencies>
+
+</project>

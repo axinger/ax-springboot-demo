@@ -10,8 +10,18 @@
     <modelVersion>4.0.0</modelVersion>
     <packaging>pom</packaging>
     <artifactId>a18-custom-spring-boot-start</artifactId>
+    <description>
+        Spring Boot 自定义 Starter 开发示例。
+        演示"多个功能 autoconfigure 模块 → 一个 starter 统一聚合 → 使用者按需加载"的架构。
+    </description>
     <modules>
+        <!-- 功能 autoconfigure 子模块（可按需新增 axinger-xxx-spring-boot-autoconfigure） -->
+        <module>axinger-hello-spring-boot-autoconfigure</module>
+        <module>axinger-msg-spring-boot-autoconfigure</module>
+        <module>axinger-payment-spring-boot-autoconfigure</module>
+        <!-- 依赖聚合模块（纯 pom）：对外统一入口，聚合所有功能子模块 -->
         <module>axinger-spring-boot-starter</module>
+        <!-- 演示模块：展示如何按需加载 -->
         <module>custom-spring-boot-start-demo</module>
     </modules>
 
