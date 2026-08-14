@@ -4,72 +4,40 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!--
+        聚合构建模块（Aggregator）
+        - 只负责构建顺序，不被任何子模块继承
+        - 通过导入 axinger-dependencies BOM 获得统一版本管理
+        - 子模块的 parent 指向 axinger-dependencies
+    -->
     <groupId>com.github.axinger</groupId>
     <artifactId>axinger-modules-parent</artifactId>
     <version>2026.09.01-2.7</version>
     <packaging>pom</packaging>
-    <name>axinger-modules-${project.version}</name>
+    <name>Axinger Modules Aggregator</name>
+    <description>Axinger 模块聚合构建，统一管理所有子模块的构建顺序</description>
 
-    <properties>
-        <java.version>21</java.version>
-        <maven.compiler.source>${java.version}</maven.compiler.source>
-        <maven.compiler.target>${java.version}</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+    <!-- 导入 BOM 获得版本管理 -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.github.axinger</groupId>
+                <artifactId>axinger-dependencies</artifactId>
+                <version>${project.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <!-- 聚合所有模块 -->
     <modules>
-        <!-- BOM must be first to provide dependency management -->
-        <module>axinger-all</module>
+        <!-- BOM 必须最先构建 -->
+        <module>axinger-dependencies</module>
         <!-- 主要功能模块 -->
         <module>axinger-common</module>
         <module>axinger-config</module>
         <module>axinger-cloud</module>
     </modules>
-
-    <build>
-        <plugins>
-            <!-- 强制 JDK 21 编译 -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
-                <configuration>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
-                    <release>${java.version}</release>
-                    <encoding>${project.build.sourceEncoding}</encoding>
-                </configuration>
-            </plugin>
-
-            <!-- 源码插件 -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-source-plugin</artifactId>
-                <version>3.2.1</version>
-                <executions>
-                    <execution>
-                        <configuration>
-                            <attach>true</attach>
-                        </configuration>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>jar</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <!-- 版本管理插件 -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>versions-maven-plugin</artifactId>
-                <version>2.15.0</version>
-                <configuration>
-                    <generateBackupPoms>false</generateBackupPoms>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 
 </project>

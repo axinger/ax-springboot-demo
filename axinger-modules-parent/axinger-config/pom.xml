@@ -3,37 +3,27 @@
          xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>com.github.axinger</groupId>
+
+    <!-- parent 指向 BOM，获得版本管理和插件配置 -->
+    <parent>
+        <groupId>com.github.axinger</groupId>
+        <artifactId>axinger-dependencies</artifactId>
+        <version>2026.09.01-2.7</version>
+        <relativePath>../axinger-dependencies/pom.xml</relativePath>
+    </parent>
+
     <artifactId>axinger-config</artifactId>
-    <version>2026.09.01-2.7</version>
     <packaging>pom</packaging>
     <name>阿星config配置</name>
     <description>Axinger spring boot auto configuration starters</description>
 
-    <properties>
-        <java.version>21</java.version>
-        <maven.compiler.source>${java.version}</maven.compiler.source>
-        <maven.compiler.target>${java.version}</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <spring-boot.version>2.7.18</spring-boot.version>
-    </properties>
-
+    <!-- 导入 Spring Boot BOM 管理 Spring Boot 相关依赖版本 -->
     <dependencyManagement>
         <dependencies>
-            <!-- Spring Boot BOM -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
-                <version>${spring-boot.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- Axinger BOM - 管理所有 axinger 模块版本 -->
-            <dependency>
-                <groupId>com.github.axinger</groupId>
-                <artifactId>axinger-all</artifactId>
-                <version>${project.version}</version>
+                <version>2.7.18</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
