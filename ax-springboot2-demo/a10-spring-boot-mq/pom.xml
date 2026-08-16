@@ -18,6 +18,8 @@
         <module>a10-03-rocketmq-demo</module>
         <module>a10-04-pulsar-demo</module>
         <module>a10-02-rabbitmq-delay</module>
+        <module>a10-02-rabbitmq-mqtt</module>
+        <module>a10-02-rabbitmq-ws</module>
     </modules>
 
 </project>

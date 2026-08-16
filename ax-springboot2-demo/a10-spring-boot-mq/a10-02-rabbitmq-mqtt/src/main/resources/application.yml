@@ -1,0 +1,23 @@
+server:
+  port: 11021
+
+spring:
+  application:
+    name: a10-02-rabbitmq-mqtt
+
+# RabbitMQ MQTT 插件配置
+# docker 部署需开启 rabbitmq_mqtt 插件，默认端口 1883
+# rabbitmq-plugins enable rabbitmq_mqtt
+axinger:
+  mqtt:
+    url: tcp://localhost:1883
+    username: admin
+    password: 123456
+    client-id: ${spring.application.name}
+    qos: 1
+    retained: false
+    completion-timeout: 3000
+    consumer-topics:
+      - iot/telemetry/+
+      - iot/status/+
+      - iot/#

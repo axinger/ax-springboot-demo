@@ -1,0 +1,19 @@
+server:
+  port: 11022
+
+spring:
+  application:
+    name: a10-02-rabbitmq-ws
+
+# RabbitMQ STOMP 客户端配置
+# 前端直接连 ws://localhost:15674/ws (RabbitMQ WebSocket STOMP 插件)
+# Java 后端作为 STOMP 客户端连接同一 broker
+axinger:
+  stomp:
+    url: ws://localhost:15674/ws
+    login: admin
+    passcode: 123456
+    virtual-host: /
+    subscriptions:
+      - /topic/chat
+      - /topic/notice
