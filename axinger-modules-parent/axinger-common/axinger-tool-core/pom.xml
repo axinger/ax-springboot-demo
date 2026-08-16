@@ -11,5 +11,12 @@
 
     <artifactId>axinger-tool-core</artifactId>
 
+    <dependencies>
+        <!-- SLF4J API，用于 MessageFormatter 字符串格式化 -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+    </dependencies>
 
 </project>

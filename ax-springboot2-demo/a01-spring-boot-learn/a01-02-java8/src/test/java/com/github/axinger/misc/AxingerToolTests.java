@@ -1,6 +1,6 @@
 package com.github.axinger.misc;
 
-import com.github.axinger.tool.util.StringUtil;
+import com.github.axinger.core.util.StringUtil;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
