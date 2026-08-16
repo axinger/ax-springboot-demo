@@ -4,7 +4,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @Data
-@ConfigurationProperties(prefix = "axinger.cloud")
+@ConfigurationProperties(prefix = "axinger.cloud.fetch-gateway")
 public class FetchGatewayProperties {
 
     /**
@@ -21,6 +21,6 @@ public class FetchGatewayProperties {
     /**
      * 经过网关秘钥value
      */
-    private String fetchGatewayValue = "ABC123";
+    private String fetchGatewayValue;
 }
 

@@ -18,12 +18,12 @@ import java.util.Date;
 public class JwtHelper {
 
 
-    private static final String signKey = "abc123";
-    private static final long tokenExpires = 24 * 60 * 60;//一天
+    static String signKey = "abc123";
+    static long tokenExpires = 24 * 60 * 60;//一天，单位：秒
     private static final String AuthorizationPrefix = "Bearer ";
     //    private static final String userId = "userId";
-    private static final String usernameKey = "userName ";
-    private static final String expireTime = "expireTime ";
+    private static final String usernameKey = "userName";
+    private static final String expireTime = "expireTime";
 
     /**
      * 签发JWT
@@ -31,7 +31,7 @@ public class JwtHelper {
     public static String createToken(String id, String userName) {
 
         DateTime signTime = DateTime.now();
-        Date expiryDate = new Date(signTime.getTime() + tokenExpires); // 1 天有效期
+        Date expiryDate = new Date(signTime.getTime() + tokenExpires * 1000); // 1 天有效期
 
         String jwt = Jwts.builder()
                 .setIssuer("axing")

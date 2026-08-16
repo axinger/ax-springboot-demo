@@ -59,8 +59,6 @@ public class Jackson2ObjectMapperConfig {
                 /// 会全局修改 时间格式,包含post请求解析器
                 JavaTimeModule javaTimeModule = new JavaTimeModule();
                 javaTimeModule.addSerializer(LocalDateTime.class, new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(properties.getDateFormat())));
-
-                javaTimeModule.addSerializer(LocalDateTime.class, new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(properties.getDateFormat())));
                 javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(properties.getDateFormat())));
                 builder.modulesToInstall(javaTimeModule);
             }

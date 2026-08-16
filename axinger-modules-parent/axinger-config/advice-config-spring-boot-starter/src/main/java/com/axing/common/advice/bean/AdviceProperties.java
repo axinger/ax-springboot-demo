@@ -34,22 +34,14 @@ public class AdviceProperties {
      * @return
      */
     public Set<String> filterPackageAllSet() {
-        return new HashSet<>() {{
-            add("springfox.documentation");
-            add("org.springframework");
-            add("org.springdoc");
-            if (ObjUtil.isNotEmpty(filterPackage)) {
-                addAll(filterPackage);
-            }
-        }};
-        // return new ArrayList<>() {{
-        //     add("springfox.documentation");
-        //     add("org.springframework");
-        //     add("org.springdoc");
-        //     if (ObjUtil.isNotEmpty(filterPackage)) {
-        //         addAll(filterPackage);
-        //     }
-        // }};
+        Set<String> set = new HashSet<>();
+        set.add("springfox.documentation");
+        set.add("org.springframework");
+        set.add("org.springdoc");
+        if (ObjUtil.isNotEmpty(filterPackage)) {
+            set.addAll(filterPackage);
+        }
+        return set;
     }
 
 }

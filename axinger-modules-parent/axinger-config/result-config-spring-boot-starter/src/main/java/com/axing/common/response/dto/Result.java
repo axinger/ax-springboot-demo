@@ -42,12 +42,14 @@ public class Result<T> implements Serializable {
         return Result.<T>builder()
                 .code(200)
                 .data(data)
+                .success(true)
                 .build();
     }
 
     public static <T> Result<T> success() {
         return Result.<T>builder()
                 .code(200)
+                .success(true)
                 .build();
     }
 

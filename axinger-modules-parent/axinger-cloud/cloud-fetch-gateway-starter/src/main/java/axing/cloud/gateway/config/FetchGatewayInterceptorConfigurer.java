@@ -16,7 +16,10 @@ public class FetchGatewayInterceptorConfigurer implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         FetchGatewayInterceptor interceptor = new FetchGatewayInterceptor(properties);
-        registry.addInterceptor(interceptor).order(-1);
+        registry.addInterceptor(interceptor)
+                .order(-1)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/actuator/**", "/error");
     }
 }
 

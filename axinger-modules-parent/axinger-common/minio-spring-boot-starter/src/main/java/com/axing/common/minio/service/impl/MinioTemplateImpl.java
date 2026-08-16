@@ -191,8 +191,9 @@ public class MinioTemplateImpl implements MinioTemplate {
             PutObjectArgs args = PutObjectArgs.builder()
                     .bucket(bucketName)
                     .object(objectName)
-                    // 文件流，文件大小，分片大小（通常为 -1，自动推断，若手动填写，必须在 5M -5G 之间）
-                    .stream(inputStream, inputStream.available(), -1)
+                    // 文件流，文件大小，分片大小（-1 表示自动推断，若手动填写，必须在 5M -5G 之间）
+                    // 注意：inputStream.available() 不返回完整文件大小，因此传 -1 让 MinIO 自动处理
+                    .stream(inputStream, -1, -1)
                     .contentType(contentType)
                     .build();
 
@@ -404,7 +405,7 @@ public class MinioTemplateImpl implements MinioTemplate {
     @Override
     public String copyObject(String sourceBucket, String source, String targetBucket, String target) {
         try {
-            ObjectWriteResponse response = minioClient.copyObject(CopyObjectArgs.builder().bucket(sourceBucket).object(target).source(CopySource.builder().bucket(targetBucket).object(source).build()).build());
+            ObjectWriteResponse response = minioClient.copyObject(CopyObjectArgs.builder().bucket(targetBucket).object(target).source(CopySource.builder().bucket(sourceBucket).object(source).build()).build());
             log.info("minio复制文件成功 source = {},target = {}", source, target);
             return response.object();
         } catch (MinioException e) {
@@ -568,7 +569,7 @@ public class MinioTemplateImpl implements MinioTemplate {
                 chunkPaths.add(item.get().objectName());
             }
             if (sort) {
-                return chunkPaths.stream().distinct().collect(Collectors.toList());
+                return chunkPaths.stream().sorted().collect(Collectors.toList());
             }
             return chunkPaths;
         } catch (MinioException e) {

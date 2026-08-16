@@ -35,10 +35,13 @@ public class UploadFileBO {
     /**
      * 全路径
      */
-    private String fullPath = getFullPath();
+    private String fullPath;
 
     public String getFullPath() {
-        return StrUtil.format("{}/{}/{}", MinioAutoConfig.MINIO_HOST, bucket, object);
+        if (fullPath == null) {
+            fullPath = StrUtil.format("{}/{}/{}", MinioAutoConfig.MINIO_HOST, bucket, object);
+        }
+        return fullPath;
     }
 
 }

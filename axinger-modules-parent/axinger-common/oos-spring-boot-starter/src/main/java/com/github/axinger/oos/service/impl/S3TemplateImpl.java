@@ -160,7 +160,7 @@ public record S3TemplateImpl(S3Client s3Client, S3Presigner s3Presigner) impleme
     @SneakyThrows
     @Override
     public PutObjectResponse putObject(String bucketName, String objectName, InputStream stream, String contextType) {
-        return putObject(bucketName, objectName, stream, stream.available(), contextType);
+        return putObject(bucketName, objectName, stream, -1L, contextType);
     }
 
     /**
@@ -169,7 +169,7 @@ public record S3TemplateImpl(S3Client s3Client, S3Presigner s3Presigner) impleme
     @SneakyThrows
     @Override
     public PutObjectResponse putObject(String bucketName, String objectName, InputStream stream) {
-        return putObject(bucketName, objectName, stream, stream.available(), "application/octet-stream");
+        return putObject(bucketName, objectName, stream, -1L, "application/octet-stream");
     }
 
     /**
@@ -435,6 +435,13 @@ public record S3TemplateImpl(S3Client s3Client, S3Presigner s3Presigner) impleme
         }
 
         try {
+            // 无法预知流大小时，先读取到字节数组
+            if (size <= 0) {
+                byte[] bytes = IoUtils.toByteArray(stream);
+                size = bytes.length;
+                stream = new ByteArrayInputStream(bytes);
+            }
+
             PutObjectRequest putObjectRequest = PutObjectRequest.builder()
                     .bucket(bucketName)
                     .key(objectName)

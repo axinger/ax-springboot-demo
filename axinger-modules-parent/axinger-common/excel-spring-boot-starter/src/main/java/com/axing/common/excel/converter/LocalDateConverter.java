@@ -31,7 +31,6 @@ public class LocalDateConverter implements Converter<LocalDate> {
 
     @Override
     public LocalDate convertToJavaData(ReadCellData<?> cellData, ExcelContentProperty contentProperty, GlobalConfiguration globalConfiguration) throws Exception {
-        System.out.println("cellData.getStringValue() = " + cellData);
         if (cellData.getType().equals(CellDataTypeEnum.NUMBER)) {
             LocalDate localDate = LocalDate.of(1900, 1, 1);
             // execl有些奇怪的bug, 导致日期数差2
@@ -46,8 +45,6 @@ public class LocalDateConverter implements Converter<LocalDate> {
 
     @Override
     public WriteCellData<?> convertToExcelData(LocalDate value, ExcelContentProperty contentProperty, GlobalConfiguration globalConfiguration) throws Exception {
-
-        System.out.println("value = " + value);
 
         return new WriteCellData(value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
     }

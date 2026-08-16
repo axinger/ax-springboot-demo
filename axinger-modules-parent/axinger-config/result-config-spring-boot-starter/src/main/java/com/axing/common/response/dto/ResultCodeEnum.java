@@ -22,7 +22,7 @@ public enum ResultCodeEnum implements Serializable {
 
     DATA_ERROR(204, "数据异常"),
 
-    ATA_UPDATE_ERROR(205, "数据版本异常"),
+    DATA_UPDATE_ERROR(205, "数据版本异常"),
 
     LOGIN_AUTH(208, "未登陆"),
 

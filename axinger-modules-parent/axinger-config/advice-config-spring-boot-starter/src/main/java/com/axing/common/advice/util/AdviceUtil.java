@@ -25,11 +25,14 @@ public class AdviceUtil {
         if (adviceProperties.getFilterClass().contains(declaringClass.getName())) {
             return false;
         }
-        // 检查注解是否存在
-        if (methodParameter.getDeclaringClass().isAnnotationPresent(IgnoreResponseAdvice.class)) {
+        // 检查类上的注解，只有 value=true 时才忽略
+        IgnoreResponseAdvice classAnnotation = methodParameter.getDeclaringClass().getAnnotation(IgnoreResponseAdvice.class);
+        if (classAnnotation != null && classAnnotation.value()) {
             return false;
         }
-        if (Objects.requireNonNull(methodParameter.getMethod()).isAnnotationPresent(IgnoreResponseAdvice.class)) {
+        // 检查方法上的注解，只有 value=true 时才忽略
+        IgnoreResponseAdvice methodAnnotation = Objects.requireNonNull(methodParameter.getMethod()).getAnnotation(IgnoreResponseAdvice.class);
+        if (methodAnnotation != null && methodAnnotation.value()) {
             return false;
         }
         return true;

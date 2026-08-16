@@ -9,6 +9,8 @@ import java.io.PrintWriter;
 
 public class ResponseUtil {
 
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     @SneakyThrows
     public static <T> void writeFail(HttpServletResponse response, Result<T> result) {
         write(response, HttpServletResponse.SC_UNAUTHORIZED, result);
@@ -28,8 +30,7 @@ public class ResponseUtil {
 
         // 使用try-with-resources确保资源正确关闭
         try (PrintWriter out = response.getWriter()) {
-            ObjectMapper objectMapper = new ObjectMapper();
-            out.write(objectMapper.writeValueAsString(result));
+            out.write(OBJECT_MAPPER.writeValueAsString(result));
             out.flush();
         }
     }

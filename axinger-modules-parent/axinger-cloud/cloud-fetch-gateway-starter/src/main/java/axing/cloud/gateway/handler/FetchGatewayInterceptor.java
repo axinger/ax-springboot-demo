@@ -27,7 +27,8 @@ public class FetchGatewayInterceptor implements HandlerInterceptor {
         if (ObjectUtil.equals(gatewayToken, token)) {
             return true;
         } else {
-            throw new RuntimeException("请通过网关访问资源");
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "请通过网关访问资源");
+            return false;
         }
     }
 

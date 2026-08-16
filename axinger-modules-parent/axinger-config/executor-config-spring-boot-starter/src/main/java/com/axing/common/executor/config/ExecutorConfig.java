@@ -62,7 +62,6 @@ public class ExecutorConfig implements AsyncConfigurer {
      * @return
      */
     @Override
-    @Bean
     @Primary
     public Executor getAsyncExecutor() {
 

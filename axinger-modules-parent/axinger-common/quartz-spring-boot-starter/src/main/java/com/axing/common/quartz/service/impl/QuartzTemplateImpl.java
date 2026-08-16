@@ -241,7 +241,6 @@ public class QuartzTemplateImpl implements QuartzTemplate {
                     .withIdentity(task.getJobName(), task.getGroupName())
                     .startAt(DateBuilder.futureDate(1, DateBuilder.IntervalUnit.SECOND))
                     .withSchedule(CronScheduleBuilder.cronSchedule(task.getCronExpression()))
-                    .startNow()
                     .build();
             // 把作业和触发器注册到任务调度中
             scheduler.scheduleJob(jobDetail, trigger);

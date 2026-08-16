@@ -4,7 +4,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @Data
-@ConfigurationProperties(prefix = "spring.jackson")
+@ConfigurationProperties(prefix = "axinger.jackson")
 public class JsonProperties {
 
     /**

@@ -61,11 +61,6 @@ public class WebLogPojo {
         otherProperties.put(key, value);
     }
 
-    @JsonAnySetter
-    public void setOtherProperty(Map<String, Object> otherProperties) {
-        this.otherProperties = otherProperties;
-    }
-
     @JsonAnyGetter
     public Map<String, Object> getOtherProperties() {
         return otherProperties;
