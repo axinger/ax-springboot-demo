@@ -39,7 +39,6 @@
         <module>a01-22-main-a</module>
         <module>a01-22-main-b</module>
         <module>a01-24-event</module>
-        <module>a01-01-request</module>
         <module>a01-25-thymeleaf</module>
         <module>a01-26-a</module>
         <module>a01-26-b</module>

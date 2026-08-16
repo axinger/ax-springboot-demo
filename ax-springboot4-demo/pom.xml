@@ -51,6 +51,7 @@
     <modules>
         <module>c01-spring-boot-learn</module>
         <module>c22-springboot4-grpc</module>
+        <module>c23-springboot4-rabbitmq</module>
     </modules>
 
     <dependencies>

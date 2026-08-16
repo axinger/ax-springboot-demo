@@ -1,0 +1,16 @@
+server:
+  port: 11031
+
+spring:
+  application:
+    name: c2301-amqp10
+
+# AMQP 1.0 连接配置 (通过 Apache Qpid JMS Client)
+axinger:
+  amqp10:
+    host: localhost
+    port: 5672
+    username: admin
+    password: 123456
+    virtual-host: my_vhost
+    queue: test-queue

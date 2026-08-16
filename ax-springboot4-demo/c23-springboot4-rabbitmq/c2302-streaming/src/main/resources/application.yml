@@ -1,0 +1,18 @@
+server:
+  port: 11032
+
+spring:
+  application:
+    name: c2302-streaming
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: 123456
+    virtual-host: my_vhost
+
+# RabbitMQ Stream 端口 (rabbitmq_stream 插件)
+axinger:
+  stream:
+    port: 5552
