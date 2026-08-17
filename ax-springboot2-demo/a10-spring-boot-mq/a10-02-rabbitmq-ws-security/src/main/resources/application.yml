@@ -1,0 +1,27 @@
+server:
+  port: 11023
+
+spring:
+  application:
+    name: a10-02-rabbitmq-ws-security
+
+  # RabbitMQ 连接配置 (STOMP Broker Relay 使用)
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: 123456
+    virtual-host: my_vhost
+
+# JWT 配置
+jwt:
+  secret: mySecretKey1234567890123456789012345678901234567890
+  expiration: 86400000  # 24 小时
+
+# RabbitMQ STOMP 配置
+stomp:
+  relay-host: localhost
+  relay-port: 61613
+  client-login: admin
+  client-passcode: 123456
+  virtual-host: my_vhost
