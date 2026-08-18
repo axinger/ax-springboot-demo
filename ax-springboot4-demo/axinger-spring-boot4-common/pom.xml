@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>ax-springboot4-demo</artifactId>
+        <groupId>com.github.axinger</groupId>
+        <version>2026.09.01-4.1</version>
+    </parent>
+    <artifactId>axinger-spring-boot4-common</artifactId>
+    <packaging>pom</packaging>
+    <modelVersion>4.0.0</modelVersion>
+    <name>阿星阿星springboot4-common工具类</name>
+
+    <properties>
+
+        <axing-project.version>${axinger.version}</axing-project.version>
+    </properties>
+
+    <modules>
+        <module>util-springboot4-starter</module>
+        <module>response-springboot4-starter</module>
+        <module>quartz-springboot4-starter</module>
+        <module>doc-springboot4-starter</module>
+        <module>redis-springboot4-starter</module>
+        <module>config-springboot4-starter</module>
+        <module>mybatis-springboot4-starter</module>
+        <module>mongodb-springboot4-starter</module>
+        <module>minio-springboot4-starter</module>
+        <module>advice-springboot4-starter</module>
+        <module>json-springboot4-starter</module>
+        <module>weblog-springboot4-starter</module>
+        <module>excel-springboot4-starter</module>
+        <module>dto-springboot4-starter</module>
+        <module>http-springboot4-starter</module>
+        <module>log-springboot4-starter</module>
+    </modules>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+
+    </dependencies>
+
+    <!-- 在工具模块的 pom.xml 中添加 -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,73 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: oauth2-server
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/ax_oauth2?serverTimezone=UTC&useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false
+    username: root
+    password: Abcd#1234
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      auto-commit: true
+      idle-timeout: 30000
+      pool-name: HikariCP
+      max-lifetime: 1800000
+      connection-timeout: 30000
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+
+  jpa:
+    database: mysql
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+    show-sql: true
+
+  # Spring Security 6 反序列化白名单：允许 Session 中的 UserDetails 类被反序列化
+  security:
+    deserialization:
+      classes:
+        - com.github.axinger.entity.SysUser
+        - com.github.axinger.entity.SysRole
+        - com.github.axinger.entity.SysMenu
+        - com.github.axinger.entity.SysUserRole
+        - com.github.axinger.entity.SysRoleMenu
+        - org.springframework.security.core.userdetails.User
+        - org.springframework.security.core.authority.SimpleGrantedAuthority
+        - java.util.Collections$UnmodifiableList
+        - java.util.Collections$UnmodifiableRandomAccessList
+        - java.util.ArrayList
+
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    com.github.axinger: DEBUG
+    org.springframework.security: DEBUG

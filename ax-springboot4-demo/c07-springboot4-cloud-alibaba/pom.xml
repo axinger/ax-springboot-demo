@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>ax-springboot4-demo</artifactId>
+        <groupId>com.github.axinger</groupId>
+        <version>2026.09.01-4.1</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <packaging>pom</packaging>
+    <artifactId>c07-springboot4-cloud-alibaba</artifactId>
+
+
+    <modules>
+        <module>c07-02-alibaba-dubbo</module>
+        <module>c07-03-alibaba-mall-gateway</module>
+        <module>c07-04-alibaba-mall-order</module>
+        <module>c07-05-alibaba-mall-payment</module>
+        <module>c07-06-alibaba-nacos</module>
+        <module>c07-07-alibaba-nacos-gateway</module>
+        <module>c07-08-alibaba-openfeign-nacos-consume</module>
+        <module>c07-09-alibaba-openfeign-nacos-provider</module>
+        <module>c07-10-alibaba-seata</module>
+        <module>c07-11-alibaba-sentinel</module>
+        <module>c07-12-alibaba-sleuth</module>
+    </modules>
+
+</project>
