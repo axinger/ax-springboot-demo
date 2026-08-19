@@ -1,0 +1,90 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: c35-flowable-workflow
+
+  # 数据源配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/flowable_demo?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  # 允许覆盖 Bean 定义（Flowable 需要）
+  main:
+    allow-bean-definition-overriding: true
+
+# MyBatis Plus 配置
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.github.axinger.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Flowable 8.0 配置
+flowable:
+  # 数据库Schema更新，生产环境建议关闭，使用Flyway管理
+  database-schema-update: true
+  # 历史级别：audit(审计), activity(活动), none(无)
+  history-level: audit
+  # 异步执行器
+  async-executor-activate: true
+  # 禁用 Flowable 自带的 IDM，使用自定义用户身份管理
+  idm:
+    enabled: false
+  # 流程定义文件位置
+  process-definition-location-patterns: classpath*:/processes/**/*.bpmn20.xml
+  # 是否启用表单引擎
+  form-enabled: false
+  # 是否启用决策表引擎
+  dmn-enabled: false
+
+# Spring Security 配置（开发环境简化配置）
+security:
+  # 忽略的路径
+  ignore-paths:
+    - /api/auth/**
+    - /swagger-ui/**
+    - /v3/api-docs/**
+    - /doc.html
+    - /webjars/**
+    - /favicon.ico
+
+# Knife4j 配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.github.axinger.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+# 日志配置
+logging:
+  level:
+    org.flowable: INFO
+    com.github.axinger: DEBUG
+    org.springframework.security: INFO

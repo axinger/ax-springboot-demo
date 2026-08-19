@@ -89,6 +89,7 @@
         <module>c41-springboot4-ai</module>
         <module>c42-springboot4-ai-alibaba</module>
         <module>c43-springboot4-modulith</module>
+        <module>c35-flowable</module>
     </modules>
 
     <dependencies>

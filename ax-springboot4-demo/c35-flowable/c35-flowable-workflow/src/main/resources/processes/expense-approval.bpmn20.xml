@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:flowable="http://flowable.org/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_expense_approval"
+                  targetNamespace="http://flowable.org/test">
+
+    <bpmn:process id="expense_approval" name="费用报销审批" isExecutable="true">
+
+        <!-- 开始事件 -->
+        <bpmn:startEvent id="startEvent" name="开始"/>
+
+        <!-- 部门经理审批（发起人直接上级） -->
+        <bpmn:userTask id="managerApproval" name="部门经理审批">
+            <bpmn:extensionElements>
+                <flowable:taskListener event="create"
+                                       class="com.github.axinger.listener.AssigneeAutoSetListener"/>
+            </bpmn:extensionElements>
+        </bpmn:userTask>
+
+        <!-- 金额判断网关 -->
+        <bpmn:exclusiveGateway id="amountGateway" name="金额判断"/>
+
+        <!-- 财务审批（金额>=5000） -->
+        <bpmn:userTask id="financeApproval" name="财务审批"
+                       flowable:candidateGroups="ROLE_finance"/>
+
+        <!-- 总经理审批（金额>=50000） -->
+        <bpmn:userTask id="ceoApproval" name="总经理审批"
+                       flowable:candidateGroups="ROLE_ceo"/>
+
+        <!-- 结束事件 -->
+        <bpmn:endEvent id="endEvent" name="结束"/>
+
+        <!-- 连线 -->
+        <bpmn:sequenceFlow id="flow1" sourceRef="startEvent" targetRef="managerApproval"/>
+        <bpmn:sequenceFlow id="flow2" sourceRef="managerApproval" targetRef="amountGateway"/>
+        <bpmn:sequenceFlow id="flow3" sourceRef="amountGateway" targetRef="financeApproval">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">
+                ${amount &gt;= 5000 &amp;&amp; amount &lt; 50000}
+            </bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow4" sourceRef="amountGateway" targetRef="ceoApproval">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">
+                ${amount &gt;= 50000}
+            </bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow5" sourceRef="amountGateway" targetRef="endEvent">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">
+                ${amount &lt; 5000}
+            </bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow6" sourceRef="financeApproval" targetRef="endEvent"/>
+        <bpmn:sequenceFlow id="flow7" sourceRef="ceoApproval" targetRef="endEvent"/>
+
+    </bpmn:process>
+</bpmn:definitions>

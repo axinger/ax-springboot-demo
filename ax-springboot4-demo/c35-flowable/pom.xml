@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.github.axinger</groupId>
+        <artifactId>ax-springboot4-demo</artifactId>
+        <version>2026.09.01-4.1</version>
+    </parent>
+
+    <artifactId>c35-flowable</artifactId>
+    <packaging>pom</packaging>
+
+    <properties>
+        <flowable.version>8.0.0</flowable.version>
+    </properties>
+
+    <modules>
+        <module>c35-flowable-workflow</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Flowable 8.0 BOM -->
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-bom</artifactId>
+                <version>${flowable.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

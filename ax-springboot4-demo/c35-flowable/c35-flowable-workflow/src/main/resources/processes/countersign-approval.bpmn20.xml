@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:flowable="http://flowable.org/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_countersign_approval"
+                  targetNamespace="http://flowable.org/test">
+
+    <bpmn:process id="countersign_approval" name="项目立项会签" isExecutable="true">
+
+        <!-- 开始事件 -->
+        <bpmn:startEvent id="startEvent" name="开始"/>
+
+        <!-- 多部门会签（所有审批人都同意才通过） -->
+        <bpmn:userTask id="countersignTask" name="多部门会签">
+            <bpmn:multiInstanceLoopCharacteristics isSequential="false"
+                                                     flowable:collection="${approverList}"
+                                                     flowable:elementVariable="approver">
+            </bpmn:multiInstanceLoopCharacteristics>
+        </bpmn:userTask>
+
+        <!-- 结束事件 -->
+        <bpmn:endEvent id="endEvent" name="结束"/>
+
+        <!-- 连线 -->
+        <bpmn:sequenceFlow id="flow1" sourceRef="startEvent" targetRef="countersignTask"/>
+        <bpmn:sequenceFlow id="flow2" sourceRef="countersignTask" targetRef="endEvent"/>
+
+    </bpmn:process>
+</bpmn:definitions>

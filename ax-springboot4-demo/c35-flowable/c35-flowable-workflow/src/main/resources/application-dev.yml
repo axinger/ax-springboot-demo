@@ -1,0 +1,15 @@
+# 开发环境配置
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/flowable_demo?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true
+    username: root
+    password: root
+
+flowable:
+  database-schema-update: true
+  history-level: audit
+
+logging:
+  level:
+    org.flowable: DEBUG
+    com.github.axinger: DEBUG

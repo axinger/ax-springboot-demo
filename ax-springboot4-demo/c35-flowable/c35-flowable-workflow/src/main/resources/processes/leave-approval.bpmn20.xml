@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:flowable="http://flowable.org/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_leave_approval"
+                  targetNamespace="http://flowable.org/test">
+
+    <bpmn:process id="leave_approval" name="请假审批" isExecutable="true">
+
+        <!-- 开始事件 -->
+        <bpmn:startEvent id="startEvent" name="开始"/>
+
+        <!-- 直接上级审批 -->
+        <bpmn:userTask id="managerApproval" name="直接上级审批">
+            <bpmn:extensionElements>
+                <flowable:taskListener event="create"
+                                       class="com.github.axinger.listener.AssigneeAutoSetListener"/>
+            </bpmn:extensionElements>
+        </bpmn:userTask>
+
+        <!-- HR备案 -->
+        <bpmn:userTask id="hrApproval" name="HR备案"
+                       flowable:candidateGroups="ROLE_hr"/>
+
+        <!-- 结束事件 -->
+        <bpmn:endEvent id="endEvent" name="结束"/>
+
+        <!-- 连线 -->
+        <bpmn:sequenceFlow id="flow1" sourceRef="startEvent" targetRef="managerApproval"/>
+        <bpmn:sequenceFlow id="flow2" sourceRef="managerApproval" targetRef="hrApproval"/>
+        <bpmn:sequenceFlow id="flow3" sourceRef="hrApproval" targetRef="endEvent"/>
+
+    </bpmn:process>
+</bpmn:definitions>
