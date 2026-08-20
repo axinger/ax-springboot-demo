@@ -6,16 +6,17 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>ax-springboot2-demo</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
 
     <artifactId>a15-auth</artifactId>
     <packaging>pom</packaging>
 
     <modules>
-        <module>a1501-auth-db</module>
+        <module>a15-01-auth-db</module>
+        <module>a15-02-service-auth</module>
         <module>a15-04-shiro</module>
-        <module>a1502-service-auth</module>
     </modules>
 
 
@@ -58,8 +59,8 @@
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
-                <artifactId>a1501-auth-db</artifactId>
-                <version>${axinger.version}</version>
+                <artifactId>a15-01-auth-db</artifactId>
+                <version>${revision}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

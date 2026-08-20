@@ -4,6 +4,7 @@ import com.github.axinger.model.MessageBody;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.*;
 import org.redisson.api.stream.StreamAddArgs;
+import org.redisson.api.stream.StreamCreateGroupArgs;
 import org.redisson.api.stream.StreamReadGroupArgs;
 import org.springframework.stereotype.Service;
 
@@ -115,7 +116,7 @@ public class MessageService {
     }
 
     private void startStreamConsumer() {
-        try { stream.createGroup("demo-group"); } catch (Exception ignored) {}
+        try { stream.createGroup(StreamCreateGroupArgs.name("demo-group")); } catch (Exception ignored) {}
 
         Thread t = new Thread(() -> {
             while (running.get()) {

@@ -5,8 +5,9 @@
     <parent>
         <artifactId>a18-custom-spring-boot-start</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>axinger-spring-boot-starter</artifactId>
@@ -22,21 +23,21 @@
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>axinger-hello-spring-boot-autoconfigure</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <!-- Msg 功能模块 -->
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>axinger-msg-spring-boot-autoconfigure</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <!-- Payment 功能模块 -->
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>axinger-payment-spring-boot-autoconfigure</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
     </dependencies>
 

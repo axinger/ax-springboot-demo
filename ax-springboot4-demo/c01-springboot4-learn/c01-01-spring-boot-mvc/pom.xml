@@ -7,7 +7,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>c01-springboot4-learn</artifactId>
-        <version>2026.09.01-4.1</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>c01-01-spring-boot-mvc</artifactId>

@@ -6,16 +6,12 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>c23-springboot4-rabbitmq</artifactId>
-        <version>2026.09.01-4.1</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>c2301-amqp10</artifactId>
 
-    <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+
 
     <dependencies>
         <dependency>

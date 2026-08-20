@@ -14,17 +14,21 @@
     -->
     <groupId>com.github.axinger</groupId>
     <artifactId>axinger-dependencies</artifactId>
-    <version>2026.09.01-2.7</version>
+    <version>${revision}</version>
     <packaging>pom</packaging>
-    <name>Axinger Dependencies</name>
-    <description>Axinger 统一依赖管理 BOM，管理所有 axinger 模块及第三方依赖版本</description>
+    <!--    <name>Axinger Dependencies</name>-->
+    <name>阿星</name>
+    <!--    <description>Axinger 统一依赖管理 BOM，管理所有 axinger 模块及第三方依赖版本</description>-->
 
     <properties>
         <java.version>21</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <axinger.version>${project.version}</axinger.version>
+
+        <!-- CI 友好版本：改这一处即可统一所有子模块版本 -->
+        <revision>2026.09.01-2.7</revision>
+
     </properties>
 
     <dependencyManagement>
@@ -80,106 +84,106 @@
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>util-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>redis-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>quartz-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>mongodb-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>minio-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>excel-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>oos-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>axinger-tool-core</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <!-- Configuration starters -->
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>advice-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>base-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>cors-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>result-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>doc-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>mybatis-plus-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>jackson-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>http-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>logback-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>executor-config-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>request-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <!-- Cloud starters -->
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>cloud-fetch-gateway-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -6,13 +6,14 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a21-grpc</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>a21-grpc-api</artifactId>
 
 
     <properties>
+
         <protobuf.version>3.21.7</protobuf.version>
         <protobuf-plugin.version>0.6.1</protobuf-plugin.version>
         <!--        <grpc.version>1.53.0</grpc.version>-->

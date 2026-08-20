@@ -6,12 +6,13 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a01-spring-boot-learn</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>a01-27-script</artifactId>
 
     <properties>
+
         <graalvm.version>24.1.2</graalvm.version>
     </properties>
 

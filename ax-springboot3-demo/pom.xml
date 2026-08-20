@@ -15,8 +15,8 @@
     <groupId>com.github.axinger</groupId>
     <artifactId>ax-springboot3-demo</artifactId>
     <!--年-月-第几个版本-springboot版本-->
-    <version>2026.09.01-3.5</version>
-    <name>ax-springboot3-demo-${project.version}</name>
+    <version>${revision}</version>
+    <name>ax-springboot3-demo-${revision}</name>
     <description>个人代码总结</description>
     <packaging>pom</packaging>
 
@@ -27,7 +27,9 @@
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <repackage.skip>false</repackage.skip>
-        <axinger.version>${project.version}</axinger.version>
+
+        <!-- CI 友好版本：改这一处即可统一所有子模块版本 -->
+        <revision>2026.09.01-3.5</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-boot-admin.version>3.0.0</spring-boot-admin.version>
         <!--        <spring-cloud.version>2021.0.6</spring-cloud.version>-->
@@ -154,7 +156,7 @@
             <!--            <dependency>-->
             <!--                <groupId>com.github.axinger</groupId>-->
             <!--                <artifactId>axinger-common-parent</artifactId>-->
-            <!--                <version>${axinger.version}</version>-->
+            <!--                <version>${revision}</version>-->
             <!--                <type>pom</type>-->
             <!--                <scope>import</scope>-->
             <!--            </dependency>-->
@@ -163,109 +165,109 @@
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>springboot3-cloud-fetch-gateway-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>quartz-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>excel-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>redis-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>doc-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>util-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>weblog-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>http-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>response-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>dto-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>config-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>mybatis-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>mongodb-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>minio-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>advice-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>json-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>log-springboot3-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>a02-springboot3-db-mysql-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <!-- spring-boot, spring-cloud, spring-cloud-alibaba 需要注意版本兼容         -->

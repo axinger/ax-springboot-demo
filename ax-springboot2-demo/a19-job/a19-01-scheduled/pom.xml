@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a19-job</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>a19-01-scheduled</artifactId>

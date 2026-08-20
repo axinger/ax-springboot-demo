@@ -6,8 +6,9 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a44-IoT</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
 
     <artifactId>a4405-s7-server</artifactId>
     <description>S7 PLC 模拟服务端（无需真实 PLC 硬件）</description>

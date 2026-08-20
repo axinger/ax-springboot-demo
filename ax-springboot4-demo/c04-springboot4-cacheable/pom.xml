@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>ax-springboot4-demo</artifactId>
-        <version>2026.09.01-4.1</version>
+        <version>${revision}</version>
     </parent>
     <packaging>pom</packaging>
     <artifactId>c04-springboot4-cacheable</artifactId>

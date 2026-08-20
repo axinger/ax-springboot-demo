@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>b02-springboot3-db</artifactId>
-        <version>2026.09.01-3.5</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>a02-springboot3-data-es2</artifactId>

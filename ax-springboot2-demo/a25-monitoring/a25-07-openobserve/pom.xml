@@ -7,8 +7,9 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a25-monitoring</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
 
     <artifactId>a25-07-openobserve</artifactId>
     <name>a46-openobserve</name>

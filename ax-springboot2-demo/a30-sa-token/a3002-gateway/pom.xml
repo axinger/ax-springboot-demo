@@ -6,8 +6,9 @@
     <parent>
         <artifactId>a30-sa-token</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
 
     <artifactId>a3002-gateway</artifactId>
 

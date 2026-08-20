@@ -5,13 +5,14 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a07-spring-cloud-alibaba</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>a07-01-nacos-demo</artifactId>
 
     <properties>
+
         <!-- 2.1.2版本以上支持纯净版客户端 -->
         <nacos.version>2.3.2</nacos.version>
     </properties>
@@ -95,6 +96,7 @@
                 <activeByDefault>true</activeByDefault>
             </activation>
             <properties>
+
                 <!--当前环境-->
                 <profile.name>dev</profile.name>
                 <!--Nacos服务地址-->
@@ -113,6 +115,7 @@
         <profile>
             <id>dev</id>
             <properties>
+
                 <profile.name>dev</profile.name>
                 <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>
                 <config.namespace>ac14ab82-51f8-4f0c-aa5b-25fb8384bfb6</config.namespace>
@@ -125,6 +128,7 @@
         <profile>
             <id>test</id>
             <properties>
+
                 <!--当前环境-->
                 <profile.name>test</profile.name>
                 <!--Nacos服务地址-->
@@ -143,6 +147,7 @@
         <profile>
             <id>docker</id>
             <properties>
+
                 <!--当前环境-->
                 <profile.name>docker</profile.name>
                 <!--Nacos服务地址-->
@@ -161,6 +166,7 @@
         <profile>
             <id>prod</id>
             <properties>
+
                 <!--当前环境-->
                 <profile.name>prod</profile.name>
                 <!--Nacos服务地址-->

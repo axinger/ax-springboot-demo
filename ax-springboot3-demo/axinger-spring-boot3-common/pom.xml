@@ -5,7 +5,7 @@
     <parent>
         <artifactId>ax-springboot3-demo</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.09.01-3.5</version>
+        <version>${revision}</version>
     </parent>
     <artifactId>axinger-spring-boot3-common</artifactId>
     <packaging>pom</packaging>
@@ -14,7 +14,7 @@
 
     <properties>
 
-        <axing-project.version>${axinger.version}</axing-project.version>
+        <axing-project.version>${revision}</axing-project.version>
     </properties>
 
     <modules>

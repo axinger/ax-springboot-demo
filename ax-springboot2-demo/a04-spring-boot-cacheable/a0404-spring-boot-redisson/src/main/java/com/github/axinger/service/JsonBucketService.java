@@ -45,7 +45,7 @@ public class JsonBucketService {
         }
         @SuppressWarnings("unchecked")
         Class<T> type = (Class<T>) obj.getClass();
-        redissonClient.getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, type)).set(obj);
+        redissonClient.<T>getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, type)).set(obj);
     }
 
     // ========== get (取值) ==========
@@ -53,24 +53,24 @@ public class JsonBucketService {
     /** Class 方式 — 简单类型和对象 */
     public <T> T get(String key, Class<T> type) {
         if (type == null) return null;
-        return redissonClient.getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, type)).get();
+        return redissonClient.<T>getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, type)).get();
     }
 
     /** TypeReference 方式 — 泛型集合 (List<T>, Map<K,V> 等) */
     public <T> T get(String key, TypeReference<T> typeRef) {
         if (typeRef == null) return null;
-        return redissonClient.getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, typeRef)).get();
+        return redissonClient.<T>getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, typeRef)).get();
     }
 
     // ========== bucket (获取原始 Bucket 支持 TTL 等) ==========
 
     /** Class 方式 */
     public <T> RJsonBucket<T> bucket(String key, Class<T> type) {
-        return redissonClient.getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, type));
+        return redissonClient.<T>getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, type));
     }
 
     /** TypeReference 方式 */
     public <T> RJsonBucket<T> bucket(String key, TypeReference<T> typeRef) {
-        return redissonClient.getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, typeRef));
+        return redissonClient.<T>getJsonBucket(key, new JacksonCodec<>(pureJsonObjectMapper, typeRef));
     }
 }

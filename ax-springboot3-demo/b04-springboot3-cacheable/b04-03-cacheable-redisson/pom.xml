@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>b04-springboot3-cacheable</artifactId>
-        <version>2026.09.01-3.5</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>b04-03-cacheable-redisson</artifactId>

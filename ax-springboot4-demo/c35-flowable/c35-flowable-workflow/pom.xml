@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>c35-flowable</artifactId>
-        <version>2026.09.01-4.1</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>c35-flowable-workflow</artifactId>
@@ -73,31 +73,31 @@
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>response-springboot4-starter</artifactId>
-            <version>${axinger.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>advice-springboot4-starter</artifactId>
-            <version>${axinger.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>mybatis-springboot4-starter</artifactId>
-            <version>${axinger.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>config-springboot4-starter</artifactId>
-            <version>${axinger.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>json-springboot4-starter</artifactId>
-            <version>${axinger.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <!-- Knife4j / OpenAPI -->

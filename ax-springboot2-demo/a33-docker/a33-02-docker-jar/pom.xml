@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a33-docker</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>a33-02-docker-jar</artifactId>
@@ -138,6 +138,7 @@
                 <activeByDefault>true</activeByDefault>
             </activation>
             <properties>
+
                 <spring.profiles.active>dev</spring.profiles.active>
             </properties>
             <build>
@@ -158,6 +159,7 @@
         <profile>
             <id>prd</id>
             <properties>
+
                 <spring.profiles.active>prd</spring.profiles.active>
             </properties>
             <build>

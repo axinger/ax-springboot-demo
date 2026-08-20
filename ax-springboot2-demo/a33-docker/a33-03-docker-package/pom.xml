@@ -6,13 +6,14 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a33-docker</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>a33-03-docker-package</artifactId>
 
 
     <properties>
+
         <jib-maven-plugin.version>3.3.1</jib-maven-plugin.version>
         <docker.registry.username>axingrun</docker.registry.username>
         <docker.registry.password>X631122x123</docker.registry.password>
@@ -119,7 +120,7 @@
             <!--                        <image>axingrun/demo</image>-->
             <!--                        <tags>-->
             <!--                            &lt;!&ndash;版本号&ndash;&gt;-->
-            <!--                            <tag>${axinger.version}</tag>-->
+            <!--                            <tag>${revision}</tag>-->
             <!--                        </tags>-->
             <!--                        <auth>-->
             <!--                            &lt;!&ndash;在docker-hub或者阿里云上的账号和密码&ndash;&gt;-->

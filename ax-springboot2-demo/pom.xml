@@ -10,24 +10,26 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>2.7.18</version>
+        <relativePath/>
     </parent>
 
     <groupId>com.github.axinger</groupId>
     <artifactId>ax-springboot2-demo</artifactId>
     <!--年-月-第几个版本-springboot版本-->
-    <version>2026.09.01-2.7</version>
-    <name>ax-springboot2-demo-${project.version}</name>
+    <version>${revision}</version>
+    <name>ax-springboot2-demo-${revision}</name>
     <description>个人代码总结</description>
     <packaging>pom</packaging>
 
 
     <!--统一管理jar包版本-->
     <properties>
-        <java.version>21</java.version>
+        <java.version>17</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <axinger.version>${project.version}</axinger.version>
+        <!-- CI 友好版本：改这一处即可统一所有子模块版本 -->
+        <revision>2026.09.01-2.7</revision>
         <spring-boot-admin.version>2.7.16</spring-boot-admin.version>
 
         <spring-boot.version>2.7.18</spring-boot.version>
@@ -53,6 +55,7 @@
         <!--        <snakeyaml.version>2.0</snakeyaml.version>-->
         <poi-version>5.4.0</poi-version>
         <itextpdf.version>5.5.13.3</itextpdf.version>
+        <jjwt.version>0.12.6</jjwt.version>
     </properties>
 
     <!--指定运行环境,每次切换需要更新一下maven,有缓存,  同步所有maven项目-->
@@ -75,6 +78,36 @@
             </properties>
         </profile>
     </profiles>
+    <!-- 使用 huawei / aliyun 的 Maven 源，提升下载速度 -->
+    <repositories>
+        <repository>
+            <id>huaweicloud</id>
+            <name>huawei</name>
+            <url>https://mirrors.huaweicloud.com/repository/maven/</url>
+        </repository>
+        <repository>
+            <id>aliyunmaven</id>
+            <name>aliyun</name>
+            <url>https://maven.aliyun.com/repository/public</url>
+        </repository>
+
+        <repository>
+            <id>spring-milestones</id>
+            <name>Spring Milestones</name>
+            <url>https://repo.spring.io/milestone</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+        <repository>
+            <id>spring-snapshots</id>
+            <name>Spring Snapshots</name>
+            <url>https://repo.spring.io/snapshot</url>
+            <releases>
+                <enabled>false</enabled>
+            </releases>
+        </repository>
+    </repositories>
 
     <modules>
         <module>a01-spring-boot-learn</module>
@@ -97,8 +130,8 @@
         <module>a18-custom-spring-boot-start</module>
         <module>a19-job</module>
         <module>a21-spring-boot-data-es</module>
-        <module>a22-cors</module>
         <module>a21-grpc</module>
+        <module>a22-cors</module>
         <module>a23-integration</module>
         <module>a26-prometheus</module>
         <module>a27-springdoc</module>
@@ -117,7 +150,6 @@
         <module>a42-queue-disruptor</module>
         <module>a43-camel</module>
         <module>a44-IoT</module>
-        <module>a25-monitoring</module>
     </modules>
 
     <dependencyManagement>
@@ -136,19 +168,19 @@
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>axinger-spring-boot-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>same-class-starter</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>a07-02-mall-api</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
 
 
@@ -192,6 +224,18 @@
                 <version>${hutool.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <!-- hutool-all 不在 hututool-bom 管理范围内，需要单独声明 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-core</artifactId>
+                <version>${hutool.version}</version>
             </dependency>
 
             <dependency>
@@ -345,8 +389,7 @@
             <dependency>
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson-spring-boot-starter</artifactId>
-                <version>3.17.7</version>
-                <!--                <version>3.18.0</version>-->
+                <version>${redisson.version}</version>
             </dependency>
 
             <!--            <dependency>-->
@@ -513,7 +556,6 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>${lombok.version}</version>
         </dependency>
 
         <dependency>
@@ -531,24 +573,21 @@
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>
-            <version>${fastjson2.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>${guava.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
-            <version>${commons-lang3.version}</version>
         </dependency>
+
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>jackson-config-spring-boot-starter</artifactId>
-            <version>${axinger.version}</version>
         </dependency>
     </dependencies>
 
@@ -586,6 +625,29 @@
                 </configuration>
             </plugin>
 
+            <!-- 将 ${revision} 变量替换为真实版本号，确保发布到仓库的 pom 可被正确解析 -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.7.2</version>
+                <configuration>
+                    <flattenMode>oss</flattenMode>
+                    <updatePomFile>true</updatePomFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals><goal>flatten</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals><goal>clean</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
 
             <!--不能放总pom中-->
             <!--            <plugin>-->
@@ -609,22 +671,22 @@
             <!--            </plugin>-->
         </plugins>
 
-        <!--        <resources>-->
-        <!--            <resource>-->
-        <!--                <directory>src/main/resources</directory>-->
-        <!--                <excludes>-->
-        <!--                    <exclude>application-*.yml</exclude>-->
-        <!--                </excludes>-->
-        <!--            </resource>-->
-        <!--            <resource>-->
-        <!--                <directory>src/main/resources</directory>-->
-        <!--                <filtering>true</filtering>-->
-        <!--                <includes>-->
-        <!--                    <include>application.yml</include>-->
-        <!--                    <include>application-${my-env}.yml</include>-->
-        <!--                </includes>-->
-        <!--            </resource>-->
-        <!--        </resources>-->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>application-*.yml</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>application.yml</include>
+                    <include>application-${my-env}.yml</include>
+                </includes>
+            </resource>
+        </resources>
     </build>
 
 </project>

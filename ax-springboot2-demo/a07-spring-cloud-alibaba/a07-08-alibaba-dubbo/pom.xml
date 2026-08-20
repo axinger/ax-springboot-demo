@@ -5,8 +5,9 @@
     <parent>
         <artifactId>a07-spring-cloud-alibaba</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
     <modelVersion>4.0.0</modelVersion>
     <packaging>pom</packaging>
     <artifactId>a07-08-alibaba-dubbo</artifactId>

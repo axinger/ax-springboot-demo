@@ -5,8 +5,9 @@
     <parent>
         <artifactId>ax-springboot2-demo</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
     <modelVersion>4.0.0</modelVersion>
     <packaging>pom</packaging>
     <artifactId>a06-spring-cloud</artifactId>
@@ -39,17 +40,17 @@
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>mq-stream-api</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>A0602-getaway-order</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>A0603-getaway-payment</artifactId>
-                <version>${axinger.version}</version>
+                <version>${revision}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

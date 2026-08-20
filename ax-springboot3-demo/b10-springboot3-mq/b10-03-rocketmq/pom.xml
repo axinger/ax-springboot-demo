@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>b10-springboot3-mq</artifactId>
-        <version>2026.09.01-3.5</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>b10-03-rocketmq</artifactId>

@@ -6,8 +6,9 @@
     <parent>
         <artifactId>ax-springboot2-demo</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
 
     <artifactId>a21-spring-boot-data-es</artifactId>
 

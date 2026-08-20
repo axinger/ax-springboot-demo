@@ -6,13 +6,14 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>ax-springboot2-demo</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>a32-tika</artifactId>
 
 
     <properties>
+
         <!--        <tika-version>2.9.2</tika-version>-->
         <tika-version>3.2.3</tika-version>
     </properties>

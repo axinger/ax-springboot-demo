@@ -8,7 +8,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>axinger-dependencies</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
         <relativePath>../axinger-dependencies/pom.xml</relativePath>
     </parent>
 

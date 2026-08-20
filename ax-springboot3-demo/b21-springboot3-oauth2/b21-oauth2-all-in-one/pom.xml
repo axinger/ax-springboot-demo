@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>b21-springboot3-oauth2</artifactId>
-        <version>2026.09.01-3.5</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>b21-oauth2-all-in-one</artifactId>
@@ -16,14 +16,14 @@
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>b21-oauth2-server</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <!-- 引入资源服务器模块 -->
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>b21-oauth2-resource</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
     </dependencies>
 

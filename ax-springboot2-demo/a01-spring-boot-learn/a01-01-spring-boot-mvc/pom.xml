@@ -5,15 +5,16 @@
     <parent>
         <artifactId>a01-spring-boot-learn</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>a01-01-spring-boot-mvc</artifactId>
     <properties>
+
         <!-- 定义时间戳格式 -->
         <maven.build.timestamp.format>yyyyMMdd.HHmmss+0800</maven.build.timestamp.format>
         <!-- 生成带时间戳的文件名 -->
-        <build.final.name>${project.artifactId}-${project.version}-${maven.build.timestamp}</build.final.name>
+        <build.final.name>${project.artifactId}-${revision}-${maven.build.timestamp}</build.final.name>
     </properties>
 
     <dependencies>
@@ -116,12 +117,14 @@
     <!--        <profile>-->
     <!--            <id>my-dev</id>-->
     <!--            <properties>-->
+
     <!--                <my-env>dev</my-env>-->
     <!--            </properties>-->
     <!--        </profile>-->
     <!--        <profile>-->
     <!--            <id>my-prd</id>-->
     <!--            <properties>-->
+
     <!--                <my-env>prd</my-env>-->
     <!--            </properties>-->
     <!--            &lt;!&ndash;默认变量&ndash;&gt;-->
@@ -132,6 +135,7 @@
     <!--        <profile>-->
     <!--            <id>my-test</id>-->
     <!--            <properties>-->
+
     <!--                <my-env>test</my-env>-->
     <!--            </properties>-->
     <!--        </profile>-->

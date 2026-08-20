@@ -6,8 +6,9 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a06-spring-cloud</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
 
     <artifactId>A0611-spring-cloud-config-server</artifactId>
 

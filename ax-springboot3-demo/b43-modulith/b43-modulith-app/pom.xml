@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>b43-modulith</artifactId>
-        <version>2026.09.01-3.5</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>b43-modulith-app</artifactId>
@@ -20,37 +20,37 @@
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>order-module</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>customer-module</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>inventory-module</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>payment-module</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>notification-module</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>shared-kernel</artifactId>
-            <version>${project.version}</version>
+            <version>${revision}</version>
         </dependency>
 
         <!-- Spring Boot 启动器 -->

@@ -6,8 +6,9 @@
     <parent>
         <groupId>com.github.axinger</groupId>
         <artifactId>a16-spring-security</artifactId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
+
 
     <artifactId>a16-03-spring-security</artifactId>
     <dependencies>

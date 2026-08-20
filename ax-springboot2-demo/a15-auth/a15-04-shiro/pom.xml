@@ -4,9 +4,10 @@
 
     <parent>
         <groupId>com.github.axinger</groupId>
-        <artifactId>ax-springboot2-demo</artifactId>
-        <version>2026.09.01-2.7</version>
+        <artifactId>a15-auth</artifactId>
+        <version>${revision}</version>
     </parent>
+
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>a15-04-shiro</artifactId>

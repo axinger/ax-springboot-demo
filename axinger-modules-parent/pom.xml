@@ -12,10 +12,15 @@
     -->
     <groupId>com.github.axinger</groupId>
     <artifactId>axinger-modules-parent</artifactId>
-    <version>2026.09.01-2.7</version>
+    <version>${revision}</version>
     <packaging>pom</packaging>
-    <name>Axinger Modules Aggregator</name>
+    <name>Axinger Modules Aggregator-${revision}</name>
     <description>Axinger 模块聚合构建，统一管理所有子模块的构建顺序</description>
+
+    <properties>
+        <repackage.skip>true</repackage.skip>
+        <revision>2026.09.01-2.7</revision>
+    </properties>
 
     <!-- 导入 BOM 获得版本管理 -->
     <dependencyManagement>
@@ -23,7 +28,7 @@
             <dependency>
                 <groupId>com.github.axinger</groupId>
                 <artifactId>axinger-dependencies</artifactId>
-                <version>${project.version}</version>
+                <version>${revision}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

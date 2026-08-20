@@ -6,7 +6,7 @@
     <parent>
         <artifactId>axinger-cloud</artifactId>
         <groupId>com.github.axinger</groupId>
-        <version>2026.09.01-2.7</version>
+        <version>${revision}</version>
     </parent>
     <artifactId>cloud-fetch-gateway-starter</artifactId>
 
