@@ -67,3 +67,4 @@ Temporary Items
 *.h2.db
 *.lck
 .claude/
+.flattened-pom.xml
