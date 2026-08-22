@@ -1,0 +1,17 @@
+spring:
+  mail:
+    host: smtp.qq.com              # 邮件服务器地址 (QQ邮箱示例)
+    port: 465                      # 端口 (SSL: 465, TLS: 587)
+    username: your_qq@qq.com       # 发件人邮箱
+    password: your_auth_code       # 邮箱授权码 (不是登录密码!)
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+            required: true
+          starttls:
+            enable: true
+            required: true

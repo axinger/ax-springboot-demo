@@ -31,18 +31,24 @@ public class TestController {
     @Autowired
     private WebClient webClient;
 
-    @GetMapping("/count")
+    @GetMapping("/error")
+    public Object error() {
+
+        throw new RuntimeException("测试error");
+    }
+
+    @GetMapping("/1")
     public Object count1() {
         count++;
         System.out.println("count = " + count);
 //        return List.of(count);
-        Map<String,Object> map = new HashMap<>();
-        map.put("count",count);
-        map.put("a1",count);
-        map.put("b1",count);
-        map.put("c1",count);
-        map.put("d1",count);
-        map.put("e2",count);
+        Map<String, Object> map = new HashMap<>();
+        map.put("count", count);
+        map.put("a1", count);
+        map.put("b1", count);
+        map.put("c1", count);
+        map.put("d1", count);
+        map.put("e2", count);
 
         ResponseEntity<?> response = ResponseEntity.ok(map);
 

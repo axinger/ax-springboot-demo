@@ -40,14 +40,14 @@ public class OrderFilterOnce extends OncePerRequestFilter {
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        log.info("OrderFilterOnce,拦截器==" + userService);
+//        log.info("OrderFilterOnce,拦截器==" + userService);
 
 
         // 只会在这个请求第一次到达时执行这段逻辑
         String userId = "test-user-id";
         // 设置 userId 或者其他处理逻辑
 
-        System.out.println("userId = " + userId);
+//        System.out.println("userId = " + userId);
 
 
         filterChain.doFilter(request, response);

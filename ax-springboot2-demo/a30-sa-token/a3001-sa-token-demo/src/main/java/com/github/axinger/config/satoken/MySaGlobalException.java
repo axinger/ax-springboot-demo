@@ -1,6 +1,7 @@
 package com.github.axinger.config.satoken;
 
 import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.exception.SaTokenException;
 import com.axing.common.response.dto.Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +18,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @RequiredArgsConstructor
 public class MySaGlobalException {
+    @ExceptionHandler(SaTokenException.class)
+    @ResponseBody
+    public Result<?> saTokenException(SaTokenException nle) {
+        return Result.fail(nle.getMessage());
+    }
+
     @ExceptionHandler(NotLoginException.class)
     @ResponseBody
     public Result<?> handlerNotLoginException(NotLoginException nle) {

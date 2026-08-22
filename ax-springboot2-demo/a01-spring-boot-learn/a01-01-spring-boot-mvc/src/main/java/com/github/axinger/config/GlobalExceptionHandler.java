@@ -9,12 +9,15 @@ import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
 
+import javax.annotation.PostConstruct;
 import java.util.stream.Collectors;
 
 @Slf4j
-//@ResponseBody
+@ResponseBody
 @RestControllerAdvice
 @RequiredArgsConstructor
 //@ControllerAdvice
@@ -50,5 +53,17 @@ public class GlobalExceptionHandler {
         return result;
     }
 
+    /**
+     * 404 路径不存在
+     */
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public Result<?> handleNoHandlerFound(NoHandlerFoundException e) {
+        log.error("请求路径不存在: {} {}", e.getRequestURL(), e.getMessage());
+        return Result.fail(404, "请求路径不存在: " + e.getRequestURL());
+    }
 
+    @PostConstruct
+    public void init() {
+        log.info("初始化 GlobalExceptionHandler");
+    }
 }

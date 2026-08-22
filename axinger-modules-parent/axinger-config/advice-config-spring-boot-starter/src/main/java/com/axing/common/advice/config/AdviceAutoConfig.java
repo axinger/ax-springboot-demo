@@ -7,14 +7,16 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
+import javax.servlet.http.HttpServletRequest;
+
 @AutoConfiguration
 @EnableConfigurationProperties(AdviceProperties.class)
 // @PropertySource(value = "classpath:axing.advice.dispose.properties", encoding = "UTF-8")
 public class AdviceAutoConfig {
 
     @Bean
-    public GlobalException globalException(AdviceProperties adviceProperties) {
-        return new GlobalException(adviceProperties);
+    public GlobalException globalException(AdviceProperties adviceProperties, HttpServletRequest request) {
+        return new GlobalException(adviceProperties, request);
     }
 
     @Bean

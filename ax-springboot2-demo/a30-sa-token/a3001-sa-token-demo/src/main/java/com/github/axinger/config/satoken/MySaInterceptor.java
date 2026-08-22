@@ -1,18 +1,17 @@
 package com.github.axinger.config.satoken;
 
-import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.context.SaHolder;
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.github.axinger.config.LoginIdHolder;
 import com.github.axinger.mapper.SysMenuMapper;
 import com.github.axinger.model.entity.SysMenu;
 import com.github.axinger.model.properties.AuthConfigProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UrlPathHelper;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -25,7 +24,7 @@ public class MySaInterceptor extends SaInterceptor {
     private final AuthConfigProperties authConfigProperties;
 
     private final SysMenuMapper sysMenuMapper;
-
+    private final UrlPathHelper urlPathHelper = new UrlPathHelper();
 //    public MySaInterceptor() {
 //        super(null);  // 不在构造器中定义鉴权逻辑
 //    }
@@ -38,7 +37,16 @@ public class MySaInterceptor extends SaInterceptor {
         // ── 第 1 步：登录校验 ──
         SaRouter.match(authConfigProperties.getMatchPathList())
                 .notMatch(authConfigProperties.getNotMatchPathList())
-                .check(r -> StpUtil.checkLogin());
+                .check(r -> {
+
+                    String requestURI = urlPathHelper.getPathWithinApplication(request);
+                    String method = request.getMethod();
+
+                    log.info("开始请求,requestURI: {}, method: {}", requestURI, method);
+
+                    StpUtil.checkLogin();
+
+                });
 
 //        // 登录校验通过后，设置 loginId 到 ThreadLocal
 //        Object loginId = StpUtil.getLoginIdDefaultNull();

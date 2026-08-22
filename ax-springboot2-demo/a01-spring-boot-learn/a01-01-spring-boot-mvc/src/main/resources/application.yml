@@ -4,6 +4,11 @@ server:
 
 spring:
   mvc:
+#    throw-exception-if-no-handler-found: true  # 404时抛出NoHandlerFoundException
+#    static-path-pattern: /static/**
+#  web:
+#    resources:
+#      add-mappings: false  # 禁用默认静态资源映射，由 SwaggerWebMvcConfig 显式配置
     format:
       date: yyyy-MM-dd
       date-time: yyyy-MM-dd HH:mm:ss

@@ -8,7 +8,8 @@ spring:
     url: jdbc:mysql://localhost:3306/a30_sa_token_demo?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: Abcd#1234
-
+  mvc:
+    throw-exception-if-no-handler-found: true
   # redis配置
   redis:
     # Redis数据库索引（默认为0）
@@ -85,3 +86,4 @@ auth-config:
     - /**
   not-match-path-list:
     - /auth/login
+    - /test/**
