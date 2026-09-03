@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: a07-12-arthas
+
+# Arthas 配置 (arthas-spring-boot-starter 4.3.4)
+# 文档: https://arthas.aliyun.com/doc/spring-boot-starter.html
+arthas:
+  # 是否启用 Arthas，默认 true
+  enabled: true
+  # 监听 IP，0.0.0.0 表示允许远程连接（生产环境建议设为 127.0.0.1）
+  ip: 0.0.0.0
+  # Telnet 端口
+  telnet-port: 3658
+  # HTTP 端口（Arthas Web Console）
+  http-port: 8563
+  # 会话超时时间（秒）
+  session-timeout: 1800
+  # Arthas 安装目录，默认自动下载到用户主目录
+  # arthas.home: /opt/arthas
+  # 禁用的命令列表（安全考虑）
+  # disabled-commands: stop,keymap
+
+# 日志配置
+logging:
+  level:
+    com.github.axinger: DEBUG
+    root: INFO

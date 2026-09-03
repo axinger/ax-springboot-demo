@@ -1,0 +1,30 @@
+server:
+  port: 13003
+
+# Thymeleaf 模板引擎配置
+spring:
+  thymeleaf:
+    cache: false              # 开发环境关闭缓存
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+
+# Sa-Token-Quick-Login 配置
+sa:
+  # 登录账号
+  name: admin
+  # 登录密码
+  pwd: 123456
+  # 是否自动随机生成账号密码 (此项为true时, name与pwd失效)
+  auto: false
+  # 是否开启全局认证(关闭后将不再强行拦截)
+  auth: true
+  # 登录页标题
+  title: Sa-Token 登录
+  # 是否显示底部版权信息
+  copr: true
+  # 指定拦截路径 (默认拦截所有)
+  # include: /**
+  # 指定排除路径 (不需要登录就能访问的路径)
+  # exclude: /1.jpg, /public/**

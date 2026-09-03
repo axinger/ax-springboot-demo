@@ -23,6 +23,7 @@
         <module>a07-07-alibaba-seata</module>
         <module>a07-08-alibaba-dubbo</module>
         <module>a07-10-alibaba-sentinel</module>
+        <module>a07-12-arthas</module>
     </modules>
 
     <dependencyManagement>

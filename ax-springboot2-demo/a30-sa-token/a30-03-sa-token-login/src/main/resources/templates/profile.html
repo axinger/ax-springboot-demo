@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>个人中心 - Profile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f5f7fa; }
+        .header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white; padding: 20px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .header h1 { font-size: 24px; }
+        .header .user-info { font-size: 14px; }
+        .header a { color: #ffd700; margin-left: 20px; text-decoration: none; }
+        .header a:hover { text-decoration: underline; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .nav { margin-bottom: 20px; }
+        .nav a {
+            display: inline-block; padding: 10px 20px; margin-right: 10px;
+            background: #11998e; color: white; border-radius: 6px;
+            text-decoration: none; font-size: 14px;
+        }
+        .nav a:hover { background: #0d8579; }
+        .profile-card {
+            background: white; border-radius: 12px; padding: 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; color: white; margin-bottom: 20px;
+        }
+        .profile-card h2 { color: #333; margin-bottom: 5px; }
+        .profile-card .role { color: #999; margin-bottom: 30px; }
+        .info-row {
+            display: flex; padding: 15px 0; border-bottom: 1px solid #f0f0f0;
+        }
+        .info-row .label { width: 120px; color: #999; font-size: 14px; }
+        .info-row .value { color: #333; font-size: 14px; }
+        .tips {
+            margin-top: 30px; padding: 15px 20px;
+            background: #f0f9f4; border-left: 4px solid #38ef7d;
+            border-radius: 0 8px 8px 0; color: #555; font-size: 13px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>👤 个人中心</h1>
+        <div class="user-info">
+            欢迎，<strong th:text="${loginId}">用户</strong>
+            <a href="/logout">退出登录</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="nav">
+            <a href="/dashboard">仪表盘</a>
+            <a href="/profile">个人中心</a>
+            <a href="/">首页</a>
+        </div>
+        <div class="profile-card">
+            <div class="avatar">👤</div>
+            <h2 th:text="${loginId}">用户名</h2>
+            <p class="role">系统管理员</p>
+            <div class="info-row">
+                <span class="label">用户 ID</span>
+                <span class="value" th:text="${loginId}"></span>
+            </div>
+            <div class="info-row">
+                <span class="label">账号状态</span>
+                <span class="value" style="color: #38ef7d;">✓ 正常</span>
+            </div>
+            <div class="info-row">
+                <span class="label">登录方式</span>
+                <span class="value">Sa-Token-Quick-Login</span>
+            </div>
+            <div class="info-row">
+                <span class="label">当前时间</span>
+                <span class="value" th:text="${#dates.format(new java.util.Date(), 'yyyy-MM-dd HH:mm:ss')}"></span>
+            </div>
+            <div class="tips">
+                💡 <strong>拦截原理：</strong>Sa-Token-Quick-Login 插件自动注册全局拦截器，当 <code>sa.auth=true</code> 时，
+                所有请求都会被拦截。未登录用户会被强制重定向到登录页，登录成功后自动跳转回原页面。
+            </div>
+        </div>
+    </div>
+</body>
+</html>

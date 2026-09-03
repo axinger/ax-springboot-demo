@@ -150,6 +150,7 @@
         <module>a42-queue-disruptor</module>
         <module>a43-camel</module>
         <module>a44-IoT</module>
+        <module>a30-sa-token/a30-03-sa-token-login</module>
     </modules>
 
     <dependencyManagement>
