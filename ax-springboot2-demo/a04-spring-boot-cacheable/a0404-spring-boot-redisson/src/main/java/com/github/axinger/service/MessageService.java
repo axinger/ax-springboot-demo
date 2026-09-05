@@ -4,7 +4,6 @@ import com.github.axinger.model.MessageBody;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.*;
 import org.redisson.api.stream.StreamAddArgs;
-import org.redisson.api.stream.StreamCreateGroupArgs;
 import org.redisson.api.stream.StreamReadGroupArgs;
 import org.springframework.stereotype.Service;
 
@@ -116,26 +115,26 @@ public class MessageService {
     }
 
     private void startStreamConsumer() {
-        try { stream.createGroup(StreamCreateGroupArgs.name("demo-group")); } catch (Exception ignored) {}
-
-        Thread t = new Thread(() -> {
-            while (running.get()) {
-                try {
-                    Map<StreamMessageId, Map<String, MessageBody>> msgs =
-                            stream.readGroup("demo-group", "consumer-1",
-                                    StreamReadGroupArgs.greaterThan(StreamMessageId.NEVER_DELIVERED));
-                    if (msgs != null) msgs.forEach((id, data) -> {
-                        data.values().forEach(m -> cache(streamMsgs, m));
-                        stream.ack("demo-group", id);
-                    });
-                } catch (Exception ignored) {
-                    // readGroup 超时或无消息时抛异常, 继续轮询
-                }
-            }
-        }, "stream-consumer");
-        t.setDaemon(true);
-        t.start();
-        threads.add(t);
+//        try { stream.createGroup(StreamCreateGroupArgs.name("demo-group")); } catch (Exception ignored) {}
+//
+//        Thread t = new Thread(() -> {
+//            while (running.get()) {
+//                try {
+//                    Map<StreamMessageId, Map<String, MessageBody>> msgs =
+//                            stream.readGroup("demo-group", "consumer-1",
+//                                    StreamReadGroupArgs.greaterThan(StreamMessageId.NEVER_DELIVERED));
+//                    if (msgs != null) msgs.forEach((id, data) -> {
+//                        data.values().forEach(m -> cache(streamMsgs, m));
+//                        stream.ack("demo-group", id);
+//                    });
+//                } catch (Exception ignored) {
+//                    // readGroup 超时或无消息时抛异常, 继续轮询
+//                }
+//            }
+//        }, "stream-consumer");
+//        t.setDaemon(true);
+//        t.start();
+//        threads.add(t);
     }
 
     // ==================== 查询 ====================

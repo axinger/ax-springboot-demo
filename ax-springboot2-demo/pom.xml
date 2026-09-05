@@ -50,9 +50,11 @@
         <fastjson2.version>2.0.49</fastjson2.version>
         <lombok.version>1.18.34</lombok.version>
         <netty-all.version>4.2.0.Final</netty-all.version>
-        <redisson.version>3.36.0</redisson.version>
+<!--        <redisson-springboot2.version>3.36.0</redisson-springboot2.version>-->
+        <!--redisson-SpringBoot2-->
+        <redisson-springboot2.version>3.17.7</redisson-springboot2.version>
         <minio.version>8.6.0</minio.version>
-        <!--        <snakeyaml.version>2.0</snakeyaml.version>-->
+        <snakeyaml.version>2.2</snakeyaml.version>
         <poi-version>5.4.0</poi-version>
         <itextpdf.version>5.5.13.3</itextpdf.version>
         <jjwt.version>0.12.6</jjwt.version>
@@ -390,7 +392,7 @@
             <dependency>
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson-spring-boot-starter</artifactId>
-                <version>${redisson.version}</version>
+                <version>${redisson-springboot2.version}</version>
             </dependency>
 
             <!--            <dependency>-->

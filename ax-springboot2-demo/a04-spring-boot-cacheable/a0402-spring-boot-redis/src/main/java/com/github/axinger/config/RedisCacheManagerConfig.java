@@ -5,7 +5,6 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.interceptor.KeyGenerator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -38,7 +37,8 @@ import java.time.Duration;
  */
 @Configuration
 @EnableCaching
-public class RedisConfig {
+public class RedisCacheManagerConfig {
+
 
     // -------------------------------------------------------------------------
     // 1. Spring Cache — 自定义 key 生成器
@@ -60,104 +60,6 @@ public class RedisConfig {
         };
     }
 
-    // -------------------------------------------------------------------------
-    // 2. RedisTemplate — 序列化规则,所有 4 种模板共享 key 序列化器（String）
-    // -------------------------------------------------------------------------
-
-    /**
-     * 构建指定 value 序列化器的 {@link RedisTemplate}（value 类型 Object）。
-     * <p>
-     * factory 由 Spring Boot 自动装配传入。key / hashKey 固定使用 {@link StringRedisSerializer}；
-     * value / hashValue 由调用方传入，从而支持不同策略（JSON / String / byte[]）。
-     *
-     * @param factory         Redis 连接工厂
-     * @param valueSerializer value 序列化器
-     * @return 配置完成的 RedisTemplate
-     */
-    private static RedisTemplate<String, Object> buildObjectValueTemplate(
-            RedisConnectionFactory factory,
-            RedisSerializer<?> valueSerializer) {
-
-        StringRedisSerializer keySerializer = new StringRedisSerializer();
-
-        RedisTemplate<String, Object> template = new RedisTemplate<>();
-        template.setConnectionFactory(factory);
-        template.setKeySerializer(keySerializer);
-        template.setHashKeySerializer(keySerializer);
-        template.setValueSerializer(valueSerializer);
-        template.setHashValueSerializer(valueSerializer);
-        template.afterPropertiesSet();
-        return template;
-    }
-
-    // ---- 模板 ①：默认值（Jackson，不含 @class） ----
-
-    /**
-     * 默认模板，{@code @Primary}。
-     * <p>
-     * value 使用不含类型信息的 {@link org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer}。
-     * 注入时若未指定 {@code @Qualifier}，默认绑定到此 bean。
-     */
-    @Bean
-    @Primary
-    public RedisTemplate<?, ?> redisTemplate(RedisConnectionFactory factory) {
-        return buildObjectValueTemplate(factory, MyRedisSerializer.jackson2Json());
-    }
-
-    // ---- 模板 ②：JSON（含 @class） ----
-
-    /**
-     * JSON 模板，value 含 {@code @class} 类型元信息。
-     * <p>
-     * 注入方式：{@code @Qualifier("myJsonRedisTemplate")}
-     */
-    @Bean("myJsonRedisTemplate")
-    public RedisTemplate<?, ?> myJsonRedisTemplate(RedisConnectionFactory factory) {
-        return buildObjectValueTemplate(factory, RedisSerializer.json());
-    }
-
-    // ---- 模板 ③：全 String ----
-
-    /**
-     * 全 String 模板。
-     * <p>
-     * 注入方式：{@code @Qualifier("myStringRedisTemplate")}
-     */
-    @Bean("myStringRedisTemplate")
-    public RedisTemplate<String, String> myStringRedisTemplate(RedisConnectionFactory factory) {
-        StringRedisSerializer keySerializer = new StringRedisSerializer();
-
-        RedisTemplate<String, String> template = new RedisTemplate<>();
-        template.setConnectionFactory(factory);
-        template.setKeySerializer(keySerializer);
-        template.setValueSerializer(keySerializer);
-        template.setHashKeySerializer(keySerializer);
-        template.setHashValueSerializer(keySerializer);
-        template.afterPropertiesSet();
-        return template;
-    }
-
-    // ---- 模板 ④：byte[] ----
-
-    /**
-     * 字节数组模板，value 用原生 {@code byte[]}，序列化完全由调用方控制。
-     * <p>
-     * 注入方式：{@code @Resource(name = "myBytesRedisTemplate")}
-     */
-    @Bean("myBytesRedisTemplate")
-    public RedisTemplate<String, byte[]> myBytesRedisTemplate(RedisConnectionFactory factory) {
-        StringRedisSerializer keySerializer = new StringRedisSerializer();
-        RedisSerializer<byte[]> valueSerializer = RedisSerializer.byteArray();
-
-        RedisTemplate<String, byte[]> template = new RedisTemplate<>();
-        template.setConnectionFactory(factory);
-        template.setKeySerializer(keySerializer);
-        template.setHashKeySerializer(keySerializer);
-        template.setValueSerializer(valueSerializer);
-        template.setHashValueSerializer(valueSerializer);
-        template.afterPropertiesSet();
-        return template;
-    }
 
     // -------------------------------------------------------------------------
     // 3. CacheManager
