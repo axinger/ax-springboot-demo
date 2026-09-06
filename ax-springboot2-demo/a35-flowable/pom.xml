@@ -17,6 +17,8 @@
     <modules>
         <module>a3501-flowable-basic</module>
         <module>a3502-flowable-ui</module>
+        <module>a3503-flowable-dmn</module>
+        <module>a3504-flowable-cmmn</module>
     </modules>
 
 </project>

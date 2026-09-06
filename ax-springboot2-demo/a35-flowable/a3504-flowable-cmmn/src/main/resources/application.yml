@@ -1,0 +1,34 @@
+server:
+  port: 13506
+
+spring:
+  application:
+    name: a35-flowable-cmmn
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/ax_test3501_flowable?autoReconnect=true&useUnicode=true&characterEncoding=utf-8&&zeroDateTimeBehavior=CONVERT_TO_NULL&&serverTimezone=GMT%2B8&&nullCatalogMeansCurrent=true
+    username: root
+    password: Abcd#1234
+
+flowable:
+  # 关闭定时任务JOB
+  async-executor-activate: false
+  # 库与数据库表结构不一致时自动升级
+  database-schema-update: true
+  history-level: full
+  # 禁用内置用户/组初始化
+  idm-database-schema-update: false
+  idm-init-demo-users: false
+
+  # CMMN 引擎配置
+  cmmn:
+    # 启用 CMMN 引擎
+    enabled: true
+    # 部署资源目录
+    deployment-resources:
+      - classpath:cases/*.cmmn.xml
+    # 是否启用历史
+    history-enabled: true
+    # 禁用 IDM（使用自定义用户体系）
+    idm:
+      enabled: false

@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/CMMN/20151109/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/cmmn"
+             xmlns:cmmndi="http://www.omg.org/spec/CMMN/20151109/CMMNDI"
+             xmlns:dc="http://www.omg.org/spec/CMMN/20151109/DC"
+             xmlns:di="http://www.omg.org/spec/CMMN/20151109/DI"
+             targetNamespace="http://flowable.org/cmmn"
+             xsi:schemaLocation="http://www.omg.org/spec/CMMN/20151109/MODEL http://www.omg.org/spec/CMMN/1.1/CMMN11.xsd">
+
+    <!-- ============================================
+         CMMN 案例定义 - 客户投诉处理
+         ============================================
+         演示 CMMN 核心概念:
+         1. Case (案例) - 客户投诉案例
+         2. Stage (阶段) - 初步处理 / 调查 / 解决
+         3. Human Task (人工任务) - 需要人工处理的任务
+         4. Milestone (里程碑) - 进度标记
+         5. Sentry (哨兵) - 条件触发
+         6. Event Listener (事件监听) - 监听外部事件
+
+         与 BPMN 的区别:
+         - BPMN: 预定义流程，按固定路径执行
+         - CMMN: 运行时动态，根据条件灵活触发任务
+
+         案例流程:
+         投诉登记 → [初步处理阶段]
+                       ├─ 确认收到投诉 (自动)
+                       ├─ 分配客服人员 (人工)
+                       └─ 判断严重程度
+                            ├─ 一般投诉 → [解决阶段] 直接处理
+                            └─ 严重投诉 → [调查阶段] 深入调查 → [解决阶段]
+         ============================================ -->
+
+    <case id="customerComplaintCase" name="客户投诉处理案例" initiator="initiator">
+
+        <caseFileModel>
+            <caseFileItemDefinition id="complaintDetailsDefinition" name="投诉详情" type="String"/>
+            <caseFileItemDefinition id="customerNameDefinition" name="客户姓名" type="String"/>
+            <caseFileItemDefinition id="severityDefinition" name="严重程度" type="String"/>
+            <caseFileItemDefinition id="assignedAgentDefinition" name="分配客服" type="String"/>
+            <caseFileItemDefinition id="resolutionDefinition" name="解决方案" type="String"/>
+        </caseFileModel>
+
+        <casePlanModel id="casePlanModel" name="客户投诉处理计划">
+
+            <!-- ===== 案例文件项 ===== -->
+            <caseFileItem id="complaintDetails" name="投诉详情" definitionRef="complaintDetailsDefinition"/>
+            <caseFileItem id="customerName" name="客户姓名" definitionRef="customerNameDefinition"/>
+            <caseFileItem id="severity" name="严重程度" definitionRef="severityDefinition"/>
+            <caseFileItem id="assignedAgent" name="分配客服" definitionRef="assignedAgentDefinition"/>
+            <caseFileItem id="resolution" name="解决方案" definitionRef="resolutionDefinition"/>
+
+            <!-- ===== 里程碑1: 投诉已登记 ===== -->
+            <milestone id="milestone_registered" name="投诉已登记">
+                <sentry id="sentry_registered" name="登记完成哨兵">
+                    <planItemOnPart sourceRef="task_registerComplaint">
+                        standardEvent="complete"
+                    </planItemOnPart>
+                </sentry>
+            </milestone>
+
+            <!-- ===== 里程碑2: 已分配客服 ===== -->
+            <milestone id="milestone_assigned" name="已分配客服">
+                <sentry id="sentry_assigned" name="分配完成哨兵">
+                    <planItemOnPart sourceRef="task_assignAgent">
+                        standardEvent="complete"
+                    </planItemOnPart>
+                </sentry>
+            </milestone>
+
+            <!-- ===== 里程碑3: 投诉已解决 ===== -->
+            <milestone id="milestone_resolved" name="投诉已解决">
+                <sentry id="sentry_resolved" name="解决完成哨兵">
+                    <planItemOnPart sourceRef="task_resolveComplaint">
+                        standardEvent="complete"
+                    </planItemOnPart>
+                </sentry>
+            </milestone>
+
+            <!-- ===== 任务1: 登记投诉 (自动启动) ===== -->
+            <humanTask id="task_registerComplaint" name="登记投诉信息" flowable:assignee="${initiator}">
+                <entryCriterion id="criterion_register" name="登记入口">
+                    <sentry id="sentry_start" name="开始哨兵">
+                        <planItemOnPart sourceRef="casePlanModel">
+                            standardEvent="create"
+                        </planItemOnPart>
+                    </sentry>
+                </entryCriterion>
+                <extensionElements>
+                    <flowable:formProperty id="customerName" name="客户姓名" type="string" required="true"/>
+                    <flowable:formProperty id="complaintDetails" name="投诉详情" type="string" required="true"/>
+                    <flowable:formProperty id="severity" name="严重程度" type="string" required="true"/>
+                </extensionElements>
+            </humanTask>
+
+            <!-- ===== 任务2: 分配客服人员 ===== -->
+            <humanTask id="task_assignAgent" name="分配客服人员" flowable:assignee="customerServiceManager">
+                <entryCriterion id="criterion_assign" name="分配入口">
+                    <sentry id="sentry_after_register" name="登记后哨兵">
+                        <planItemOnPart sourceRef="task_registerComplaint">
+                            standardEvent="complete"
+                        </planItemOnPart>
+                    </sentry>
+                </entryCriterion>
+                <extensionElements>
+                    <flowable:formProperty id="assignedAgent" name="分配客服" type="string" required="true"/>
+                </extensionElements>
+            </humanTask>
+
+            <!-- ===== 阶段1: 初步处理阶段 ===== -->
+            <stage id="stage_initialReview" name="初步处理阶段">
+
+                <entryCriterion id="criterion_initialReview" name="初步处理入口">
+                    <sentry id="sentry_after_assign" name="分配后哨兵">
+                        <planItemOnPart sourceRef="task_assignAgent">
+                            standardEvent="complete"
+                        </planItemOnPart>
+                    </sentry>
+                </entryCriterion>
+
+                <!-- 任务3: 初步评估 -->
+                <humanTask id="task_initialAssessment" name="初步评估" flowable:assignee="${assignedAgent}">
+                    <entryCriterion id="criterion_assessment" name="评估入口">
+                        <sentry id="sentry_stage_enter" name="阶段进入哨兵">
+                            <planItemOnPart sourceRef="stage_initialReview">
+                                standardEvent="active"
+                            </planItemOnPart>
+                        </sentry>
+                    </entryCriterion>
+                    <extensionElements>
+                        <flowable:formProperty id="assessmentResult" name="评估结果" type="string" required="true"/>
+                        <flowable:formProperty id="needInvestigation" name="需要深入调查" type="boolean" required="true"/>
+                    </extensionElements>
+                </humanTask>
+
+                <!-- 里程碑: 初步评估完成 -->
+                <milestone id="milestone_assessmentDone" name="初步评估完成">
+                    <sentry id="sentry_assessmentDone" name="评估完成哨兵">
+                        <planItemOnPart sourceRef="task_initialAssessment">
+                            standardEvent="complete"
+                        </planItemOnPart>
+                    </sentry>
+                </milestone>
+            </stage>
+
+            <!-- ===== 阶段2: 深入调查阶段 (条件触发) ===== -->
+            <stage id="stage_investigation" name="深入调查阶段">
+
+                <!-- 哨兵: 只有当需要深入调查时才激活此阶段 -->
+                <entryCriterion id="criterion_investigation" name="调查入口">
+                    <sentry id="sentry_needInvestigation" name="需要调查哨兵">
+                        <ifPart id="ifPart_needInvestigation" name="需要调查条件">
+                            <condition>${needInvestigation == true || severity == '严重'}</condition>
+                        </ifPart>
+                        <planItemOnPart sourceRef="task_initialAssessment">
+                            standardEvent="complete"
+                        </planItemOnPart>
+                    </sentry>
+                </entryCriterion>
+
+                <!-- 任务4: 深入调查 -->
+                <humanTask id="task_investigate" name="深入调查" flowable:assignee="${assignedAgent}">
+                    <entryCriterion id="criterion_investigate" name="调查任务入口">
+                        <sentry id="sentry_investigationEnter" name="调查阶段进入哨兵">
+                            <planItemOnPart sourceRef="stage_investigation">
+                                standardEvent="active"
+                            </planItemOnPart>
+                        </sentry>
+                    </entryCriterion>
+                    <extensionElements>
+                        <flowable:formProperty id="investigationResult" name="调查结果" type="string" required="true"/>
+                        <flowable:formProperty id="rootCause" name="根本原因" type="string" required="true"/>
+                    </extensionElements>
+                </humanTask>
+
+                <!-- 任务5: 高级审核 (严重投诉时手动触发) ===== -->
+                <humanTask id="task_seniorReview" name="高级审核" flowable:assignee="seniorManager">
+                    <entryCriterion id="criterion_seniorReview" name="高级审核入口">
+                        <sentry id="sentry_seniorReview" name="高级审核哨兵">
+                            <ifPart id="ifPart_seniorReview" name="严重投诉条件">
+                                <condition>${severity == '严重'}</condition>
+                            </ifPart>
+                            <planItemOnPart sourceRef="task_investigate">
+                                standardEvent="complete"
+                            </planItemOnPart>
+                        </sentry>
+                    </entryCriterion>
+                    <extensionElements>
+                        <flowable:formProperty id="seniorReviewResult" name="高级审核结果" type="string" required="true"/>
+                    </extensionElements>
+                </humanTask>
+
+                <!-- 里程碑: 调查完成 -->
+                <milestone id="milestone_investigationDone" name="调查完成">
+                    <sentry id="sentry_investigationDone" name="调查完成哨兵">
+                        <planItemOnPart sourceRef="task_investigate">
+                            standardEvent="complete"
+                        </planItemOnPart>
+                    </sentry>
+                </milestone>
+            </stage>
+
+            <!-- ===== 阶段3: 解决阶段 ===== -->
+            <stage id="stage_resolution" name="解决阶段">
+
+                <entryCriterion id="criterion_resolution" name="解决入口">
+                    <sentry id="sentry_resolution" name="解决阶段哨兵">
+                        <planItemOnPart sourceRef="task_initialAssessment">
+                            standardEvent="complete"
+                        </planItemOnPart>
+                    </sentry>
+                </entryCriterion>
+
+                <!-- 任务6: 制定解决方案 -->
+                <humanTask id="task_resolveComplaint" name="制定解决方案" flowable:assignee="${assignedAgent}">
+                    <entryCriterion id="criterion_resolve" name="解决任务入口">
+                        <sentry id="sentry_resolutionEnter" name="解决阶段进入哨兵">
+                            <planItemOnPart sourceRef="stage_resolution">
+                                standardEvent="active"
+                            </planItemOnPart>
+                        </sentry>
+                    </entryCriterion>
+                    <extensionElements>
+                        <flowable:formProperty id="resolution" name="解决方案" type="string" required="true"/>
+                        <flowable:formProperty id="compensation" name="补偿金额" type="decimal"/>
+                    </extensionElements>
+                </humanTask>
+
+                <!-- 任务7: 客户回访 (手动触发) ===== -->
+                <humanTask id="task_followUp" name="客户回访" flowable:assignee="${assignedAgent}">
+                    <entryCriterion id="criterion_followUp" name="回访入口">
+                        <sentry id="sentry_followUp" name="回访哨兵">
+                            <planItemOnPart sourceRef="task_resolveComplaint">
+                                standardEvent="complete"
+                            </planItemOnPart>
+                        </sentry>
+                    </entryCriterion>
+                    <extensionElements>
+                        <flowable:formProperty id="customerSatisfied" name="客户是否满意" type="boolean" required="true"/>
+                        <flowable:formProperty id="followUpNotes" name="回访记录" type="string"/>
+                    </extensionElements>
+                </humanTask>
+
+                <!-- 里程碑: 客户回访完成 -->
+                <milestone id="milestone_followUpDone" name="客户回访完成">
+                    <sentry id="sentry_followUpDone" name="回访完成哨兵">
+                        <planItemOnPart sourceRef="task_followUp">
+                            standardEvent="complete"
+                        </planItemOnPart>
+                    </sentry>
+                </milestone>
+            </stage>
+
+            <!-- ===== 事件监听器: 监听客户追加投诉 ===== -->
+            <eventListener id="event_customerReply" name="客户追加投诉监听">
+                <sentry id="sentry_customerReply" name="客户回复哨兵">
+                    <planItemOnPart sourceRef="task_followUp">
+                        standardEvent="complete"
+                    </planItemOnPart>
+                </sentry>
+            </eventListener>
+
+            <!-- ===== 计时器事件: 超时提醒 ===== -->
+            <timerEvent id="timer_slaReminder" name="SLA超时提醒">
+                <timerExpression>PT2H</timerExpression>
+                <sentry id="sentry_timer" name="计时器哨兵">
+                    <planItemOnPart sourceRef="task_assignAgent">
+                        standardEvent="complete"
+                    </planItemOnPart>
+                </sentry>
+            </timerEvent>
+
+        </casePlanModel>
+    </case>
+
+    <!-- CMMN DI 图形信息 -->
+    <cmmndi:CMMNDI>
+        <cmmndi:CMMNDiagram id="CMMNDiagram_customerComplaint">
+            <cmmndi:CMMNShape id="CMMNShape_casePlanModel" cmmnElementRef="casePlanModel">
+                <dc:Bounds height="600.0" width="900.0" x="50.0" y="50.0"/>
+            </cmmndi:CMMNShape>
+            <cmmndi:CMMNShape id="CMMNShape_stage_initialReview" cmmnElementRef="stage_initialReview">
+                <dc:Bounds height="150.0" width="250.0" x="100.0" y="100.0"/>
+            </cmmndi:CMMNShape>
+            <cmmndi:CMMNShape id="CMMNShape_stage_investigation" cmmnElementRef="stage_investigation">
+                <dc:Bounds height="200.0" width="250.0" x="400.0" y="100.0"/>
+            </cmmndi:CMMNShape>
+            <cmmndi:CMMNShape id="CMMNShape_stage_resolution" cmmnElementRef="stage_resolution">
+                <dc:Bounds height="200.0" width="250.0" x="400.0" y="350.0"/>
+            </cmmndi:CMMNShape>
+        </cmmndi:CMMNDiagram>
+    </cmmndi:CMMNDI>
+
+</definitions>

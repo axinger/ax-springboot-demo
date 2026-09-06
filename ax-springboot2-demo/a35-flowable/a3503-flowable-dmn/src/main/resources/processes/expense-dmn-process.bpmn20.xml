@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             targetNamespace="http://www.flowable.org/processdef"
+             xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL https://www.omg.org/spec/BPMN/2.0/20100502/BPMN20.xsd">
+
+    <!-- ============================================
+         BPMN 报销审批流程 - 使用 DMN 决策表路由
+         ============================================
+         与 a3501-flowable-basic 的报销流程对比：
+         - 原流程：用排他网关硬编码金额判断
+         - 本流程：用 businessRuleTask 调用 DMN 决策表
+
+         DMN 决策返回 approvalRoute:
+           - route_a: 直接财务审核
+           - route_b: 副总审核 → 财务审核
+           - route_c: 副总审核 → 总经理审核 → 财务审核
+           - route_d: 副总审核 → 总经理审核 → 财务审核(加强)
+         ============================================ -->
+
+    <process id="expenseDmnProcess" name="报销审批流程(DMN决策)" isExecutable="true">
+
+        <!-- 开始事件 -->
+        <startEvent id="startEvent" name="开始" />
+
+        <!-- 申请人提交报销 -->
+        <userTask id="applyTask" name="提交报销申请">
+            <extensionElements>
+                <flowable:formProperty id="amount" name="报销金额" type="decimal" required="true" />
+                <flowable:formProperty id="title" name="报销标题" type="string" required="true" />
+                <flowable:formProperty id="description" name="报销描述" type="string" required="true" />
+                <flowable:formProperty id="deptLevel" name="部门级别" type="string" required="true" />
+                <flowable:formProperty id="expenseType" name="费用类型" type="string" required="true" />
+                <flowable:taskListener event="create" delegateExpression="${expenseDmnTaskAssignment}" />
+            </extensionElements>
+        </userTask>
+
+        <!-- 部门领导审核 -->
+        <userTask id="departmentLeaderReview" name="部门领导审核">
+            <extensionElements>
+                <flowable:taskListener event="create" delegateExpression="${expenseDmnTaskAssignment}" />
+            </extensionElements>
+        </userTask>
+
+        <!-- ============================================
+             DMN 业务规则任务 - 调用决策表
+             这是关键！DMN 决策结果会写入流程变量：
+             - approvalRoute: route_a/route_b/route_c/route_d
+             - needViceManager: true/false
+             - needGeneralManager: true/false
+             - riskLevel: 低/中/高
+             ============================================ -->
+        <businessRuleTask id="dmnDecisionTask" name="DMN审批路由决策"
+                          flowable:decisionTableKey="expenseApprovalDecision"
+                          flowable:decisionTableBinding="latest"
+                          flowable:mapDecisionResult="resultVariable"
+                          flowable:resultVariable="dmnResult">
+        </businessRuleTask>
+
+        <!-- 审批路由网关 - 根据 DMN 返回的 approvalRoute 路由 -->
+        <exclusiveGateway id="routeGateway" name="审批路由" />
+
+        <!-- 财务审核（route_a 直接到这里） -->
+        <userTask id="financeReview" name="财务审核">
+            <extensionElements>
+                <flowable:taskListener event="create" delegateExpression="${expenseDmnTaskAssignment}" />
+            </extensionElements>
+        </userTask>
+
+        <!-- 分管副总审核 -->
+        <userTask id="viceManagerReview" name="分管副总审核">
+            <extensionElements>
+                <flowable:taskListener event="create" delegateExpression="${expenseDmnTaskAssignment}" />
+            </extensionElements>
+        </userTask>
+
+        <!-- 总经理审核 -->
+        <userTask id="generalManagerReview" name="总经理审核">
+            <extensionElements>
+                <flowable:taskListener event="create" delegateExpression="${expenseDmnTaskAssignment}" />
+            </extensionElements>
+        </userTask>
+
+        <!-- 结束事件 -->
+        <endEvent id="endEvent" name="结束" />
+
+        <!-- ===== 流程连接 ===== -->
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="applyTask" />
+        <sequenceFlow id="flow2" sourceRef="applyTask" targetRef="departmentLeaderReview" />
+        <sequenceFlow id="flow3" sourceRef="departmentLeaderReview" targetRef="dmnDecisionTask" />
+        <sequenceFlow id="flow4" sourceRef="dmnDecisionTask" targetRef="routeGateway" />
+
+        <!-- route_a: 直接财务审核 -->
+        <sequenceFlow id="flow5" sourceRef="routeGateway" targetRef="financeReview">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${dmnResult.approvalRoute == 'route_a'}]]></conditionExpression>
+        </sequenceFlow>
+
+        <!-- route_b: 副总审核 → 财务审核 -->
+        <sequenceFlow id="flow6" sourceRef="routeGateway" targetRef="viceManagerReview">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${dmnResult.approvalRoute == 'route_b'}]]></conditionExpression>
+        </sequenceFlow>
+
+        <!-- route_c: 副总审核 → 总经理审核 → 财务审核 -->
+        <sequenceFlow id="flow7" sourceRef="routeGateway" targetRef="viceManagerReview">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${dmnResult.approvalRoute == 'route_c'}]]></conditionExpression>
+        </sequenceFlow>
+
+        <!-- route_d: 副总审核 → 总经理审核 → 财务审核(加强) -->
+        <sequenceFlow id="flow8" sourceRef="routeGateway" targetRef="viceManagerReview">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${dmnResult.approvalRoute == 'route_d'}]]></conditionExpression>
+        </sequenceFlow>
+
+        <!-- 副总 → 总经理 (route_c 和 route_d) -->
+        <sequenceFlow id="flow9" sourceRef="viceManagerReview" targetRef="generalManagerReview">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${dmnResult.needGeneralManager == true}]]></conditionExpression>
+        </sequenceFlow>
+
+        <!-- 副总 → 财务 (route_b) -->
+        <sequenceFlow id="flow10" sourceRef="viceManagerReview" targetRef="financeReview">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${dmnResult.needGeneralManager == false}]]></conditionExpression>
+        </sequenceFlow>
+
+        <!-- 总经理 → 财务 -->
+        <sequenceFlow id="flow11" sourceRef="generalManagerReview" targetRef="financeReview" />
+
+        <!-- 财务 → 结束 -->
+        <sequenceFlow id="flow12" sourceRef="financeReview" targetRef="endEvent" />
+
+    </process>
+
+    <!-- ===== BPMN 图形信息 ===== -->
+    <bpmndi:BPMNDiagram id="BPMNDiagram_expenseDmnProcess">
+        <bpmndi:BPMNPlane bpmnElement="expenseDmnProcess" id="BPMNPlane_expenseDmnProcess">
+
+            <!-- 开始 -->
+            <bpmndi:BPMNShape bpmnElement="startEvent" id="BPMNShape_startEvent">
+                <omgdc:Bounds height="30.0" width="30.0" x="50.0" y="200.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- 提交报销 -->
+            <bpmndi:BPMNShape bpmnElement="applyTask" id="BPMNShape_applyTask">
+                <omgdc:Bounds height="80.0" width="100.0" x="120.0" y="175.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- 部门领导审核 -->
+            <bpmndi:BPMNShape bpmnElement="departmentLeaderReview" id="BPMNShape_departmentLeaderReview">
+                <omgdc:Bounds height="80.0" width="100.0" x="270.0" y="175.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- DMN 决策任务 (菱形图标表示业务规则) -->
+            <bpmndi:BPMNShape bpmnElement="dmnDecisionTask" id="BPMNShape_dmnDecisionTask">
+                <omgdc:Bounds height="80.0" width="100.0" x="420.0" y="175.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- 路由网关 -->
+            <bpmndi:BPMNShape bpmnElement="routeGateway" id="BPMNShape_routeGateway">
+                <omgdc:Bounds height="40.0" width="40.0" x="570.0" y="195.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- 财务审核 -->
+            <bpmndi:BPMNShape bpmnElement="financeReview" id="BPMNShape_financeReview">
+                <omgdc:Bounds height="80.0" width="100.0" x="750.0" y="50.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- 副总审核 -->
+            <bpmndi:BPMNShape bpmnElement="viceManagerReview" id="BPMNShape_viceManagerReview">
+                <omgdc:Bounds height="80.0" width="100.0" x="650.0" y="175.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- 总经理审核 -->
+            <bpmndi:BPMNShape bpmnElement="generalManagerReview" id="BPMNShape_generalManagerReview">
+                <omgdc:Bounds height="80.0" width="100.0" x="650.0" y="300.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- 结束 -->
+            <bpmndi:BPMNShape bpmnElement="endEvent" id="BPMNShape_endEvent">
+                <omgdc:Bounds height="28.0" width="28.0" x="900.0" y="75.0" />
+            </bpmndi:BPMNShape>
+
+            <!-- 连线 -->
+            <bpmndi:BPMNEdge bpmnElement="flow1" id="BPMNEdge_flow1">
+                <omgdi:waypoint x="80.0" y="215.0" />
+                <omgdi:waypoint x="120.0" y="215.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow2" id="BPMNEdge_flow2">
+                <omgdi:waypoint x="220.0" y="215.0" />
+                <omgdi:waypoint x="270.0" y="215.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow3" id="BPMNEdge_flow3">
+                <omgdi:waypoint x="370.0" y="215.0" />
+                <omgdi:waypoint x="420.0" y="215.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow4" id="BPMNEdge_flow4">
+                <omgdi:waypoint x="520.0" y="215.0" />
+                <omgdi:waypoint x="570.0" y="215.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow5" id="BPMNEdge_flow5">
+                <omgdi:waypoint x="590.0" y="195.0" />
+                <omgdi:waypoint x="590.0" y="90.0" />
+                <omgdi:waypoint x="750.0" y="90.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow6" id="BPMNEdge_flow6">
+                <omgdi:waypoint x="610.0" y="215.0" />
+                <omgdi:waypoint x="650.0" y="215.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow7" id="BPMNEdge_flow7">
+                <omgdi:waypoint x="610.0" y="215.0" />
+                <omgdi:waypoint x="650.0" y="215.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow8" id="BPMNEdge_flow8">
+                <omgdi:waypoint x="610.0" y="215.0" />
+                <omgdi:waypoint x="650.0" y="215.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow9" id="BPMNEdge_flow9">
+                <omgdi:waypoint x="700.0" y="255.0" />
+                <omgdi:waypoint x="700.0" y="300.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow10" id="BPMNEdge_flow10">
+                <omgdi:waypoint x="750.0" y="215.0" />
+                <omgdi:waypoint x="750.0" y="130.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow11" id="BPMNEdge_flow11">
+                <omgdi:waypoint x="750.0" y="340.0" />
+                <omgdi:waypoint x="800.0" y="340.0" />
+                <omgdi:waypoint x="800.0" y="90.0" />
+                <omgdi:waypoint x="850.0" y="90.0" />
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge bpmnElement="flow12" id="BPMNEdge_flow12">
+                <omgdi:waypoint x="850.0" y="90.0" />
+                <omgdi:waypoint x="900.0" y="89.0" />
+            </bpmndi:BPMNEdge>
+
+        </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
+
+</definitions>

@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             id="expense-approval-route"
+             name="报销审批路由决策"
+             namespace="http://flowable.org/dmn"
+             targetNamespace="http://flowable.org/dmn">
+
+    <!-- ============================================
+         报销审批路由决策表
+         ============================================
+         输入:
+           - amount: 报销金额 (decimal)
+           - deptLevel: 部门级别 (string: 核心/普通)
+           - expenseType: 费用类型 (string: 日常/差旅/招待)
+
+         输出:
+           - approvalRoute: 审批路线 (string: route_a/route_b/route_c/route_d)
+           - needViceManager: 是否需要副总审批 (boolean)
+           - needGeneralManager: 是否需要总经理审批 (boolean)
+           - riskLevel: 风险等级 (string: 低/中/高)
+           - routeDesc: 路线说明 (string)
+
+         决策规则:
+           1. 金额 <= 1000 且 日常费用       → route_a (直接财务)
+           2. 金额 <= 1000 且 差旅/招待      → route_b (副总→财务)
+           3. 金额 1000~5000 且 普通部门     → route_b (副总→财务)
+           4. 金额 1000~5000 且 核心部门     → route_c (副总→总经理→财务)
+           5. 金额 > 5000 且 日常费用        → route_c (副总→总经理→财务)
+           6. 金额 > 5000 且 招待费          → route_d (副总→总经理→财务,加强审核)
+           7. 招待费 (任意金额)              → route_b (副总→财务, 特殊管控)
+         ============================================ -->
+
+    <decision id="expenseApprovalDecision" name="报销审批路由决策">
+
+        <decisionTable id="approvalRouteTable" hitPolicy="FIRST">
+
+            <!-- ===== 输入列定义 ===== -->
+            <input id="input1" label="报销金额">
+                <inputExpression id="inputExpr1" typeRef="decimal">
+                    <text>amount</text>
+                </inputExpression>
+                <inputValues textString="1000,5000">
+                    <text>"[0..1000]","(1000..5000]","(5000..)"</text>
+                </inputValues>
+            </input>
+
+            <input id="input2" label="部门级别">
+                <inputExpression id="inputExpr2" typeRef="string">
+                    <text>deptLevel</text>
+                </inputExpression>
+                <inputValues>
+                    <text>"核心","普通"</text>
+                </inputValues>
+            </input>
+
+            <input id="input3" label="费用类型">
+                <inputExpression id="inputExpr3" typeRef="string">
+                    <text>expenseType</text>
+                </inputExpression>
+                <inputValues>
+                    <text>"日常","差旅","招待"</text>
+                </inputValues>
+            </input>
+
+            <!-- ===== 输出列定义 ===== -->
+            <output id="output1" label="审批路线" name="approvalRoute" typeRef="string">
+                <outputValues>
+                    <text>"route_a","route_b","route_c","route_d"</text>
+                </outputValues>
+            </output>
+
+            <output id="output2" label="需要副总审批" name="needViceManager" typeRef="boolean"/>
+
+            <output id="output3" label="需要总经理审批" name="needGeneralManager" typeRef="boolean"/>
+
+            <output id="output4" label="风险等级" name="riskLevel" typeRef="string">
+                <outputValues>
+                    <text>"低","中","高"</text>
+                </outputValues>
+            </output>
+
+            <output id="output5" label="路线说明" name="routeDesc" typeRef="string"/>
+
+            <!-- ===== 决策规则 ===== -->
+            <!-- 规则1: 金额<=1000 且 日常费用 → 直接财务审批 -->
+            <rule id="rule1">
+                <inputEntry id="inputEntry1_1">
+                    <text>[0..1000]</text>
+                </inputEntry>
+                <inputEntry id="inputEntry1_2">
+                    <text>-</text>
+                </inputEntry>
+                <inputEntry id="inputEntry1_3">
+                    <text>"日常"</text>
+                </inputEntry>
+                <outputEntry id="outputEntry1_1">
+                    <text>"route_a"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry1_2">
+                    <text>false</text>
+                </outputEntry>
+                <outputEntry id="outputEntry1_3">
+                    <text>false</text>
+                </outputEntry>
+                <outputEntry id="outputEntry1_4">
+                    <text>"低"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry1_5">
+                    <text>"小额日常费用，直接财务审核"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- 规则2: 金额<=1000 且 差旅费用 → 副总→财务 -->
+            <rule id="rule2">
+                <inputEntry id="inputEntry2_1">
+                    <text>[0..1000]</text>
+                </inputEntry>
+                <inputEntry id="inputEntry2_2">
+                    <text>-</text>
+                </inputEntry>
+                <inputEntry id="inputEntry2_3">
+                    <text>"差旅"</text>
+                </inputEntry>
+                <outputEntry id="outputEntry2_1">
+                    <text>"route_b"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry2_2">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry2_3">
+                    <text>false</text>
+                </outputEntry>
+                <outputEntry id="outputEntry2_4">
+                    <text>"中"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry2_5">
+                    <text>"差旅费用需副总审核后交财务"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- 规则3: 金额<=1000 且 招待费用 → 副总→财务(招待特殊管控) -->
+            <rule id="rule3">
+                <inputEntry id="inputEntry3_1">
+                    <text>[0..1000]</text>
+                </inputEntry>
+                <inputEntry id="inputEntry3_2">
+                    <text>-</text>
+                </inputEntry>
+                <inputEntry id="inputEntry3_3">
+                    <text>"招待"</text>
+                </inputEntry>
+                <outputEntry id="outputEntry3_1">
+                    <text>"route_b"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry3_2">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry3_3">
+                    <text>false</text>
+                </outputEntry>
+                <outputEntry id="outputEntry3_4">
+                    <text>"中"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry3_5">
+                    <text>"招待费用需副总审核(业务招待特殊管控)"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- 规则4: 金额1000~5000 且 普通部门 → 副总→财务 -->
+            <rule id="rule4">
+                <inputEntry id="inputEntry4_1">
+                    <text>(1000..5000]</text>
+                </inputEntry>
+                <inputEntry id="inputEntry4_2">
+                    <text>"普通"</text>
+                </inputEntry>
+                <inputEntry id="inputEntry4_3">
+                    <text>-</text>
+                </inputEntry>
+                <outputEntry id="outputEntry4_1">
+                    <text>"route_b"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry4_2">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry4_3">
+                    <text>false</text>
+                </outputEntry>
+                <outputEntry id="outputEntry4_4">
+                    <text>"中"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry4_5">
+                    <text>"中等金额普通部门，副总审核后交财务"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- 规则5: 金额1000~5000 且 核心部门 → 副总→总经理→财务 -->
+            <rule id="rule5">
+                <inputEntry id="inputEntry5_1">
+                    <text>(1000..5000]</text>
+                </inputEntry>
+                <inputEntry id="inputEntry5_2">
+                    <text>"核心"</text>
+                </inputEntry>
+                <inputEntry id="inputEntry5_3">
+                    <text>-</text>
+                </inputEntry>
+                <outputEntry id="outputEntry5_1">
+                    <text>"route_c"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry5_2">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry5_3">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry5_4">
+                    <text>"中"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry5_5">
+                    <text>"中等金额核心部门，需副总和总经理审核"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- 规则6: 金额>5000 且 日常费用 → 副总→总经理→财务 -->
+            <rule id="rule6">
+                <inputEntry id="inputEntry6_1">
+                    <text>(5000..)</text>
+                </inputEntry>
+                <inputEntry id="inputEntry6_2">
+                    <text>-</text>
+                </inputEntry>
+                <inputEntry id="inputEntry6_3">
+                    <text>"日常"</text>
+                </inputEntry>
+                <outputEntry id="outputEntry6_1">
+                    <text>"route_c"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry6_2">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry6_3">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry6_4">
+                    <text>"高"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry6_5">
+                    <text>"大额日常费用，需副总和总经理审核"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- 规则7: 金额>5000 且 差旅费用 → 副总→总经理→财务 -->
+            <rule id="rule7">
+                <inputEntry id="inputEntry7_1">
+                    <text>(5000..)</text>
+                </inputEntry>
+                <inputEntry id="inputEntry7_2">
+                    <text>-</text>
+                </inputEntry>
+                <inputEntry id="inputEntry7_3">
+                    <text>"差旅"</text>
+                </inputEntry>
+                <outputEntry id="outputEntry7_1">
+                    <text>"route_c"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry7_2">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry7_3">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry7_4">
+                    <text>"高"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry7_5">
+                    <text>"大额差旅费用，需副总和总经理审核"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- 规则8: 金额>5000 且 招待费用 → 副总→总经理→财务(加强审核) -->
+            <rule id="rule8">
+                <inputEntry id="inputEntry8_1">
+                    <text>(5000..)</text>
+                </inputEntry>
+                <inputEntry id="inputEntry8_2">
+                    <text>-</text>
+                </inputEntry>
+                <inputEntry id="inputEntry8_3">
+                    <text>"招待"</text>
+                </inputEntry>
+                <outputEntry id="outputEntry8_1">
+                    <text>"route_d"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry8_2">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry8_3">
+                    <text>true</text>
+                </outputEntry>
+                <outputEntry id="outputEntry8_4">
+                    <text>"高"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry8_5">
+                    <text>"大额招待费加强审核：副总→总经理→财务"</text>
+                </outputEntry>
+            </rule>
+
+        </decisionTable>
+    </decision>
+
+    <!-- DMN DI 信息 -->
+    <dmndi:DMNDI>
+        <dmndi:DMNDiagram id="DMNDiagram_expenseApprovalDecision">
+            <dmndi:DMNShape id="DMNShape_expenseApprovalDecision" dmnElementRef="expenseApprovalDecision">
+                <dc:Bounds height="80.0" width="180.0" x="200.0" y="150.0"/>
+            </dmndi:DMNShape>
+        </dmndi:DMNDiagram>
+    </dmndi:DMNDI>
+
+</definitions>
