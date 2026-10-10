@@ -1,7 +1,18 @@
-# Nacos 上的 axinger-all.yml 配置内容  -- 这样方式不行,必须提前导入对应的文件
-spring:
-  config:
-    import:
-      - optional:nacos:axinger-user.yml
-      - optional:nacos:axinger-doc.yml
-      - optional:nacos:axinger-filter.yml
+# ⚠️ 此文件已废弃，仅保留作为错误示例注释
+#
+# 错误用法：在 spring.config.import 中嵌套引用另一个 import 文件
+# Spring 不支持这种嵌套 import，必须直接列出所有要导入的文件。
+#
+# 错误写法：
+# spring:
+#   config:
+#     import:
+#       - optional:nacos:axinger-all-nacos.yml   # ← 这个文件里又 import 其他文件，不行！
+#
+# 正确写法：在 bootstrap-dev.yml 中直接列出所有文件
+# spring:
+#   config:
+#     import:
+#       - optional:nacos:axinger-user.yml
+#       - optional:nacos:axinger-doc.yml
+#       - optional:nacos:axinger-filter.yml

@@ -1,17 +1,21 @@
+# 本地用户配置（默认值/兜底配置）
+# 优先级低于 Nacos 同名文件，Nacos 配置会覆盖此处
 axinger:
   user1:
-    name: axinger
+    name: user1
     age: 1221
   user2:
-    name: axinger
+    name: user2
     age: 1221
   user3:
-    name: axinger
+    name: user3
     age: 12221
   user4:
-    name: axinger
+    name: user4
     age: 12221
-
   user5:
     name: user5
     age: 5
+  user6:
+    name: user6
+    age: 6

@@ -32,7 +32,7 @@ public class ConfigController {
     private FilterProperties filterProperties;
 
     @Autowired
-    private SysUser sysUser;
+    private SysUser1 sysUser1;
 
     @Autowired
     private SysUser2 sysUser2;
@@ -44,6 +44,8 @@ public class ConfigController {
     private SysUser4 sysUser4;
     @Autowired
     private SysUser5 sysUser5;
+    @Autowired
+    private SysUser6 sysUser6;
 
     @Autowired
     private Environment environment;
@@ -77,16 +79,15 @@ public class ConfigController {
             这样方式,不行
          */
         try {
-            map.put("sysUser1", JsonUtil.DEFAULT.toJsonStr(sysUser)); ///不行
+            map.put("sysUser1", JsonUtil.DEFAULT.toJsonStr(sysUser1)); ///不行
         } catch (Exception e) {
             log.error("sysUser error: 这样方式,不行");
             map.put("sysUser1", "sysUser error: JsonUtil.DEFAULT.toJsonStr(sysUser) 不行"); //不可以
-
         }
 
         try {
-            System.out.println("user = " + sysUser.getName()); /// 可以
-            System.out.println("sysUser.toString = " + sysUser); /// 可以
+            System.out.println("user = " + sysUser1.getName()); /// 可以
+            System.out.println("sysUser.toString = " + sysUser1); /// 可以
         } catch (Exception e) {
             log.error("sysUser.toString 不可以");
         }
@@ -116,6 +117,12 @@ public class ConfigController {
         } catch (Exception e) {
             log.error("sysUser5 error: 不可以");
         }
+
+        try {
+            map.put("sysUser6", sysUser6); /// 可以
+        } catch (Exception e) {
+            log.error("sysUser6 error: 不可以");
+        }
         try {
             String username = environment.getProperty("axinger.user.name", String.class);
             map.put("Environment方式:axinger.user.name", username);
@@ -123,7 +130,7 @@ public class ConfigController {
             log.error("Environment方式 error: {}", e.getMessage());
         }
 
-        System.out.println("user = " + sysUser);
+        System.out.println("user = " + sysUser1);
         System.out.println("sysUser2 = " + sysUser2);
         System.out.println("sysUser3 = " + sysUser3);
         return map;

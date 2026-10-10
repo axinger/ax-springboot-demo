@@ -3,6 +3,7 @@ package com.github.axinger.config;
 import com.github.axinger.model.bean.SysUser3;
 import com.github.axinger.model.bean.SysUser4;
 import com.github.axinger.model.bean.SysUser5;
+import com.github.axinger.model.bean.SysUser6;
 import com.github.axinger.model.properties.DocInfoProperties;
 import com.github.axinger.model.properties.FilterProperties;
 import org.springframework.boot.autoconfigure.mail.MailProperties;
@@ -14,11 +15,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 //@RefreshScope // 支持nacos的动态刷新功能
 @EnableConfigurationProperties({
-        DocInfoProperties.class,
-        FilterProperties.class,
         SysUser3.class,
         SysUser5.class,
-        MailProperties.class
+        SysUser6.class,
+        MailProperties.class,
+        DocInfoProperties.class,
+        FilterProperties.class,
 })
 public class MyAutoConfig {
 

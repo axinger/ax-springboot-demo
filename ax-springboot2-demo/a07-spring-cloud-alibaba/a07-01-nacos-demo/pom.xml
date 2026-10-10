@@ -19,6 +19,7 @@
 
 
     <dependencies>
+        <!--org.springframework.boot-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
@@ -36,16 +37,12 @@
         </dependency>
 
         <dependency>
-            <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
 
-        <dependency>
-            <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
-        </dependency>
-
+        <!--org.springframework.cloud-->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
@@ -73,116 +70,145 @@
             <artifactId>util-spring-boot-starter</artifactId>
         </dependency>
 
-        <!-- 全局JSON工具类 -->
+
+        <!--com.alibaba.cloud-->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+
+        <!-- com.github.axinger -->
         <dependency>
             <groupId>com.github.axinger</groupId>
             <artifactId>jackson-config-spring-boot-starter</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-mail</artifactId>
-        </dependency>
     </dependencies>
 
 
+    <!--
+     ============================================================
+     环境配置说明
+     ============================================================
+     已通过 Spring 的 ${ENV_VAR:default} 语法在 bootstrap-dev.yml 中实现。
+     部署时通过环境变量注入，无需 Maven profiles。
+
+     环境变量清单：
+       NACOS_SERVER_ADDR  — Nacos 地址（默认 http://localhost:8848）
+       NACOS_USERNAME     — 用户名（默认 nacos）
+       NACOS_PASSWORD     — 密码（默认 Abcd#1234）
+       NACOS_NAMESPACE    — 命名空间（默认 dev）
+       NACOS_GROUP        — 分组（默认 DEFAULT_GROUP）
+
+     使用示例：
+       Docker:  ENV NACOS_SERVER_ADDR=nacos:8848 NACOS_NAMESPACE=prod
+       Jar:     NACOS_SERVER_ADDR=nacos:8848 java -jar app.jar
+       IDEA:    Run Configuration → Environment Variables
+     ============================================================
+   -->
     <!-- 环境 -->
-    <profiles>
-        <!-- 开发 -->
-        <profile>
-            <id>dev</id>
-            <activation>
-                <!--默认激活配置-->
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <properties>
+<!--    <profiles>-->
+<!--        &lt;!&ndash; 开发 &ndash;&gt;-->
+<!--        <profile>-->
+<!--            <id>dev</id>-->
+<!--            <activation>-->
+<!--                &lt;!&ndash;默认激活配置&ndash;&gt;-->
+<!--                <activeByDefault>true</activeByDefault>-->
+<!--            </activation>-->
+<!--            <properties>-->
 
-                <!--当前环境-->
-                <profile.name>dev</profile.name>
-                <!--Nacos服务地址-->
-                <config.server-addr>localhost:8848</config.server-addr>
-                <!--Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空-->
-                <config.namespace>dev</config.namespace>
-                <!--Nacos配置分组名称-->
-                <config.group>DEFAULT_GROUP</config.group>
-                <!--Nacos用户名-->
-                <config.username>nacos</config.username>
-                <!--Nacos密码-->
-                <config.password>nacos</config.password>
-            </properties>
-        </profile>
-        <!-- 测试Nacos开启鉴权、设置分组和命名空间
-        <profile>
-            <id>dev</id>
-            <properties>
+<!--                &lt;!&ndash;当前环境&ndash;&gt;-->
+<!--                <profile.name>dev</profile.name>-->
+<!--                &lt;!&ndash;Nacos服务地址&ndash;&gt;-->
+<!--                <config.server-addr>localhost:8848</config.server-addr>-->
+<!--                &lt;!&ndash;Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空&ndash;&gt;-->
+<!--                <config.namespace>dev</config.namespace>-->
+<!--                &lt;!&ndash;Nacos配置分组名称&ndash;&gt;-->
+<!--                <config.group>DEFAULT_GROUP</config.group>-->
+<!--                &lt;!&ndash;Nacos用户名&ndash;&gt;-->
+<!--                <config.username>nacos</config.username>-->
+<!--                &lt;!&ndash;Nacos密码&ndash;&gt;-->
+<!--                <config.password>nacos</config.password>-->
+<!--            </properties>-->
+<!--        </profile>-->
+<!--        &lt;!&ndash; 测试Nacos开启鉴权、设置分组和命名空间-->
+<!--        <profile>-->
+<!--            <id>dev</id>-->
+<!--            <properties>-->
 
-                <profile.name>dev</profile.name>
-                <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>
-                <config.namespace>ac14ab82-51f8-4f0c-aa5b-25fb8384bfb6</config.namespace>
-                <config.group>JEECGDEV_GROUP</config.group>
-                <config.username>nacos</config.username>
-                <config.password>nacos</config.password>
-            </properties>
-        </profile> -->
-        <!-- 测试 -->
-        <profile>
-            <id>test</id>
-            <properties>
+<!--                <profile.name>dev</profile.name>-->
+<!--                <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>-->
+<!--                <config.namespace>ac14ab82-51f8-4f0c-aa5b-25fb8384bfb6</config.namespace>-->
+<!--                <config.group>JEECGDEV_GROUP</config.group>-->
+<!--                <config.username>nacos</config.username>-->
+<!--                <config.password>nacos</config.password>-->
+<!--            </properties>-->
+<!--        </profile> &ndash;&gt;-->
+<!--        &lt;!&ndash; 测试 &ndash;&gt;-->
+<!--        <profile>-->
+<!--            <id>test</id>-->
+<!--            <properties>-->
 
-                <!--当前环境-->
-                <profile.name>test</profile.name>
-                <!--Nacos服务地址-->
-                <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>
-                <!--Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空-->
-                <config.namespace>springboot3</config.namespace>
-                <!--Nacos配置分组名称-->
-                <config.group>DEFAULT_GROUP</config.group>
-                <!--Nacos用户名-->
-                <config.username></config.username>
-                <!--Nacos密码-->
-                <config.password></config.password>
-            </properties>
-        </profile>
-        <!-- docker打包用 -->
-        <profile>
-            <id>docker</id>
-            <properties>
+<!--                &lt;!&ndash;当前环境&ndash;&gt;-->
+<!--                <profile.name>test</profile.name>-->
+<!--                &lt;!&ndash;Nacos服务地址&ndash;&gt;-->
+<!--                <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>-->
+<!--                &lt;!&ndash;Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空&ndash;&gt;-->
+<!--                <config.namespace>springboot3</config.namespace>-->
+<!--                &lt;!&ndash;Nacos配置分组名称&ndash;&gt;-->
+<!--                <config.group>DEFAULT_GROUP</config.group>-->
+<!--                &lt;!&ndash;Nacos用户名&ndash;&gt;-->
+<!--                <config.username></config.username>-->
+<!--                &lt;!&ndash;Nacos密码&ndash;&gt;-->
+<!--                <config.password></config.password>-->
+<!--            </properties>-->
+<!--        </profile>-->
+<!--        &lt;!&ndash; docker打包用 &ndash;&gt;-->
+<!--        <profile>-->
+<!--            <id>docker</id>-->
+<!--            <properties>-->
 
-                <!--当前环境-->
-                <profile.name>docker</profile.name>
-                <!--Nacos服务地址-->
-                <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>
-                <!--Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空-->
-                <config.namespace>springboot3</config.namespace>
-                <!--Nacos配置分组名称-->
-                <config.group>DEFAULT_GROUP</config.group>
-                <!--Nacos用户名-->
-                <config.username></config.username>
-                <!--Nacos密码-->
-                <config.password></config.password>
-            </properties>
-        </profile>
-        <!-- 生产 -->
-        <profile>
-            <id>prod</id>
-            <properties>
+<!--                &lt;!&ndash;当前环境&ndash;&gt;-->
+<!--                <profile.name>docker</profile.name>-->
+<!--                &lt;!&ndash;Nacos服务地址&ndash;&gt;-->
+<!--                <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>-->
+<!--                &lt;!&ndash;Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空&ndash;&gt;-->
+<!--                <config.namespace>springboot3</config.namespace>-->
+<!--                &lt;!&ndash;Nacos配置分组名称&ndash;&gt;-->
+<!--                <config.group>DEFAULT_GROUP</config.group>-->
+<!--                &lt;!&ndash;Nacos用户名&ndash;&gt;-->
+<!--                <config.username></config.username>-->
+<!--                &lt;!&ndash;Nacos密码&ndash;&gt;-->
+<!--                <config.password></config.password>-->
+<!--            </properties>-->
+<!--        </profile>-->
+<!--        &lt;!&ndash; 生产 &ndash;&gt;-->
+<!--        <profile>-->
+<!--            <id>prod</id>-->
+<!--            <properties>-->
+<!--                &lt;!&ndash;当前环境&ndash;&gt;-->
+<!--                <profile.name>prod</profile.name>-->
+<!--                &lt;!&ndash;Nacos服务地址&ndash;&gt;-->
+<!--                <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>-->
+<!--                &lt;!&ndash;Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空&ndash;&gt;-->
+<!--                <config.namespace>springboot3</config.namespace>-->
+<!--                &lt;!&ndash;Nacos配置分组名称&ndash;&gt;-->
+<!--                <config.group>DEFAULT_GROUP</config.group>-->
+<!--                &lt;!&ndash;Nacos用户名&ndash;&gt;-->
+<!--                <config.username></config.username>-->
+<!--                &lt;!&ndash;Nacos密码&ndash;&gt;-->
+<!--                <config.password></config.password>-->
+<!--            </properties>-->
+<!--        </profile>-->
 
-                <!--当前环境-->
-                <profile.name>prod</profile.name>
-                <!--Nacos服务地址-->
-                <config.server-addr>jeecg-boot-nacos:8848</config.server-addr>
-                <!--Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空-->
-                <config.namespace>springboot3</config.namespace>
-                <!--Nacos配置分组名称-->
-                <config.group>DEFAULT_GROUP</config.group>
-                <!--Nacos用户名-->
-                <config.username></config.username>
-                <!--Nacos密码-->
-                <config.password></config.password>
-            </properties>
-        </profile>
-
-    </profiles>
+<!--    </profiles>-->
     <build>
         <plugins>
 

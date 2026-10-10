@@ -1,0 +1,45 @@
+# ===========================================================================
+# a07-01-nacos-demo Docker Compose
+# 使用：docker-compose up -d
+# ===========================================================================
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: axinger/a07-01-nacos-demo:latest
+    container_name: a07-01-nacos-demo
+
+    # 环境变量（Nacos 连接信息）
+    environment:
+      # Spring
+      - SPRING_PROFILES_ACTIVE=dev
+      # Nacos 配置中心
+      - NACOS_SERVER_ADDR=nacos:8848
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=Abcd#1234
+      - NACOS_NAMESPACE=dev
+      - NACOS_GROUP=DEFAULT_GROUP
+      # JVM
+      - JAVA_OPTS=-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+UseG1GC
+
+    ports:
+      - "10801:10801"
+
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:10801/nacos-demo/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+
+    # 重启策略
+    restart: unless-stopped
+
+    # 如果 Nacos 在同一个 docker-compose 中，取消下面的注释
+    # depends_on:
+    #   nacos:
+    #     condition: service_healthy

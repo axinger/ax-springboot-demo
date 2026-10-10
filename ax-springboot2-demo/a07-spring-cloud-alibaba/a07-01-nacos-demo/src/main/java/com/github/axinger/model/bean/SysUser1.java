@@ -22,7 +22,7 @@ import javax.annotation.PostConstruct;
 @AllArgsConstructor
 @ConfigurationProperties(prefix = "axinger.user1")
 @Order(11)
-public class SysUser {
+public class SysUser1 {
     private String name;
     private Integer age;
 

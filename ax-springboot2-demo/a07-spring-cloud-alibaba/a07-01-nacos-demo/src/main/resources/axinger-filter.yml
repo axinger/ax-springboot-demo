@@ -1,3 +1,4 @@
+# 本地过滤器配置（默认值/兜底配置）
 axinger:
   filter:
     whitelist: /error,/order/1,/order/2,/test/,/config/**

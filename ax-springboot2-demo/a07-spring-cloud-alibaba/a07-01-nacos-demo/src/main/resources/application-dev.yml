@@ -1,7 +1,2 @@
-spring:
-  config:
-    import:
-      - optional:axinger-user.yml
-      - optional:axinger-doc.yml
-      - optional:axinger-filter.yml
-#      - axinger-user.yml
+# dev 环境专属配置（如有需要在此添加）
+# 注意：配置导入已在 bootstrap-dev.yml 中完成，此处不需要重复

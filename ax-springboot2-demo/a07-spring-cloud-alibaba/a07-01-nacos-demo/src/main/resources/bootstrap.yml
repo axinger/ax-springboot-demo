@@ -1,5 +1,5 @@
 spring:
   application:
-    name: demo-nacos
+    name: a0701-nacos-demo    # 应用名，Nacos 默认用做 Data Id 前缀
   profiles:
     active: dev
