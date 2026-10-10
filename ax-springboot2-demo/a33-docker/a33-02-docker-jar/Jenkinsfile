@@ -1,33 +1,73 @@
 pipeline {
     agent any
 
+    // ========== 工具配置 ==========
     tools {
         maven "maven-3.9.9"
     }
 
+    // ========== 参数化构建 ==========
+    parameters {
+        string(name: 'GIT_URL', defaultValue: 'http://192.168.101.134:15021/root/demo1.git',
+               description: 'Git 仓库地址（建议改为 HTTPS）')
+        string(name: 'REMOTE_DIR', defaultValue: '/opt/app/a33-docker-jar',
+               description: '远程服务器部署目录')
+        string(name: 'APP_PORT', defaultValue: '13301',
+               description: '应用暴露端口')
+        booleanParam(name: 'SKIP_DEPLOY', defaultValue: false,
+                     description: '仅构建，跳过部署')
+        booleanParam(name: 'CLEAN_OLD_IMAGES', defaultValue: false,
+                     description: '构建完成后清理旧镜像')
+    }
+
+    // ========== 环境变量 ==========
     environment {
-        // 初始化版本号变量
-        PROJECT_VERSION = ''
+        PROJECT_VERSION = ""
+        // 凭据统一在 Jenkins 凭据管理中配置
+        GIT_CREDENTIALS  = '134gitlab'
+        SSH_CONFIG       = '143@SSH'
+        // 与 docker-compose.yml 保持一致
+        CONTAINER_NAME   = 'a33-docker-jar-demo'
+        IMAGE_NAME       = 'axinger/a33-docker-jar'
+        // 应用上下文路径，用于健康检查
+        CONTEXT_PATH     = '/axinger'
+    }
+
+    // ========== 构建选项 ==========
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        disableConcurrentBuilds()
+        timestamps()
     }
 
     stages {
+
         stage('拉取代码') {
             steps {
-                git credentialsId: '134gitlab', url: 'http://192.168.101.134:15021/root/demo1.git'
-                echo '拉取代码成功'
+                git(
+                    credentialsId: "${GIT_CREDENTIALS}",
+                    url: "${params.GIT_URL}"
+                )
+                echo "✅ 代码拉取成功: ${params.GIT_URL}"
             }
         }
 
         stage('读取版本号') {
             steps {
                 script {
-                    // 确保当前目录包含 pom.xml，或在子目录中使用 dir() 切换
-                    def version = sh(
-                        script: 'mvn help:evaluate -Dexpression=project.version -q -DforceStdout',
-                        returnStdout: true
-                    ).trim()
-                    echo "Project version: ${version}"
-                    // 将版本号保存到环境变量中供后续步骤使用
+                    // 直接解析 pom.xml，比 mvn help:evaluate 快 10 倍
+                    def pom = readMavenPom(file: 'pom.xml')
+                    def version = pom.version
+                    // flatten-maven-plugin 会解析 ${revision}，这里获取的是解析后的值
+                    // 如果仍是 ${revision}，则从父 pom 读取
+                    if (version == '${revision}' || version ==~ /\$\{.*\}/) {
+                        version = sh(
+                            script: 'mvn help:evaluate -Dexpression=revision -q -DforceStdout',
+                            returnStdout: true
+                        ).trim()
+                    }
+                    echo "📦 项目版本: ${version}"
                     env.PROJECT_VERSION = version
                 }
             }
@@ -37,68 +77,163 @@ pipeline {
             steps {
                 sh """
                     mvn --version
-                    mvn clean package -Dmaven.test.skip=true -Drevision=${env.PROJECT_VERSION}
+                    echo "🔨 开始构建版本: ${env.PROJECT_VERSION}"
+                    mvn clean package \
+                        -Dmaven.test.skip=true \
+                        -Drevision=${env.PROJECT_VERSION} \
+                        -Pprd
                 """
-                echo '构建成功'
+                echo "✅ 构建成功"
+            }
+            post {
+                success {
+                    // 归档产物，可在 Jenkins UI 下载
+                    archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                }
             }
         }
 
-        stage('发送文件到远程服务器') {
+        stage('发送文件并部署') {
+            when {
+                expression { return !params.SKIP_DEPLOY }
+            }
             steps {
                 sshPublisher(
                     publishers: [
                         sshPublisherDesc(
-                            configName: '143@SSH',
+                            configName: "${SSH_CONFIG}",
                             transfers: [
+                                // 传输 JAR 包
                                 sshTransfer(
-                                    cleanRemote: false,
-                                    excludes: '',
-                                    execCommand: '',
-                                    execTimeout: 120000,
-                                    flatten: false,
-                                    makeEmptyDirs: false,
-                                    noDefaultExcludes: false,
-                                    patternSeparator: '[, ]+',
-                                    remoteDirectory: '/opt/app/demo1',
-                                    remoteDirectorySDF: false,
+                                    sourceFiles: 'target/*.jar',
                                     removePrefix: 'target',
-                                    sourceFiles: 'target/*.jar'
+                                    remoteDirectory: "${params.REMOTE_DIR}",
+                                    execCommand: """
+                                        echo "📁 当前路径: \$(pwd)"
+                                        echo "🏗️  构建ID: ${BUILD_ID}"
+                                        echo "📦 项目版本: ${env.PROJECT_VERSION}"
+
+                                        cd ${params.REMOTE_DIR}
+
+                                        # --- 停止并清理旧容器 ---
+                                        echo "🛑 停止旧容器..."
+                                        docker stop ${CONTAINER_NAME} 2>/dev/null || true
+                                        docker rm ${CONTAINER_NAME} 2>/dev/null || true
+                                        docker rmi ${IMAGE_NAME}:${env.PROJECT_VERSION} 2>/dev/null || true
+
+                                        # --- 确保日志和配置目录存在 ---
+                                        mkdir -p /opt/logs/${CONTAINER_NAME#*-}-jar
+                                        mkdir -p /opt/mydata/${CONTAINER_NAME#*-}-jar/config
+
+                                        # --- 构建 Docker 镜像 ---
+                                        echo "🐳 构建镜像: ${IMAGE_NAME}:${env.PROJECT_VERSION}"
+                                        docker build \
+                                            -t ${IMAGE_NAME}:${env.PROJECT_VERSION} \
+                                            -t ${IMAGE_NAME}:latest \
+                                            .
+
+                                        # --- 启动新容器 ---
+                                        echo "🚀 启动容器..."
+                                        docker run -d \
+                                            --name ${CONTAINER_NAME} \
+                                            --restart unless-stopped \
+                                            -p ${params.APP_PORT}:${params.APP_PORT} \
+                                            -e SPRING_PROFILES_ACTIVE=prd \
+                                            -v /opt/logs/${CONTAINER_NAME#*-}-jar:/opt/logs/${CONTAINER_NAME#*-}-jar:z \
+                                            -v /opt/mydata/${CONTAINER_NAME#*-}-jar/config:/app/config:ro,z \
+                                            ${IMAGE_NAME}:${env.PROJECT_VERSION}
+
+                                        # --- 健康检查 ---
+                                        echo "⏳ 等待应用启动..."
+                                        sleep 5
+                                        for i in \$(seq 1 12); do
+                                            if curl -sf http://localhost:${params.APP_PORT}${CONTEXT_PATH}/actuator/health > /dev/null 2>&1; then
+                                                echo "✅ 应用启动成功！"
+                                                echo "📍 访问地址: http://localhost:${params.APP_PORT}${CONTEXT_PATH}"
+                                                echo "🩺 健康检查: http://localhost:${params.APP_PORT}${CONTEXT_PATH}/actuator/health"
+                                                exit 0
+                                            fi
+                                            echo "  等待中... (\$i/12)"
+                                            sleep 5
+                                        done
+
+                                        echo "❌ 应用启动超时！最近 50 行日志："
+                                        docker logs --tail 50 ${CONTAINER_NAME}
+                                        exit 1
+                                    """
                                 ),
+                                // 传输 Dockerfile
                                 sshTransfer(
-                                    cleanRemote: false,
-                                    excludes: '',
-                                    execCommand:  """
-                                      echo "当前路径1: \$(pwd)"
-                                      echo "构建ID: ${BUILD_ID}"
-                                      echo "项目版本: ${env.PROJECT_VERSION}"
-                                      cd /opt/app/demo1
-                                      echo "当前路径2: \$(pwd)"
-                                      docker stop demo1 || true
-                                      docker rm demo1 || true
-                                      docker rmi demo1:${env.PROJECT_VERSION} || true
-                                      docker build -t demo1:${env.PROJECT_VERSION} .
-                                      docker run -d --name demo1 -p 15501:15501 demo1:${env.PROJECT_VERSION}
-                                    """,
-                                    execTimeout: 120000,
-                                    flatten: false,
-                                    makeEmptyDirs: false,
-                                    noDefaultExcludes: false,
-                                    patternSeparator: '[, ]+',
-                                    remoteDirectory: '/opt/app/demo1',
-                                    remoteDirectorySDF: false,
-                                    removePrefix: '',
-                                    sourceFiles: 'Dockerfile'
+                                    sourceFiles: 'Dockerfile',
+                                    remoteDirectory: "${params.REMOTE_DIR}"
+                                ),
+                                // 传输 config 目录（如果存在）
+                                sshTransfer(
+                                    sourceFiles: 'config/**',
+                                    remoteDirectory: "${params.REMOTE_DIR}",
+                                    removePrefix: 'config'
                                 )
                             ],
-                            usePromotionTimestamp: false,
-                            useWorkspaceInPromotion: false,
-                            // 控制ssh的日志也显示在webUI
                             verbose: true
                         )
                     ]
                 )
-                echo '文件发送成功'
+                echo "✅ 部署完成"
             }
+        }
+
+        stage('清理旧镜像') {
+            when {
+                allOf {
+                    expression { return !params.SKIP_DEPLOY }
+                    expression { return params.CLEAN_OLD_IMAGES }
+                }
+            }
+            steps {
+                sshPublisher(
+                    publishers: [
+                        sshPublisherDesc(
+                            configName: "${SSH_CONFIG}",
+                            transfers: [
+                                sshTransfer(
+                                    sourceFiles: '',
+                                    remoteDirectory: '/dev/null',
+                                    execCommand: """
+                                        echo "🧹 清理旧镜像..."
+                                        docker images '${IMAGE_NAME}' --format '{{.Repository}}:{{.Tag}}' \
+                                            | grep -v '${env.PROJECT_VERSION}' \
+                                            | grep -v 'latest' \
+                                            | xargs -r docker rmi || true
+                                        echo "✅ 旧镜像清理完成"
+                                    """
+                                )
+                            ]
+                        )
+                    ]
+                )
+            }
+        }
+    }
+
+    // ========== 构建后处理 ==========
+    post {
+        success {
+            echo """
+            🎉 构建部署成功！
+            📦 版本: ${env.PROJECT_VERSION}
+            📍 地址: http://localhost:${params.APP_PORT}${CONTEXT_PATH}
+            🩺 健康: http://localhost:${params.APP_PORT}${CONTEXT_PATH}/actuator/health
+            """
+        }
+        failure {
+            echo "💥 构建失败，请检查日志"
+        }
+        unstable {
+            echo "⚠️ 构建状态不稳定"
+        }
+        always {
+            // 清理工作空间
+            cleanWs deleteDirs: true, notFailBuild: true
         }
     }
 }
