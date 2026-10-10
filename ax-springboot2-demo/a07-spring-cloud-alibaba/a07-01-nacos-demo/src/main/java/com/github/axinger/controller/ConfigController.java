@@ -1,7 +1,9 @@
 package com.github.axinger.controller;
 
 import com.axing.common.json.util.JsonUtil;
-import com.github.axinger.bean.*;
+import com.github.axinger.model.bean.*;
+import com.github.axinger.model.properties.DocInfoProperties;
+import com.github.axinger.model.properties.FilterProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;

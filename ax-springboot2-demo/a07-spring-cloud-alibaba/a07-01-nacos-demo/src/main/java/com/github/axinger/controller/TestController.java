@@ -1,6 +1,5 @@
 package com.github.axinger.controller;
 
-import cn.hutool.extra.mail.MailUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.mail.MailProperties;
 import org.springframework.mail.SimpleMailMessage;
@@ -8,8 +7,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
@@ -17,6 +14,11 @@ import java.time.LocalDateTime;
 @RestController
 @RequestMapping("/test")
 public class TestController {
+
+    @Resource
+    private JavaMailSender mailSender;
+    @Autowired
+    private MailProperties mailProperties;
 
     @GetMapping("/1")
     public Object order1() {
@@ -28,20 +30,13 @@ public class TestController {
         return "/test/2";
     }
 
+//    @Value("${spring.mail.username}")
+//    private String from;
+
     @GetMapping("/3")
     public Object order3() {
         return "/test/3";
     }
-
-
-    @Resource
-    private JavaMailSender mailSender;
-
-//    @Value("${spring.mail.username}")
-//    private String from;
-
-    @Autowired
-    private MailProperties  mailProperties;
 
     /**
      * 发送简单文本邮件
@@ -52,7 +47,7 @@ public class TestController {
         message.setFrom(mailProperties.getUsername());
         message.setTo("liu_weixing@outlook.com");
         message.setSubject("测试");
-        message.setText("测试内容="+ LocalDateTime.now());
+        message.setText("测试内容=" + LocalDateTime.now());
         mailSender.send(message);
         return "success";
     }

@@ -487,7 +487,261 @@ Panel 标题                   PromQL
 
 ---
 
-## 十、常见问题
+## 十、业务采集场景与数据格式 (指标设计的思考过程)
+
+> 本章不写代码, 只讨论**业务场景 → 指标结构**的映射。
+> 代码本身很简单(几行 `Counter.builder`), 难的是决定: 哪些字段做标签、哪些拆指标名、哪些不采。
+
+### 10.1 从一段真实指标文本反推业务
+
+先看 4 行指标数据:
+
+```
+purchase_total{store_id="STORE_001",type=amount,status="completed"} 15000.0
+purchase_total{store_id="STORE_001",type=count} 1
+purchase_total{store_id="STORE_001",type=xx} 100
+purchase_total{store_id="STORE_001",type=yy} 300
+```
+
+**读懂它, 就读懂了 Prometheus 的数据模型:**
+
+```
+指标名                          标签(维度)                                      值
+purchase_total   +   {store_id, type, status}   →   15000.0   ← 一条时间序列
+```
+
+一条时间序列 = **1 个指标名 + 1 组唯一标签 = 只能存 1 个数值**。
+
+所以上面 4 行其实是 **4 条完全独立的时间序列**, 只是共用了一个指标名 `purchase_total`。
+它们的值互不相干, 不会相加、不会覆盖。
+
+### 10.2 这 4 行分别代表什么业务场景
+
+| 行 | 标签组合 | 业务含义 | 值 |
+|----|---------|---------|-----|
+| 1 | `type=amount, status=completed` | 已完成采购的**金额**累计 | 15000 元 |
+| 2 | `type=count` | 采购**笔数**累计 | 1 笔 |
+| 3 | `type=xx` | 某个业务维度 xx 的累计 | 100 |
+| 4 | `type=yy` | 某个业务维度 yy 的累计 | 300 |
+
+**关键观察: 第 1 行的 `status=completed` 只出现在金额上, `type=count` 那行没有 status。**
+
+这是设计上的一个**必须做决策**的点, 见 10.5。
+
+### 10.3 用标签表达维度, 而不是新建指标名
+
+上面 4 行的写法是**对的**, 因为它把"门店""类型""状态"都放进了标签:
+
+```
+✅ 用标签 (推荐)
+purchase_total{store_id="STORE_001", type="amount"}
+purchase_total{store_id="STORE_002", type="amount"}
+
+❌ 用指标名 (反模式)
+store_001_purchase_amount
+store_002_purchase_amount
+```
+
+为什么必须用标签? 因为 PromQL 的聚合能力全靠标签:
+
+```promql
+sum by (store_id) (purchase_total{type="amount"})   # 各门店金额对比 —— 一次查出
+```
+
+如果门店写在指标名里, 这个查询**根本写不出来**, 只能手写 N 条查询再拼。
+
+### 10.4 单位不同 → 必须拆指标名的边界在哪
+
+你的例子里 `type=amount` 和 `type=count` 共用了 `purchase_total` 一个指标名。
+
+这里要**分清楚两种设计, 适用场景不同**:
+
+| 设计 | 写法 | 什么时候可以用 |
+|------|------|--------------|
+| A. 单指标名 + `type` 标签 | `purchase_total{type="amount"\|"count"}` | 场景简单、查询时**总会带 type 过滤** |
+| B. 拆成两个指标名 | `purchase_amount_total` / `purchase_count_total` | 报表/告警**频繁单独用**其中一个 |
+
+**A 的隐患**(接手你代码的人很容易踩):
+
+```promql
+sum(purchase_total)                    # ❌ 把"元"和"笔"相加, 得 15101, 毫无意义
+rate(purchase_total[5m])               # ❌ "每秒 N 元又 N 笔", 单位混乱
+sum(purchase_total{type="amount"})     # ✅ 这才是正确用法
+```
+
+Grafana 上还要注意: 一个 Panel 只能设一个单位。`type=amount` 是「元」, `type=count` 是「次」,
+两者画在同一张图上, 纵坐标必然有一个是错的。
+
+**判断标准: 这两类值将来会不会被放在一起看?**
+- 会(如"金额"和"笔数"做双轴图) → 拆成 B, 单位各自独立
+- 不会、且查询总会带过滤 → A 也够用
+
+> 注意 `type` 这个标签名太通用, 业务一多样容易和别的语义撞车。
+> 建议改成更明确的 `metric_kind` / `biz_type`, 或按 10.6 拆开。
+
+### 10.5 标签的"对齐"原则: status 该不该加到 count 上
+
+回看第 1 行有 `status="completed"`, 第 2 行没有。这引出标签设计的一条硬规则:
+
+> **同一个指标名下, 所有序列的标签集应该尽量一致(对齐)。**
+
+不对齐会导致 PromQL 运算报错或静默丢数据:
+
+```promql
+# 假设 count 也带上 status, 两边就能直接相除算"客单价"
+purchase_total{type="amount", status="completed"}
+/
+purchase_total{type="count",  status="completed"}    # ✅ 标签对齐, 算得出客单价
+
+# 但你的例子里 count 没有 status, 上面这个查询会返回空
+# 只能显式忽略不一致的标签:
+purchase_total{type="amount", status="completed"}
+/ ignoring(status) purchase_total{type="count"}      # ⚠️ 能跑, 但语义变糊
+```
+
+**推荐做法: 该有的标签, 每个序列都带上。** 即使某些组合当前没数据,
+Prometheus 也只是少一条序列, 不会报错; 而标签不对齐, 运算时才暴露问题。
+
+具体到你的场景, 建议:
+
+```
+purchase_total{store_id="STORE_001", type="amount", status="completed"} 15000.0
+purchase_total{store_id="STORE_001", type="count",  status="completed"} 1
+```
+
+要么两边都加 `status`, 要么两边都别加 —— 别只加一边。
+
+### 10.6 完整场景举例: 门店采购/销售
+
+把上面的原则套用到「不同门店、月度、采购次数/金额、销售次数/金额」这个需求。
+
+**方案一: 全部用标签 (指标名最少)**
+
+```
+purchase_total{store_id="STORE_001", type="count",  month="2026-09"} 12
+purchase_total{store_id="STORE_001", type="amount", month="2026-09"} 36000.0
+sales_total{store_id="STORE_001",    type="count",  month="2026-09"} 30
+sales_total{store_id="STORE_001",    type="amount", month="2026-09"} 15200.0
+```
+
+2 个指标名 × (门店 × 2 type × 月份) 条序列。
+
+查询:
+
+```promql
+# 各门店本月采购金额
+sum by (store_id) (purchase_total{type="amount", month="2026-09"})
+
+# 各门店本月毛利 (销售 - 采购)
+sum by (store_id) (sales_total{type="amount",   month="2026-09"})
+-
+sum by (store_id) (purchase_total{type="amount", month="2026-09"})
+```
+
+**方案二: 次数/金额拆开 (指标名多, 但单位清晰)**
+
+```
+purchase_count_total{store_id="STORE_001", month="2026-09"} 12
+purchase_amount_yuan_total{store_id="STORE_001", month="2026-09"} 36000.0
+sales_count_total{store_id="STORE_001", month="2026-09"} 30
+sales_amount_yuan_total{store_id="STORE_001", month="2026-09"} 15200.0
+```
+
+**两方案对比:**
+
+| | 方案一 (type 标签) | 方案二 (拆指标名) |
+|---|---|---|
+| 指标名数量 | 2 | 4 |
+| 查询 | 必须带 `{type="..."}` | 直接抄指标名 |
+| 漏写过滤 | 金额和笔数被相加, 数字错但不报错 | 不会发生 |
+| Grafana 单位 | 一个 Panel 只能一个单位, 双轴麻烦 | 各自独立, 清爽 |
+| 加新类型(退货/调拨) | 加个标签值即可 | 加个新指标名 |
+| 采购销售对比 | `sum by(type)` 一次出 | 两条查询拼 |
+
+> 报表场景里"金额"和"笔数"几乎总是分开看的, 所以更推荐方案二。
+> 如果你们系统更看重"加一个新业务类型不用改代码", 方案一更灵活。
+
+### 10.7 月度: 日期类标签的基数警示
+
+`month` 做标签在门店量级下是安全的, 但换成**天**就会出事:
+
+| 时间标签 | 取值/年 | 序列数 (500 店 × 4 指标) |
+|---------|--------|------------------------|
+| `month="2026-09"` | 12 | 24,000 ✅ |
+| `date="2026-09-19"` | **365** | **730,000** ❌ |
+
+**月度标签可用, 日期标签慎用。** 需要日粒度时, 让**采集时刻**表达日期
+(定时任务每天写当天的值), 时间轴自动保留历史, 不必把日期写进标签。
+
+另外 PromQL 的 range selector **没有 `[1M]` 单位**(只有 `s/m/h/d/w/y`),
+所以"自然月"要么靠 `month` 标签, 要么靠 Grafana 时间范围, 二者选一:
+
+```promql
+# 靠 month 标签 —— 口径精确
+sum by (store_id) (purchase_total{type="amount", month="2026-09"})
+
+# 靠 Grafana 时间范围 (面板时间设为"本月1号→现在")
+sum by (store_id) (increase(purchase_total{type="amount"}[$__range]))
+```
+
+### 10.8 哪些字段不该采集: 派生值
+
+如果业务表里有这样一行:
+
+| 日期 | 门店 | 标准 | 排除 | 应该 | 实际 | 差异 |
+|------|------|------|------|------|------|------|
+| 2026-09-19 | STORE_001 | 100 | 10 | 90 | 80 | 10 |
+
+只有 **标准 / 排除 / 实际** 该采, `应该` 和 `差异` 都是算出来的:
+
+```
+应该 = 标准 - 排除
+差异 = 应该 - 实际 = 标准 - 排除 - 实际
+```
+
+**为什么派生值不该采?** 采集时算出 `100-10-80=10` 写进去; 下午源表重算成 `105-10-80`,
+那个已存的 `10` 就**永久错了**, 且没有任何机制能修正它。查询时现算则永远和数据源一致:
+
+```promql
+# 现算差异 —— 推荐
+store_daily_standard{store_id="STORE_001"}
+- store_daily_excluded{store_id="STORE_001"}
+- store_daily_actual{store_id="STORE_001"}
+```
+
+例外: 如果派生值计算复杂、查询频繁、且能接受"采集时刻的口径",
+可以采下来作为**性能优化**, 但要清楚它是快照不是真值。
+
+### 10.9 指标类型怎么选 (速查)
+
+| 业务语义 | 类型 | 例子 |
+|---------|------|------|
+| 事件流, 发生一笔加一笔 | **Counter** | 采购次数、销售金额累计 |
+| 每天/每月被**覆盖**的报表值 | **Gauge** | 库存、对账标准值、在线人数 |
+| 每次都记一个耗时 | **Timer** | 接口响应、SQL 查询 |
+| 需要看单笔数值的分布(P50/P95) | **Summary** | 单笔订单金额分布 |
+
+⚠️ **最容易踩的坑**: 「本月采购总金额」是**累计求和** → Counter;
+「单笔采购金额的 P95」是**分布** → Summary。
+两者很像但不是一回事, 用 Summary 算不出总金额。
+
+### 10.10 标签设计 checklist
+
+新增一个业务指标前, 对照过一遍:
+
+- [ ] **指标名只用 ASCII** —— 中文会被 Micrometer 归一化成 `m______`, 多个中文名冲突报错。中文放 `description` 和标签里
+- [ ] **指标名带单位后缀** —— `_yuan_total` / `_seconds` / `_bytes`, 避免单位混乱
+- [ ] **值用标签, 不用指标名** —— 门店、状态、类型都做标签, 否则无法 `sum by`
+- [ ] **同指标名的序列单位必须一致** —— 单位不同就拆指标名
+- [ ] **标签在序列间对齐** —— 要么都带 `status`, 要么都不带
+- [ ] **标签基数可控** —— 时间粒度选月不选天; 城市级(几十)可以, 门店级要评估, `order_id`/`user_id` 绝对不行
+- [ ] **派生值不采** —— 差异、比率、同比查询时现算
+- [ ] **标签名别太通用** —— 避免 `type` / `name` / `value`, 用 `biz_type` / `store_id`
+- [ ] **Counter 名以 `_total` 结尾** —— Prometheus 约定, 便于识别该用 `rate()`/`increase()`
+
+---
+
+## 十一、常见问题
 
 | 问题 | 原因 | 解法 |
 |------|------|------|

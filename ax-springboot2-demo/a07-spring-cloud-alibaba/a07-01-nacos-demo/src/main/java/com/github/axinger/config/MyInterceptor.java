@@ -29,7 +29,7 @@
 //    @Override
 //    public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) throws ServletException, IOException {
 //        String contextPath = request.getContextPath();
-////        String requestURI = request.getRequestURI();
+/// /        String requestURI = request.getRequestURI();
 //        /// 去除 context-path
 //        String requestURI = urlPathHelper.getPathWithinApplication(request);
 //        String method = request.getMethod();
@@ -56,7 +56,7 @@
 //                log.info("黑名单,拦截={}", requestURI);
 //                ResponseUtil.writeFail(response, Result.fail("被拦截了"));
 //                return false;
-////                throw new RuntimeException(JSON.toJSONString(Result.fail("被拦截了")));
+/// /                throw new RuntimeException(JSON.toJSONString(Result.fail("被拦截了")));
 //            }
 //        }
 //        return true;
